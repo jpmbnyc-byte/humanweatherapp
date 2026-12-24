@@ -12,7 +12,7 @@ function files(dir: string): string[] {
   return readdirSync(dir).flatMap(name => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return files(path);
-    return /\.tsx?$/.test(name) && !SKIP.some(rx => rx.test(path)) ? [path] : [];
+    return /\.(tsx?|js)$/.test(name) && !SKIP.some(rx => rx.test(path)) ? [path] : [];
   });
 }
 

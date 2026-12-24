@@ -4,9 +4,9 @@ import { EntitlementProvider, useEntitlement } from "@/lib/EntitlementContext";
 import { GeoProvider, useGeo } from "@/lib/GeoContext";
 import { getPurchasePriceDisplay } from "@/lib/purchaseConfig";
 import { dismissBootSplash } from "@/components/BootSplashFallback";
-import { carryTenderPages, forgetTenderPage, wipeTenderPages } from "./carryOver";
+import { carryTenderNotes, carryTenderPages, forgetTenderPage, wipeTenderPages } from "./carryOver";
 import { accountSheet, dropKey, fetchMe, sync, type Me } from "./account";
-import { mountSky, type SkyApi } from "./engine.js";
+import { mountSky, type SkyApi, type SkyLetter } from "./engine.js";
 import { latestEssay } from "./latestEssay";
 import "./sky.css";
 
@@ -66,11 +66,13 @@ function Sky() {
       trialLine: () => live.current.ent.footline,
       checkout: () => live.current.ent.startPurchase(),
       redeem: (code) => live.current.ent.redeemPromo(code),
-      earlier: () => window.location.assign("/station"),
+      oldMarks: () => import("./oldMarks").then((m) => m.oldMarks()),
+      bible: () => import("./bible").then((m) => m.openBible()),
       locate: () => void live.current.locate(),
       forget: forgetTenderPage,
       wipe: () => {
         wipeTenderPages();
+        void import("./oldMarks").then((m) => m.forgetMementos()).catch(() => {});
         // Erasing this phone must not bring the letters back from the backup, or empty it.
         void dropKey();
       },
@@ -85,7 +87,8 @@ function Sky() {
           : "Nobody reads this. It stays in this browser, and the app does not score it or interpret it.",
     });
     api.current = sky;
-    const carried = carryTenderPages(sky.read as never, (letters) => sky.replace({ letters }));
+    const put = (letters: SkyLetter[]) => sky.replace({ letters });
+    const carried = carryTenderPages(sky.read, put) + carryTenderNotes(sky.read, put);
     if (carried)
       sky.say(
         `${carried === 1 ? "Your page" : "Your pages"} from the Tender ${carried === 1 ? "is" : "are"} in the Almanac now.`,

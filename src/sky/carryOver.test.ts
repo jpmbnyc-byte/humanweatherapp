@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TenderPage } from "../lib/tenderPages";
 import type { SkyLetter } from "./engine.js";
-import { carryTenderPages, forgetTenderPage, mergeLetters } from "./carryOver";
+import { carryTenderNotes, carryTenderPages, forgetTenderPage, mergeLetters } from "./carryOver";
 
 const page = (id: string, createdAt: string, body = "words"): TenderPage => ({
   id,
@@ -67,5 +67,23 @@ describe("carrying Tender pages into letters", () => {
     expect(JSON.parse(store[PAGES])).toHaveLength(1);
     back?.();
     expect(JSON.parse(store[PAGES])).toHaveLength(2);
+  });
+
+  it("brings the four message pages once, and lets the original go with the letter", () => {
+    const KEY = "hw-tender-message-slots";
+    store[KEY] = JSON.stringify([
+      { id: "slot-1", label: "Morning note", text: "Up early", updatedAt: "2026-07-03T10:00:00Z" },
+      { id: "slot-2", label: "Evening reflection", text: "  " },
+    ]);
+    let letters: SkyLetter[] = [];
+    const read = () => ({ letters });
+    const write = (next: SkyLetter[]) => ((letters = next), true);
+    expect(carryTenderNotes(read, write)).toBe(1);
+    expect(letters[0]).toMatchObject({ id: "old-slot-1", x: "Up early" });
+    expect(carryTenderNotes(read, write)).toBe(0);
+    const back = forgetTenderPage(letters[0]);
+    expect(store[KEY]).not.toContain("Up early");
+    back?.();
+    expect(store[KEY]).toContain("Up early");
   });
 });
