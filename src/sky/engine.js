@@ -236,6 +236,10 @@ export function mountSky(root, host = {}) {
     all("#main " + sel).forEach((e) => e.addEventListener(ev, () => fn(e)));
 
   // Free and paid are always told apart. Nothing a person already kept is ever closed to them.
+  // the Press wordmark, set in type so it takes the color of the hour
+  const wordmark = '<span class="wm" aria-hidden="true"><b>HUMAN</b><i>Weather</i><b>.</b></span>';
+  const brand = `<button class="brand" data-go="about" aria-label="Human Weather, about">${wordmark}<span>About</span></button>`;
+
   const isOpen = () => !host.isOpen || host.isOpen();
   const soon = () => {
     const t = host.trialLine && host.trialLine();
@@ -259,7 +263,7 @@ export function mountSky(root, host = {}) {
         return {
           skin: k,
           cls: "sky",
-          html: `<canvas id="cv" role="img" aria-label="The real stars over ${P()[0] === "Here" ? "you" : P()[0]} at this hour. ${up ? "The moon is up, " + m.words + "." : "The moon is down."}"></canvas><header style="pointer-events:none"><button class="pl" id="pl" style="pointer-events:auto" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p class="s">${wd}, ${clock(d)} ${part(d)}</p>${up ? "" : `<p class="s">${r ? "The moon rises at " + clock(r) : "No moon tonight"}</p>`}</header><div class="scene" style="pointer-events:none"></div>${ask}`,
+          html: `<canvas id="cv" role="img" aria-label="The real stars over ${P()[0] === "Here" ? "you" : P()[0]} at this hour. ${up ? "The moon is up, " + m.words + "." : "The moon is down."}"></canvas><header style="pointer-events:none">${brand}<button class="pl" id="pl" style="pointer-events:auto" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p class="s">${wd}, ${clock(d)} ${part(d)}</p>${up ? "" : `<p class="s">${r ? "The moon rises at " + clock(r) : "No moon tonight"}</p>`}</header><div class="scene" style="pointer-events:none"></div>${ask}`,
           after: () => stars(d, m),
         };
       }
@@ -282,7 +286,7 @@ export function mountSky(root, host = {}) {
       return {
         skin: k,
         cls: "sky",
-        html: `<header><div class="top"><span class="num">${fmt(d, { day: "numeric" })}</span><div style="text-align:right"><p>${fmt(d, { month: "long" })}, ${wd}</p><button class="pl" id="pl" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p>${clock(d)} ${part(d)}</p></div></div><h2 style="padding-top:14px">${line}</h2><p class="ud">Up ${clock(s.rise)}. Down ${clock(s.set)}.</p></header>${dayScene(d, s, k)}${ask}`,
+        html: `<header>${brand}<div class="top"><span class="num">${fmt(d, { day: "numeric" })}</span><div style="text-align:right"><p>${fmt(d, { month: "long" })}, ${wd}</p><button class="pl" id="pl" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p>${clock(d)} ${part(d)}</p></div></div><h2 style="padding-top:14px">${line}</h2><p class="ud">Up ${clock(s.rise)}. Down ${clock(s.set)}.</p></header>${dayScene(d, s, k)}${ask}`,
       };
     },
     look() {
@@ -724,6 +728,14 @@ export function mountSky(root, host = {}) {
         },
       };
     },
+    about() {
+      const door = (href, name, line) =>
+        `<a class="door" href="${href}" target="_blank" rel="noopener"><b>${name}</b><span>${line}</span></a>`;
+      return {
+        skin: skin(),
+        html: `<h1 class="wm big" aria-label="Human Weather"><b>HUMAN</b><i>Weather</i><b>.</b></h1><p class="vs">The emotional climate of modern life.</p><p>One question, asked in more than one place. What is your weather right now?</p><section><h2>Where it lives</h2><div class="doors"><button class="door" data-go="rooms"><b>The app</b><span>You are here. The sky, the map, letters and the rooms.</span></button>${door("https://www.humanweather.press/", "The Press", "The essays, in seven series")}${door("https://www.humanweather.press/gospels", "Gospels Live", "The commands of Jesus, spoken aloud")}${door("https://letters.noparade.store/", "Letters", "Paper journals, one for each kind of letter")}</div></section><section class="who"><h2>Who writes it</h2><img src="${host.portrait || "/sky/jp-bobo.jpg"}" alt="JP Bobo" width="640" height="640"><h3>JP Bobo</h3><p class="s">Bayonne, New Jersey. Crown Heights, Brooklyn.</p><p>JP comes from sales operations, a world of pipelines and forecasts. He asks the inner life the same questions business asks of its relationships. How close are we, actually? How direct? How sustained?</p><p>He is a daily Catholic practitioner, and a writer who believes the wellness industry has left out the very people who need it most. Human Weather is built for them.</p></section><a class="b go" href="https://www.humanweather.press/journal" target="_blank" rel="noopener">Read his essays</a><a class="t lk" href="https://www.instagram.com/pbwyworldwide" target="_blank" rel="noopener">@pbwyworldwide on Instagram</a><p class="s">© JP Bobo 2026. PBWY™</p>`,
+      };
+    },
     essay() {
       if (!essay) return V.sky();
       const e = essay;
@@ -745,7 +757,7 @@ export function mountSky(root, host = {}) {
         : `${M.trialEnds ? `<h1>Your free week</h1><p>Everything is open until ${esc(M.trialEnds)}. There is no card on file, and nothing is charged when it ends.</p>` : "<h1>Keep every letter</h1>"}<h2>Always free</h2>${list(["The sky where you are", "Looking in, and the conditions", "Scripture for the hour", "Your first letter, and every letter you have already kept", "The whole Bible, the walks and your Daymarks"])}<h2>With membership</h2>${list(["As many letters as you want to keep", "The four music rooms", "Breath, tones and color", "The morning, midday and evening pause", "The Almanac’s reminder to read an old letter again", ...(extra ? [extra] : [])])}<div class="card"><h2>${esc(M.price)} a year</h2><p>One payment. It does not renew by itself.</p></div><button class="go" id="buy">Become a member</button><p class="s">With every essay at <a href="https://humanweather.press/subscribe">Human Weather Press</a>, $96 a year.</p>`;
       return {
         skin: skin(),
-        html: `${top}${acct}${!M.active && host.redeem ? '<form id="code" class="row" style="grid-template-columns:1fr auto;grid-auto-flow:row"><input id="cd" aria-label="Access code" placeholder="Access code" autocomplete="off" autocapitalize="characters" maxlength="24"><button>Use it</button></form>' : ""}<button class="t" data-go="rooms">See the rooms</button><p class="s" style="font-size:14px">The music is ours, played on the <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">FluidR3 instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noopener">CC BY 3.0</a>.</p>`,
+        html: `${brand}${top}${acct}${!M.active && host.redeem ? '<form id="code" class="row" style="grid-template-columns:1fr auto;grid-auto-flow:row"><input id="cd" aria-label="Access code" placeholder="Access code" autocomplete="off" autocapitalize="characters" maxlength="24"><button>Use it</button></form>' : ""}<button class="t" data-go="rooms">See the rooms</button><p class="s" style="font-size:14px">The music is ours, played on the <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">FluidR3 instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noopener">CC BY 3.0</a>.</p>`,
         after() {
           on("#buy", () =>
             host.checkout ? host.checkout() : say("In this build, everything is open."),
@@ -817,7 +829,7 @@ export function mountSky(root, host = {}) {
         ? H - 12 - Math.max(0, s.alt) * q + 64 * Math.min(1, Math.max(0, (4 - s.alt) / 5))
         : H - 12 - s.alt * q,
       bay = Math.hypot(P()[1] - 40.6687, P()[2] + 74.1143) < 0.08;
-    return `<svg class="scene" viewBox="0 232 390 322" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The sun’s path today: up at ${clock(s.rise)}, highest at ${clock(s.noon)}, down at ${clock(s.set)}"><clipPath id="hz"><rect x="-400" y="0" width="1200" height="${H}"/></clipPath><polyline points="${a.join(" ")}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" clip-path="url(#hz)"/><circle cx="${sx}" cy="${sy}" r="${dusk ? 52 : 40}" fill="${dusk ? "#ffd98a" : "#e2401c"}" clip-path="url(#hz)"/><g fill="none" stroke="currentColor" stroke-width="${dusk ? 2.6 : 1.8}" stroke-linecap="round" stroke-linejoin="round">${bay ? `<path d="${SCENE.bridge}"/>` : ""}<path d="M-400 ${H}H800"/></g><path d="${SCENE.sea}" fill="none" stroke="${dusk ? "#7a1f3a" : "#2f55d4"}" stroke-width="2" stroke-linecap="round"/>${dusk ? "" : `<text class="lab" x="${X(+s.noon)}" y="${H - 24 - top * q}" text-anchor="middle">Noon, ${clock(s.noon)}</text><text class="lab" x="8" y="438">Up</text><text class="lab" x="8" y="455">${clock(s.rise)}</text>${sx < 285 || sy < 380 ? `<text class="lab" x="382" y="438" text-anchor="end">Down</text><text class="lab" x="382" y="455" text-anchor="end">${clock(s.set)}</text>` : ""}`}</svg>`;
+    return `<svg class="scene" viewBox="0 232 390 322" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The sun’s path today: up at ${clock(s.rise)}, highest at ${clock(s.noon)}, down at ${clock(s.set)}"><clipPath id="hz"><rect x="-400" y="0" width="1200" height="${H}"/></clipPath><polyline points="${a.join(" ")}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" clip-path="url(#hz)"/><circle cx="${sx}" cy="${sy}" r="${dusk ? 52 : 40}" fill="${dusk ? "#ffd98a" : "#e2401c"}" clip-path="url(#hz)"/><g fill="none" stroke="currentColor" stroke-width="${dusk ? 2.6 : 1.8}" stroke-linecap="round" stroke-linejoin="round">${bay ? `<path d="${SCENE.bridge}"/>` : ""}<path d="M-400 ${H}H800"/></g><path d="${SCENE.sea}" fill="none" stroke="${dusk ? "#7a1f3a" : "#2f55d4"}" stroke-width="2" stroke-linecap="round"/>${dusk ? "" : `${Math.abs(sx - X(+s.noon)) > 92 ? `<text class="lab" x="${X(+s.noon)}" y="${H - 24 - top * q}" text-anchor="middle">Noon, ${clock(s.noon)}</text>` : ""}<text class="lab" x="8" y="438">Up</text><text class="lab" x="8" y="455">${clock(s.rise)}</text>${sx < 285 || sy < 380 ? `<text class="lab" x="382" y="438" text-anchor="end">Down</text><text class="lab" x="382" y="455" text-anchor="end">${clock(s.set)}</text>` : ""}`}</svg>`;
   }
 
   function stars(d, m) {
@@ -932,17 +944,17 @@ export function mountSky(root, host = {}) {
         c.fill();
       }
       c.globalAlpha = 1;
-      const sh = c.createLinearGradient(0, 0, 0, 150);
+      const sh = c.createLinearGradient(0, 0, 0, 190);
       sh.addColorStop(0, "#0b1222");
       sh.addColorStop(0.62, "#0b1222e6");
       sh.addColorStop(1, "#0b122200");
       c.fillStyle = sh;
-      c.fillRect(0, 0, w, 150);
+      c.fillRect(0, 0, w, 190);
       const used = [];
       const free = (x, y, wd) =>
         x > 12 &&
         x + wd < w - 12 &&
-        y > 128 &&
+        y > 168 &&
         y < lim &&
         !used.some((u) => Math.abs(u[1] - y) < 20 && x < u[0] + u[2] + 8 && u[0] < x + wd + 8);
       const tag = (t, x, y, col) => {
@@ -1073,6 +1085,7 @@ export function mountSky(root, host = {}) {
         scripture: "sky",
         essay: "sky",
         rooms: "sky",
+        about: "sky",
         breathe: "sky",
         pause: "sky",
         tones: "sky",

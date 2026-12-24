@@ -179,6 +179,7 @@ export function rooms(ctx) {
           row("walks", "Walks", "Six ways to go outside"),
           row("daymarks", "Daymarks", "The air on each day you looked in"),
           row("bible", "The whole Bible", "Any book, in many languages"),
+          row("about", "About Human Weather", "Where else it lives, and who writes it"),
         ].join("")}</div>`,
       };
     },
