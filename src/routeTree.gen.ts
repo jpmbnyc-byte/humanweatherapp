@@ -9,11 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as StationRouteImport } from './routes/station'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DebugHarnessRouteImport } from './routes/debug/harness'
-import { Route as ApiSomaticFigureRouteImport } from './routes/api/somatic-figure'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
+import { Route as ApiEssayLatestRouteImport } from './routes/api/essay/latest'
+import { Route as ApiAccountSplatRouteImport } from './routes/api/account/$'
 
+const StationRoute = StationRouteImport.update({
+  id: '/station',
+  path: '/station',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -24,59 +31,92 @@ const DebugHarnessRoute = DebugHarnessRouteImport.update({
   path: '/debug/harness',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiSomaticFigureRoute = ApiSomaticFigureRouteImport.update({
-  id: '/api/somatic-figure',
-  path: '/api/somatic-figure',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
   id: '/api/stripe/webhook',
   path: '/api/stripe/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiEssayLatestRoute = ApiEssayLatestRouteImport.update({
+  id: '/api/essay/latest',
+  path: '/api/essay/latest',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAccountSplatRoute = ApiAccountSplatRouteImport.update({
+  id: '/api/account/$',
+  path: '/api/account/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/api/somatic-figure': typeof ApiSomaticFigureRoute
+  '/station': typeof StationRoute
   '/debug/harness': typeof DebugHarnessRoute
+  '/api/account/$': typeof ApiAccountSplatRoute
+  '/api/essay/latest': typeof ApiEssayLatestRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/api/somatic-figure': typeof ApiSomaticFigureRoute
+  '/station': typeof StationRoute
   '/debug/harness': typeof DebugHarnessRoute
+  '/api/account/$': typeof ApiAccountSplatRoute
+  '/api/essay/latest': typeof ApiEssayLatestRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/api/somatic-figure': typeof ApiSomaticFigureRoute
+  '/station': typeof StationRoute
   '/debug/harness': typeof DebugHarnessRoute
+  '/api/account/$': typeof ApiAccountSplatRoute
+  '/api/essay/latest': typeof ApiEssayLatestRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/api/somatic-figure' | '/debug/harness' | '/api/stripe/webhook'
+    | '/'
+    | '/station'
+    | '/debug/harness'
+    | '/api/account/$'
+    | '/api/essay/latest'
+    | '/api/stripe/webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/somatic-figure' | '/debug/harness' | '/api/stripe/webhook'
+  to:
+    | '/'
+    | '/station'
+    | '/debug/harness'
+    | '/api/account/$'
+    | '/api/essay/latest'
+    | '/api/stripe/webhook'
   id:
     | '__root__'
     | '/'
-    | '/api/somatic-figure'
+    | '/station'
     | '/debug/harness'
+    | '/api/account/$'
+    | '/api/essay/latest'
     | '/api/stripe/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ApiSomaticFigureRoute: typeof ApiSomaticFigureRoute
+  StationRoute: typeof StationRoute
   DebugHarnessRoute: typeof DebugHarnessRoute
+  ApiAccountSplatRoute: typeof ApiAccountSplatRoute
+  ApiEssayLatestRoute: typeof ApiEssayLatestRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/station': {
+      id: '/station'
+      path: '/station'
+      fullPath: '/station'
+      preLoaderRoute: typeof StationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -91,13 +131,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DebugHarnessRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/somatic-figure': {
-      id: '/api/somatic-figure'
-      path: '/api/somatic-figure'
-      fullPath: '/api/somatic-figure'
-      preLoaderRoute: typeof ApiSomaticFigureRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/stripe/webhook': {
       id: '/api/stripe/webhook'
       path: '/api/stripe/webhook'
@@ -105,13 +138,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiStripeWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/essay/latest': {
+      id: '/api/essay/latest'
+      path: '/api/essay/latest'
+      fullPath: '/api/essay/latest'
+      preLoaderRoute: typeof ApiEssayLatestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/account/$': {
+      id: '/api/account/$'
+      path: '/api/account/$'
+      fullPath: '/api/account/$'
+      preLoaderRoute: typeof ApiAccountSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ApiSomaticFigureRoute: ApiSomaticFigureRoute,
+  StationRoute: StationRoute,
   DebugHarnessRoute: DebugHarnessRoute,
+  ApiAccountSplatRoute: ApiAccountSplatRoute,
+  ApiEssayLatestRoute: ApiEssayLatestRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,
 }
 export const routeTree = rootRouteImport

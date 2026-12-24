@@ -25,7 +25,7 @@ export default function PurchaseOffer({ currentTheme, variant = 'card', classNam
 
   if (isMember) return null;
 
-  const ctaLabel = effective === 'lapsed' ? 'Renew annual access' : 'Get annual access';
+  const ctaLabel = 'Become a member';
 
   if (variant === 'compact') {
     return (
@@ -71,7 +71,7 @@ export default function PurchaseOffer({ currentTheme, variant = 'card', classNam
           </h3>
           <p className={`font-sans text-sm mt-2 leading-relaxed ${isNight ? 'text-white/60' : 'text-stone-600'}`}>
             {effective === 'lapsed'
-              ? 'This month\'s trial has ended. A fresh trial opens on the 1st — or unlock now with annual access or a promo code.'
+              ? 'Your free week has ended. What you kept is still yours to read. Membership opens the rest for a year.'
               : '$60 unlocks one full year. No monthly plan — renew manually when your year ends.'}
           </p>
         </div>

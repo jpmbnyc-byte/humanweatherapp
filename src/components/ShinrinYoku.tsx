@@ -28,18 +28,18 @@ const ATMOSPHERE: Record<string, Atmosphere> = {
   high_stress: {
     hero: 'from-emerald-950/80 via-[#152318] to-[#0c100e]',
     glow: '#4a7c59',
-    tagline: 'Slow the sympathetic storm beneath broadleaf canopy.',
+    tagline: 'Slow down under broad leaves.',
     invitation:
       'Walk until your pace matches the forest floor. Inhale the cool green air between oak and birch — let each exhale carry urgency into the soil.',
-    sensory: 'Phytoncide-rich air · dappled shade · unhurried footfall',
+    sensory: 'Cool air · dappled shade · slow feet',
   },
   high_blood_pressure: {
     hero: 'from-[#0f1a14] via-[#142820] to-[#0a0f0c]',
     glow: '#3d6b5a',
-    tagline: 'Let evergreen resin open the vessels.',
+    tagline: 'Resin, needles and long shadows.',
     invitation:
-      'Stand among conifers. Breathe the resinous air deeply and slowly — ten counts in, twelve counts out — as if the trees are regulating your pulse.',
-    sensory: 'Alpha-pinene scent · vertical stillness · deep green shadow',
+      'Stand among conifers. Breathe at whatever pace the air suggests. There is no count.',
+    sensory: 'Pine on the air · tall quiet · deep green shadow',
   },
   sleep_disruption: {
     hero: 'from-[#1a1520] via-[#12181a] to-[#0e1014]',
@@ -54,7 +54,7 @@ const ATMOSPHERE: Record<string, Atmosphere> = {
     glow: '#5a7a4a',
     tagline: 'Camp where cedar holds the long exhale.',
     invitation:
-      'Give yourself to a multi-day rhythm: wake with mist, move slowly, sleep when the forest darkens. Cedar’s aromatic profile works on immune memory over time.',
+      'Give it a few days. Wake with the mist, move slowly, sleep when the trees go dark.',
     sensory: 'Cedar wood · campfire cool-down · sustained quiet',
   },
   low_mood: {
@@ -62,15 +62,15 @@ const ATMOSPHERE: Record<string, Atmosphere> = {
     glow: '#7a8f5a',
     tagline: 'Twenty minutes where soil meets skin.',
     invitation:
-      'Sit where earth is visible. Touch soil if you can. Let fractal branches fill your periphery — no goal, only contact with living ground.',
-    sensory: 'Soil microbe scent · overhead fractals · unforced stillness',
+      'Sit where earth is visible. Touch soil if you can. Let the branches fill the edges of your sight. There is no goal.',
+    sensory: 'Smell of soil · branches overhead · nothing to do',
   },
   blood_sugar: {
     hero: 'from-[#121a14] via-[#182218] to-[#0c100e]',
     glow: '#5f8a62',
     tagline: 'Steady walking where mixed groves meet.',
     invitation:
-      'Walk at an even, conversational pace through mixed evergreen and deciduous paths. Let the body metabolize under forest light — no rush, no metrics on the trail.',
+      'Walk at an even, conversational pace through mixed evergreen and deciduous paths. No rush, and nothing to measure.',
     sensory: 'Even foot tempo · mixed canopy · filtered midday light',
   },
 };
@@ -410,7 +410,7 @@ export default function ShinrinYoku({ currentTheme }: ShinrinYokuProps) {
                 )}
               </div>
 
-              {/* Research footprint — collapsed clinical data */}
+              {/* About this walk — collapsed clinical data */}
               <div className="mt-auto border-t border-white/10 pt-4">
                 <button
                   type="button"
@@ -419,7 +419,7 @@ export default function ShinrinYoku({ currentTheme }: ShinrinYokuProps) {
                   aria-expanded={showResearch}
                 >
                   <span className="hw-eyebrow text-white/40 group-hover:text-white/55 transition-colors">
-                    Research footprint
+                    About this walk
                   </span>
                   <ChevronDown
                     className={`w-4 h-4 text-white/30 transition-transform ${showResearch ? 'rotate-180' : ''}`}
@@ -437,10 +437,6 @@ export default function ShinrinYoku({ currentTheme }: ShinrinYokuProps) {
                       <p className="font-sans text-sm text-white/55 leading-relaxed mt-2 mb-3">
                         {activeProtocol.description}
                       </p>
-                      <div className="rounded-xl border border-white/10 bg-black/30 p-4 space-y-2 mb-6">
-                        <p className="hw-badge text-accent font-medium">{activeProtocol.stats}</p>
-                        <p className="font-mono text-xs text-white/45 leading-relaxed">{activeProtocol.biomarkers}</p>
-                      </div>
                     </motion.div>
                   )}
                 </AnimatePresence>

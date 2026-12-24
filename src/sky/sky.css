@@ -1,0 +1,782 @@
+.sky-app *,
+.sky-app *::before,
+.sky-app *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.sky-app {
+  --bg: #fff;
+  --ink: #14204a;
+  --soft: #4a5578;
+  --line: #c3cbe0;
+  --acc: #2347c9;
+  --on: #fff;
+  --r: 0px;
+  --hf: Archivo, system-ui, sans-serif;
+  --hw: 600;
+  --hs: 1;
+  --ht: -0.02em;
+}
+.sky-app[data-skin="dusk"] {
+  --bg: #f06a35;
+  --ink: #2a0d2e;
+  --soft: #43152f;
+  --line: #b8411d;
+  --acc: #2a0d3a;
+  --on: #ffe6c4;
+}
+.sky-app[data-skin="night"] {
+  --bg: #10192e;
+  --ink: #f7f1e4;
+  --soft: #c9d2e2;
+  --line: #5b6b88;
+  --acc: #f4e6bd;
+  --on: #10192e;
+  --r: 27px;
+  --hf: "Cormorant Garamond", Georgia, serif;
+  --hw: 500;
+  --hs: 1.12;
+  --ht: 0;
+}
+.sky-app[data-skin="heat"] {
+  --bg: #5d1226;
+  --ink: #fff1ea;
+  --soft: #ffd9c9;
+  --line: #d98d7c;
+  --acc: #ffb45e;
+  --on: #4a0c1c;
+  --r: 12px;
+  --hf: Newsreader, Georgia, serif;
+  --hw: 400;
+  --hs: 1.04;
+  --ht: -0.02em;
+}
+.sky-app[data-skin^="book"] {
+  --ink: #f7f1e4;
+  --soft: #e6eaf2;
+  --line: #aab4c8;
+  --acc: #f4e6bd;
+  --on: #10192e;
+  --r: 27px;
+  --hf: "Cormorant Garamond", Georgia, serif;
+  --hw: 500;
+  --hs: 1.12;
+  --ht: 0;
+}
+.sky-app[data-skin="book0"] {
+  --bg: #26374a;
+}
+.sky-app[data-skin="book1"] {
+  --bg: #1b4d4d;
+}
+.sky-app[data-skin="book2"] {
+  --bg: #74390f;
+}
+.sky-app {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  -webkit-text-size-adjust: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.45 Archivo,
+    system-ui,
+    sans-serif;
+  transition:
+    background 0.35s,
+    color 0.2s;
+  overflow: hidden;
+}
+.sky-app .shell {
+  height: 100%;
+  max-width: 480px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.sky-app main {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 22px 14px;
+  gap: 18px;
+  outline: 0;
+}
+.sky-app h1,
+.sky-app h2 {
+  margin: 0;
+  font-family: var(--hf);
+  font-weight: var(--hw);
+  letter-spacing: var(--ht);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.sky-app h1 {
+  font-size: calc(34px * var(--hs));
+}
+.sky-app h2 {
+  font-size: calc(26px * var(--hs));
+}
+.sky-app p {
+  margin: 0;
+}
+.sky-app button,
+.sky-app a.b {
+  font:
+    600 16px Archivo,
+    system-ui,
+    sans-serif;
+  color: inherit;
+  background: transparent;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r);
+  min-height: 48px;
+  padding: 0 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  text-align: center;
+}
+.sky-app .go,
+.sky-app a.b.go {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--on);
+  min-height: 54px;
+  font-size: 17px;
+}
+.sky-app [aria-pressed="true"] {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--on);
+}
+.sky-app .t {
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  justify-content: flex-start;
+}
+.sky-app :focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 3px;
+}
+.sky-app button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.sky-app .row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.sky-app .s {
+  color: var(--soft);
+}
+.sky-app .push {
+  margin-top: auto;
+}
+.sky-app nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--line);
+  padding: 4px 10px 10px;
+}
+.sky-app nav button {
+  border: 0;
+  padding: 0;
+  font-weight: 400;
+  color: var(--soft);
+}
+.sky-app nav [aria-current="page"] {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.sky-app main.sky {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+.sky-app .sky header {
+  position: relative;
+  z-index: 2;
+  padding: 26px 22px 0;
+}
+.sky-app .sky .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+}
+.sky-app .num {
+  font:
+    700 96px/0.78 Archivo,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.05em;
+}
+.sky-app .pl {
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sky-app .top .pl {
+  margin-left: auto;
+  text-align: right;
+  font-weight: 600;
+}
+.sky-app .scene {
+  flex: 1;
+  min-height: 0;
+  display: block;
+  width: 100%;
+  overflow: visible;
+  position: relative;
+}
+.sky-app canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.sky-app .ask {
+  position: relative;
+  z-index: 2;
+  padding: 20px 22px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sky-app[data-skin="day"] .ask {
+  background: var(--acc);
+  color: #fff;
+}
+.sky-app[data-skin="dusk"] .ask {
+  background: var(--acc);
+  color: var(--on);
+}
+.sky-app[data-skin="day"] .ask .go {
+  background: #fff;
+  color: #14204a;
+}
+.sky-app[data-skin="dusk"] .ask .go {
+  background: var(--on);
+  color: var(--acc);
+}
+.sky-app[data-skin="night"] .ask {
+  background: linear-gradient(#10192e00, #10192e 26%);
+  padding-top: 56px;
+  pointer-events: none;
+}
+.sky-app .ask > * {
+  pointer-events: auto;
+}
+.sky-app[data-skin="night"] .pl {
+  font:
+    600 46px/1 "Cormorant Garamond",
+    Georgia,
+    serif;
+  text-decoration-thickness: 1px;
+}
+.sky-app .lab {
+  font:
+    500 14px Archivo,
+    system-ui,
+    sans-serif;
+  fill: var(--ink);
+}
+.sky-app .ud {
+  display: none;
+}
+.sky-app .body {
+  flex: 1;
+  min-height: 430px;
+  max-height: 620px;
+  position: relative;
+}
+.sky-app .fig {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  aspect-ratio: 370/1050;
+  border-radius: 100px;
+  overflow: hidden;
+  background: #74182f;
+}
+.sky-app .fig img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.sky-app .fig i {
+  position: absolute;
+  left: 50%;
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.4s;
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0;
+}
+.sky-app .fig .a {
+  width: 76%;
+  height: 22%;
+  background: #ef6a45;
+  mix-blend-mode: multiply;
+  border-radius: 58% 42% 47% 53%/46% 58% 42% 54%;
+}
+.sky-app .fig .c {
+  width: 45%;
+  height: 12.5%;
+  background: #ffb45e;
+  border-radius: 45% 55% 56% 44%/58% 44% 56% 42%;
+}
+.sky-app .fig .on.a {
+  opacity: 0.9;
+  transform: translate(-50%, -50%);
+}
+.sky-app .fig .on.c {
+  opacity: 0.72;
+  transform: translate(-50%, -50%);
+}
+.sky-app .body > button {
+  position: absolute;
+  left: 0;
+  width: 126px;
+  min-height: 44px;
+  transform: translateY(-50%);
+}
+.sky-app .cnt {
+  position: absolute;
+  left: 0;
+  top: 67%;
+  width: 130px;
+}
+.sky-app .r {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.sky-app .r p + p {
+  font: var(--hw) calc(27px * var(--hs))/1.14 var(--hf);
+  margin-top: 4px;
+}
+.sky-app .pg {
+  flex: 1;
+  min-height: 230px;
+  background: #fff;
+  color: #1b2233;
+  border-radius: 6px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sky-app .pg label {
+  font:
+    600 28px/1.1 "Cormorant Garamond",
+    Georgia,
+    serif;
+}
+.sky-app .pg textarea {
+  flex: 1;
+  border: 0;
+  resize: none;
+  padding: 0;
+  width: 100%;
+  color: inherit;
+  font:
+    500 23px/36px "Cormorant Garamond",
+    Georgia,
+    serif;
+  background: repeating-linear-gradient(#fff 0 35px, #d5dae6 35px 36px) local;
+  outline-offset: 6px;
+}
+.sky-app .pg .txt {
+  font:
+    500 23px/1.45 "Cormorant Garamond",
+    Georgia,
+    serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sky-app .cal {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+.sky-app .cal > * {
+  border: 0;
+  padding: 0;
+  min-height: 56px;
+  flex-direction: column;
+  gap: 1px;
+  font:
+    400 13px Archivo,
+    system-ui,
+    sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sky-app .card {
+  background: var(--acc);
+  color: var(--on);
+  padding: 18px;
+  border-radius: min(var(--r), 14px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sky-app .pulse {
+  align-self: center;
+  width: min(74%, 290px);
+  aspect-ratio: 1;
+  position: relative;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+}
+.sky-app .pulse i {
+  position: absolute;
+  inset: calc(var(--k) * 12%);
+  background: var(--acc);
+  opacity: 0.24;
+  border-radius: 54% 46% 42% 58%/47% 57% 43% 53%;
+}
+.sky-app .playing i {
+  animation: br 9s ease-in-out infinite;
+  animation-delay: calc(var(--k) * -0.5s);
+}
+.sky-app .pulse svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--ink);
+}
+.sky-app .vs {
+  font: var(--hw) calc(23px * var(--hs))/1.42 var(--hf);
+}
+.sky-app[data-skin="day"] .vs,
+.sky-app[data-skin="dusk"] .vs {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-size: 21px;
+}
+.sky-app .vs sup {
+  font:
+    500 12px Archivo,
+    sans-serif;
+  margin-right: 5px;
+  color: var(--soft);
+}
+.sky-app .chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  flex: none;
+  padding: 3px;
+}
+.sky-app .chips button {
+  flex: none;
+}
+.sky-app ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sky-app li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.sky-app dialog {
+  border: 0;
+  padding: 24px 22px;
+  width: min(480px, 100%);
+  max-width: none;
+  margin: auto auto 0;
+  background: var(--bg);
+  color: var(--ink);
+  max-height: 92%;
+}
+.sky-app dialog::backdrop {
+  background: #0009;
+}
+.sky-app dialog > div {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sky-app .g2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sky-app input[type="range"] {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--acc);
+}
+.sky-app #say {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 78px;
+  z-index: 5;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-radius: 6px;
+}
+.sky-app #say[hidden] {
+  display: none;
+}
+.sky-app #say button {
+  border: 0;
+  text-decoration: underline;
+  min-height: 44px;
+}
+
+@keyframes br {
+  50% {
+    transform: scale(1.1) rotate(8deg);
+  }
+}
+
+.sky-app main {
+  padding-top: calc(28px + env(safe-area-inset-top));
+}
+.sky-app main.sky,
+.sky-app main.look {
+  padding-top: 0;
+}
+.sky-app .sky header {
+  padding-top: calc(26px + env(safe-area-inset-top));
+}
+.sky-app nav {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+}
+.sky-app a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.sky-app img {
+  max-width: none;
+}
+.sky-app main.look {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+.sky-app .air {
+  position: relative;
+  flex: 1;
+  min-height: 200px;
+  overflow: hidden;
+  background: #5d1226;
+}
+.sky-app .air canvas:focus-visible {
+  outline-offset: -4px;
+  outline-color: #fff1ea;
+}
+.sky-app .air h1 {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  padding: calc(20px + env(safe-area-inset-top)) 22px 34px;
+  font-size: 29px;
+  pointer-events: none;
+  background: linear-gradient(#4a0c1c, #4a0c1ce6 62%, #4a0c1c00);
+}
+.sky-app .ax {
+  position: absolute;
+  pointer-events: none;
+  background: #4a0c1c;
+  color: #fff1ea;
+  font-size: 14px;
+  line-height: 1;
+  padding: 7px 9px;
+  border-radius: 4px;
+}
+.sky-app .ax.up {
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(98px + env(safe-area-inset-top));
+}
+.sky-app .ax.dn {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 10px;
+}
+.sky-app .ax.lf {
+  left: 10px;
+  top: 58%;
+}
+.sky-app .ax.rt {
+  right: 10px;
+  top: 58%;
+}
+.sky-app .said {
+  padding: 16px 22px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sky-app .said h2 {
+  font-size: 38px;
+  line-height: 1;
+}
+.sky-app .said #mn {
+  min-height: 46px;
+  margin-top: 6px;
+}
+.sky-app .chips button {
+  min-height: 44px;
+}
+.sky-app .slid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2px;
+}
+.sky-app .slid[hidden] {
+  display: none;
+}
+.sky-app .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sky-app #fig {
+  cursor: pointer;
+}
+.sky-app .lean {
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.sky-app input:not([type="range"]):not([type="file"]) {
+  min-height: 48px;
+  border: 1.5px solid var(--line);
+  border-radius: min(var(--r), 14px);
+  background: transparent;
+  color: inherit;
+  font:
+    16px Archivo,
+    system-ui,
+    sans-serif;
+  padding: 0 14px;
+  width: 100%;
+}
+.sky-app input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.sky-app ::selection {
+  background: var(--acc);
+  color: var(--on);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-app * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-height: 720px) {
+  .sky-app .num {
+    font-size: 64px;
+  }
+  .sky-app .lab {
+    display: none;
+  }
+  .sky-app .ud {
+    display: block;
+  }
+  .sky-app .sky header {
+    padding-top: 16px;
+  }
+  .sky-app .ask {
+    padding-top: 14px;
+    gap: 8px;
+  }
+  .sky-app .ask h1 {
+    font-size: calc(28px * var(--hs));
+  }
+}
+@media (max-height: 720px) {
+  .sky-app .sky header {
+    padding-top: calc(16px + env(safe-area-inset-top));
+  }
+  .sky-app .air h1 {
+    font-size: 25px;
+  }
+  .sky-app .ax.up {
+    top: calc(86px + env(safe-area-inset-top));
+  }
+  .sky-app .said {
+    gap: 8px;
+    padding-top: 12px;
+  }
+  .sky-app .said h2 {
+    font-size: 32px;
+  }
+}
+
+/* the panel keeps one height, so the map never jumps under a finger */
+.sky-app .said .chips {
+  min-height: 50px;
+}
+.sky-app .said #mn {
+  min-height: 48px;
+}
+.sky-app .ax {
+  transition: opacity 0.2s;
+}
+.sky-app .ax.up {
+  top: calc(64px + env(safe-area-inset-top));
+}
+.sky-app .air h1 {
+  padding-bottom: 26px;
+}
+.sky-app #say {
+  top: calc(12px + env(safe-area-inset-top));
+  bottom: auto;
+}
+@media (max-height: 720px) {
+  .sky-app .ax.up {
+    top: calc(56px + env(safe-area-inset-top));
+  }
+}
+
+.sky-app .three {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+.sky-app .three button {
+  white-space: nowrap;
+}
+.sky-app .card .t {
+  color: inherit;
+}

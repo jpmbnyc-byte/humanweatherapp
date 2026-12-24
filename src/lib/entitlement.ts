@@ -1,42 +1,54 @@
-import { idbGetJson, idbSetJson } from './idb';
+import { idbGetJson, idbSetJson } from "./idb";
 import {
   isValidPromoFormat,
   normalizePromoCode,
   PROMO_REDEEMED_KEY,
   type PromoDefinition,
   type PromoRedeemResult,
-} from './promoCodes';
-import { getOrCreateDeviceKey } from './deviceKey';
-import { redeemPromo as redeemPromoOnServer } from './promo.functions';
-import {
-  PURCHASE_SUCCESS_QUERY,
-  PURCHASE_SUCCESS_VALUE,
-} from './purchaseConfig';
+} from "./promoCodes";
+import { getOrCreateDeviceKey } from "./deviceKey";
+import { redeemPromo as redeemPromoOnServer } from "./promo.functions";
+import { PURCHASE_SUCCESS_QUERY, PURCHASE_SUCCESS_VALUE } from "./purchaseConfig";
 
-export const ENTITLEMENT_KEY = 'hw-entitlement';
-export const STRIPE_REDEEMED_KEY = 'hw-stripe-redeemed';
+export const ENTITLEMENT_KEY = "hw-entitlement";
+export const STRIPE_REDEEMED_KEY = "hw-stripe-redeemed";
 export const ANNUAL_ACCESS_DAYS = 365;
 
+/** Seven days with everything open, once. */
+export const TRIAL_DAYS = 7;
+/** The one reminder shows from this day on. */
+export const TRIAL_REMINDER_DAY = 6;
+
+type WeekTrial = { state: "trial"; plan: "week"; startedAt: string };
+/** The old trial, which began again every month. Read only, to move people over. */
+type MonthlyTrial = { state: "trial"; plan?: undefined; startedAt: string; trialMonth?: string };
+type Lapsed = {
+  state: "lapsed";
+  plan?: "week";
+  trialStartedAt: string;
+  lapsedAt: string;
+};
+
 export type EntitlementRecord =
-  | { state: 'trial'; startedAt: string; trialMonth: string }
+  | WeekTrial
+  | MonthlyTrial
   | {
-      state: 'member';
+      state: "member";
       since: string;
       expiresAt?: string;
       lifetime?: boolean;
       stripeSessionId?: string;
       promoCode?: string;
+      /** Came from signing in, and leaves with signing out. */
+      account?: boolean;
+      /** What this device had before signing in, put back on signing out. */
+      before?: WeekTrial | Lapsed;
     }
-  | { state: 'lapsed'; trialStartedAt: string; lapsedAt: string; lapsedMonth: string };
+  | Lapsed;
 
-export type EffectiveEntitlement = 'trial' | 'member' | 'lapsed';
+export type EffectiveEntitlement = "trial" | "member" | "lapsed";
 
-export type EntitlementFeature = 'nascimento' | 'offices' | 'prescriptions' | 'fascia';
-
-/** Calendar month key — trial renews automatically each month. */
-export function monthKey(d: Date = new Date()): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-}
+export type EntitlementFeature = "nascimento" | "offices" | "prescriptions" | "fascia";
 
 export function trialDayNumber(startedAt: string, now: Date = new Date()): number {
   const start = new Date(startedAt);
@@ -47,7 +59,7 @@ export function trialDayNumber(startedAt: string, now: Date = new Date()): numbe
 }
 
 export function membershipExpiresAt(
-  record: Extract<EntitlementRecord, { state: 'member' }>,
+  record: Extract<EntitlementRecord, { state: "member" }>,
 ): Date | null {
   if (record.lifetime) return null;
   if (record.expiresAt) return new Date(record.expiresAt);
@@ -57,41 +69,35 @@ export function membershipExpiresAt(
 }
 
 export function isMembershipExpired(record: EntitlementRecord, now: Date = new Date()): boolean {
-  if (record.state !== 'member') return false;
+  if (record.state !== "member") return false;
   if (record.lifetime) return false;
   const expires = membershipExpiresAt(record);
   if (!expires) return false;
   return now.getTime() >= expires.getTime();
 }
 
-function isTrialActiveForMonth(
-  record: Extract<EntitlementRecord, { state: 'trial' }>,
-  now: Date,
-): boolean {
-  return record.trialMonth === monthKey(now);
+export function trialEndsAt(record: { startedAt: string }): Date {
+  return new Date(new Date(record.startedAt).getTime() + TRIAL_DAYS * 86_400_000);
 }
 
 export function resolveEffectiveState(
   record: EntitlementRecord,
   now: Date = new Date(),
 ): EffectiveEntitlement {
-  if (record.state === 'member') {
-    return isMembershipExpired(record, now) ? 'lapsed' : 'member';
+  if (record.state === "member") {
+    return isMembershipExpired(record, now) ? "lapsed" : "member";
   }
-  if (record.state === 'lapsed') return 'lapsed';
-  return isTrialActiveForMonth(record, now) ? 'trial' : 'lapsed';
+  if (record.state === "lapsed") return "lapsed";
+  return now.getTime() < trialEndsAt(record).getTime() ? "trial" : "lapsed";
 }
 
-export function hasFeature(
-  effective: EffectiveEntitlement,
-  feature: EntitlementFeature,
-): boolean {
-  if (effective === 'member' || effective === 'trial') {
+export function hasFeature(effective: EffectiveEntitlement, feature: EntitlementFeature): boolean {
+  if (effective === "member" || effective === "trial") {
     switch (feature) {
-      case 'nascimento':
-      case 'offices':
-      case 'prescriptions':
-      case 'fascia':
+      case "nascimento":
+      case "offices":
+      case "prescriptions":
+      case "fascia":
         return true;
     }
   }
@@ -100,123 +106,78 @@ export function hasFeature(
 
 /** Lapsed users can still browse saved marks (read-only). */
 export function canReadFascia(effective: EffectiveEntitlement): boolean {
-  return effective === 'member' || effective === 'trial' || effective === 'lapsed';
+  return effective === "member" || effective === "trial" || effective === "lapsed";
 }
 
-/** Days left in the current calendar-month trial window. */
-export function daysLeftInTrialMonth(now: Date = new Date()): number {
-  const end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
-  return Math.max(0, Math.ceil((end.getTime() - now.getTime()) / 86_400_000));
-}
-
-/** Foot-line when trial month is ending soon. */
+/** One plain line, on the last two days only. */
 export function trialFootline(record: EntitlementRecord, now: Date = new Date()): string | null {
-  if (record.state !== 'trial' || !isTrialActiveForMonth(record, now)) return null;
-  const daysLeft = daysLeftInTrialMonth(now);
-  if (daysLeft > 7) return null;
-  if (daysLeft === 0) {
-    return "This month's trial ends today. A fresh trial opens on the 1st.";
-  }
-  return `This month's trial ends in ${daysLeft} day${daysLeft === 1 ? '' : 's'}. A fresh trial opens on the 1st.`;
+  if (record.state !== "trial" || resolveEffectiveState(record, now) !== "trial") return null;
+  if (trialDayNumber(record.startedAt, now) < TRIAL_REMINDER_DAY) return null;
+  const end = trialEndsAt(record);
+  const day =
+    end.toDateString() === now.toDateString()
+      ? "today"
+      : end.toLocaleDateString("en-US", { weekday: "long" });
+  return `Your free week ends ${day}.`;
 }
 
 export function isLifetimeMember(record: EntitlementRecord | null): boolean {
-  return record?.state === 'member' && !!record.lifetime;
+  return record?.state === "member" && !!record.lifetime;
 }
 
 export function formatMembershipExpiry(
   record: EntitlementRecord,
   now: Date = new Date(),
 ): string | null {
-  if (record.state !== 'member' || isMembershipExpired(record, now)) return null;
-  if (record.lifetime) return 'Lifetime access';
+  if (record.state !== "member" || isMembershipExpired(record, now)) return null;
+  if (record.lifetime) return "Lifetime access";
   const expires = membershipExpiresAt(record);
   if (!expires) return null;
   return expires.toLocaleDateString([], {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
+    month: "short",
+    day: "numeric",
+    year: "numeric",
   });
 }
 
-function shouldRenewMonthlyTrial(record: EntitlementRecord, now: Date): boolean {
-  const current = monthKey(now);
-  if (record.state === 'trial') {
-    return record.trialMonth !== current;
-  }
-  if (record.state === 'lapsed') {
-    return record.lapsedMonth !== current;
-  }
-  if (record.state === 'member' && isMembershipExpired(record, now)) {
-    return true;
-  }
-  return false;
-}
-
-async function renewMonthlyTrial(now: Date): Promise<EntitlementRecord> {
-  const record: EntitlementRecord = {
-    state: 'trial',
+/**
+ * What a stored record becomes right now. A device gets one free week, ever. Anyone still
+ * on the old monthly trial gets that week starting today, so nothing closes without warning.
+ */
+export function settle(
+  record: EntitlementRecord | null,
+  now: Date = new Date(),
+): EntitlementRecord {
+  const week = (): EntitlementRecord => ({
+    state: "trial",
+    plan: "week",
     startedAt: now.toISOString(),
-    trialMonth: monthKey(now),
-  };
-  await idbSetJson(ENTITLEMENT_KEY, record);
+  });
+  if (!record) return week();
+  if (record.state === "member") {
+    return isMembershipExpired(record, now)
+      ? { state: "lapsed", plan: "week", trialStartedAt: record.since, lapsedAt: now.toISOString() }
+      : record;
+  }
+  if (record.plan !== "week") return week();
+  if (record.state === "trial" && resolveEffectiveState(record, now) === "lapsed") {
+    return {
+      state: "lapsed",
+      plan: "week",
+      trialStartedAt: record.startedAt,
+      lapsedAt: trialEndsAt(record).toISOString(),
+    };
+  }
   return record;
-}
-
-async function persistLapsed(startedAt: string, now: Date): Promise<EntitlementRecord> {
-  const lapsed: EntitlementRecord = {
-    state: 'lapsed',
-    trialStartedAt: startedAt,
-    lapsedAt: now.toISOString(),
-    lapsedMonth: monthKey(now),
-  };
-  await idbSetJson(ENTITLEMENT_KEY, lapsed);
-  return lapsed;
 }
 
 export async function loadEntitlement(now: Date = new Date()): Promise<{
   record: EntitlementRecord;
   effective: EffectiveEntitlement;
 }> {
-  let record = await idbGetJson<EntitlementRecord>(ENTITLEMENT_KEY);
-
-  if (!record) {
-    record = await renewMonthlyTrial(now);
-    return { record, effective: 'trial' };
-  }
-
-  if (record.state === 'trial' && !('trialMonth' in record && record.trialMonth)) {
-    record = {
-      state: 'trial',
-      startedAt: record.startedAt,
-      trialMonth: monthKey(new Date(record.startedAt)),
-    };
-    await idbSetJson(ENTITLEMENT_KEY, record);
-  }
-
-  if (record.state === 'lapsed' && !('lapsedMonth' in record && record.lapsedMonth)) {
-    record = {
-      ...record,
-      lapsedMonth: monthKey(new Date(record.lapsedAt)),
-    };
-    await idbSetJson(ENTITLEMENT_KEY, record);
-  }
-
-  if (record.state === 'member' && isMembershipExpired(record, now)) {
-    record = await persistLapsed(record.since, now);
-  }
-
-  if (shouldRenewMonthlyTrial(record, now)) {
-    record = await renewMonthlyTrial(now);
-    return { record, effective: 'trial' };
-  }
-
-  const effective = resolveEffectiveState(record, now);
-
-  if (effective === 'lapsed' && record.state === 'trial') {
-    record = await persistLapsed(record.startedAt, now);
-  }
-
+  const stored = await idbGetJson<EntitlementRecord>(ENTITLEMENT_KEY);
+  const record = settle(stored, now);
+  if (record !== stored) await idbSetJson(ENTITLEMENT_KEY, record);
   return { record, effective: resolveEffectiveState(record, now) };
 }
 
@@ -226,20 +187,20 @@ export async function grantMembership(
   opts?: { expiresAt?: string; stripeSessionId?: string; promoCode?: string; lifetime?: boolean },
 ): Promise<EntitlementRecord> {
   const existing = await idbGetJson<EntitlementRecord>(ENTITLEMENT_KEY);
-  if (existing?.state === 'member' && existing.lifetime && !opts?.lifetime) {
+  if (existing?.state === "member" && existing.lifetime && !opts?.lifetime) {
     return existing;
   }
 
   const since = now.toISOString();
   const record: EntitlementRecord = opts?.lifetime
     ? {
-        state: 'member',
+        state: "member",
         since,
         lifetime: true,
         ...(opts.promoCode ? { promoCode: opts.promoCode } : {}),
       }
     : {
-        state: 'member',
+        state: "member",
         since,
         expiresAt: (opts?.expiresAt
           ? new Date(opts.expiresAt)
@@ -254,6 +215,49 @@ export async function grantMembership(
       };
   await idbSetJson(ENTITLEMENT_KEY, record);
   return record;
+}
+
+/** Opens the membership kept under a signed-in address on this device too. */
+export async function applyAccountMembership(
+  m: { expiresAt: string | null; lifetime: boolean },
+  now: Date = new Date(),
+): Promise<boolean> {
+  const existing = await idbGetJson<EntitlementRecord>(ENTITLEMENT_KEY);
+  if (existing?.state === "member" && !isMembershipExpired(existing, now)) {
+    if (existing.lifetime) return false;
+    const has = membershipExpiresAt(existing)?.getTime() ?? 0;
+    if (!m.lifetime && has >= new Date(m.expiresAt ?? 0).getTime()) return false;
+  }
+  const was = settle(existing, now);
+  const before =
+    was.state === "member"
+      ? existing?.state === "member"
+        ? existing.before
+        : undefined
+      : (was as WeekTrial | Lapsed);
+  const record: EntitlementRecord = {
+    state: "member",
+    since: now.toISOString(),
+    account: true,
+    ...(before ? { before } : {}),
+    ...(m.lifetime ? { lifetime: true } : { expiresAt: m.expiresAt ?? undefined }),
+  };
+  await idbSetJson(ENTITLEMENT_KEY, record);
+  return true;
+}
+
+/** Signing out takes back only what signing in brought. */
+export async function clearAccountMembership(now: Date = new Date()): Promise<void> {
+  const existing = await idbGetJson<EntitlementRecord>(ENTITLEMENT_KEY);
+  if (existing?.state !== "member" || !existing.account) return;
+  // Never a second free week for signing out.
+  const back: EntitlementRecord = existing.before ?? {
+    state: "lapsed",
+    plan: "week",
+    trialStartedAt: existing.since,
+    lapsedAt: now.toISOString(),
+  };
+  await idbSetJson(ENTITLEMENT_KEY, settle(back, now));
 }
 
 async function getRedeemedStripeSessions(): Promise<string[]> {
@@ -298,40 +302,47 @@ async function markPromoRedeemed(code: string): Promise<void> {
   }
 }
 
-export async function redeemPromoCode(raw: string, now: Date = new Date()): Promise<PromoRedeemResult> {
+export async function redeemPromoCode(
+  raw: string,
+  now: Date = new Date(),
+  fromLink = false,
+): Promise<PromoRedeemResult> {
   const code = normalizePromoCode(raw);
   if (!isValidPromoFormat(code)) {
-    return { ok: false, reason: 'invalid' };
+    return { ok: false, reason: "invalid" };
   }
 
   const redeemed = await getRedeemedPromos();
   if (redeemed.includes(code)) {
-    return { ok: false, reason: 'already_redeemed' };
+    return { ok: false, reason: "already_redeemed" };
   }
 
   const deviceKey = await getOrCreateDeviceKey();
   let serverResult;
   try {
-    serverResult = await redeemPromoOnServer({ data: { code, deviceKey } });
+    serverResult = await redeemPromoOnServer({ data: { code, deviceKey, fromLink } });
   } catch {
-    return { ok: false, reason: 'server_error' };
+    return { ok: false, reason: "server_error" };
   }
 
   if (!serverResult.ok) {
-    if (serverResult.reason === 'already_redeemed') {
+    if (serverResult.reason === "already_redeemed") {
       await markPromoRedeemed(code);
     }
-    return { ok: false, reason: serverResult.reason === 'already_redeemed' ? 'already_redeemed' : serverResult.reason };
+    return {
+      ok: false,
+      reason: serverResult.reason === "already_redeemed" ? "already_redeemed" : serverResult.reason,
+    };
   }
 
   const definition: PromoDefinition = {
     grant: serverResult.grant,
-    days: serverResult.grant === 'annual' ? ANNUAL_ACCESS_DAYS : undefined,
+    days: serverResult.grant === "annual" ? ANNUAL_ACCESS_DAYS : undefined,
     label: serverResult.label,
     shareable: serverResult.shareable,
   };
 
-  if (serverResult.grant === 'lifetime') {
+  if (serverResult.grant === "lifetime") {
     await grantMembership(now, { lifetime: true, promoCode: code });
   } else {
     await grantMembership(now, {
@@ -346,19 +357,19 @@ export async function redeemPromoCode(raw: string, now: Date = new Date()): Prom
 
 export function parsePurchaseSessionId(search: string): string | null {
   const params = new URLSearchParams(search);
-  const sessionId = params.get('session_id')?.trim();
-  return sessionId && sessionId.startsWith('cs_') ? sessionId : null;
+  const sessionId = params.get("session_id")?.trim();
+  return sessionId && sessionId.startsWith("cs_") ? sessionId : null;
 }
 
-export function parsePurchaseReturn(search: string): 'success' | null {
+export function parsePurchaseReturn(search: string): "success" | null {
   const params = new URLSearchParams(search);
-  return params.get(PURCHASE_SUCCESS_QUERY) === PURCHASE_SUCCESS_VALUE ? 'success' : null;
+  return params.get(PURCHASE_SUCCESS_QUERY) === PURCHASE_SUCCESS_VALUE ? "success" : null;
 }
 
 export function stripPurchaseReturnParams(search: string): string {
   const params = new URLSearchParams(search);
   params.delete(PURCHASE_SUCCESS_QUERY);
-  params.delete('session_id');
+  params.delete("session_id");
   const next = params.toString();
-  return next ? `?${next}` : '';
+  return next ? `?${next}` : "";
 }

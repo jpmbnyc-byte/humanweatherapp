@@ -1,7 +1,7 @@
 {
   "name": "Human Weather",
   "short_name": "Human Weather",
-  "description": "Map your internal climate — somatic field station and circadian alignment.",
+  "description": "What is your weather right now?",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

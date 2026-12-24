@@ -97,20 +97,20 @@ export const Route = createRootRoute({
       { title: "Human Weather" },
       {
         name: "description",
-        content: "Map your internal climate — somatic field station and circadian alignment.",
+        content: "What is your weather right now?",
       },
       { name: "author", content: "Human Weather" },
       { property: "og:title", content: "Human Weather" },
       {
         property: "og:description",
-        content: "Map your internal climate — somatic field station and circadian alignment.",
+        content: "What is your weather right now?",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Human Weather" },
       {
         name: "twitter:description",
-        content: "Map your internal climate — somatic field station and circadian alignment.",
+        content: "What is your weather right now?",
       },
       { property: "og:image", content: "/icon-512.png" },
       { name: "twitter:image", content: "/icon-512.png" },
@@ -151,7 +151,7 @@ function RootShell({ children }: { children: ReactNode }) {
               height={88}
               decoding="async"
             />
-            <p id="hw-boot-sub">Opening your field station…</p>
+            <p id="hw-boot-sub">Opening the sky…</p>
           </div>
         </div>
         {children}

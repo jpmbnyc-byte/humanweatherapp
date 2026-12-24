@@ -29,10 +29,10 @@ export default function LightTherapy({ currentTheme }: LightTherapyProps) {
       
       {/* Header */}
       <div className="mb-6">
-        <span className="hw-eyebrow block mb-1">Light therapy</span>
-        <h2 className="font-serif text-2xl text-accent font-medium">Light Therapy</h2>
+        <span className="hw-eyebrow block mb-1">Color</span>
+        <h2 className="font-serif text-2xl text-accent font-medium">Light Rooms</h2>
         <p className="hw-caption mt-1">
-          Immerse yourself in gentle, full-screen color washes designed to support your natural circadian rhythms and peace of mind.
+          Slow, full-screen color. Turn the brightness down and leave it on.
         </p>
       </div>
 

@@ -14,7 +14,7 @@ type Props = {
 
 const TAB_LABELS: Record<Exclude<AppTab, 'somatic'>, string> = {
   therapy: 'Aura & Tones',
-  rhythms: 'Circadian',
+  rhythms: 'Sun and Trees',
   tender: 'The Tender',
 };
 

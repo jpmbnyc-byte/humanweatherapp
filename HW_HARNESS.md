@@ -6,6 +6,22 @@ This file lives in the repo root. Every Cursor prompt should reference it: *"Fol
 
 ---
 
+## 0. AMENDMENTS, DECEMBER 2026 (these win over anything older below)
+
+- **Home is the Sky** (`/`, code in `src/sky/`). The earlier rooms stay at `/station`: Breath, Tones, Light, Walks, the hours of the day, Daymarks and the Tender.
+- **Four looks, chosen by the hour and by what the person is doing.** Printed almanac by day, vermilion at dusk, open sky at night, pressure map when looking in. Writing takes the three Letters book colors. This replaces the single warm-dark ground in 7.0 to 7.2 for everything in `src/sky/`.
+- **The 8×8 grid is no longer how a person says what their weather is.** They move a pressure map. Sideways is hard to easy. Up and down is quiet to a lot going on. Lines packed close mean wind, as on a real weather map. The two questions come from James Russell's circumplex model of affect (1980). The fifty words, their meanings and where they sit are our own judgment, in `src/sky/words.js`.
+- **Name it, then leave it alone.** After a word is named, the first button is "Leave it be". Never follow a named feeling with a fix. (Nook, Satpute and Ochsner, 2021: people who named a feeling and then worked on changing it reported feeling worse than those who worked on it without naming.)
+- **"Conditions" is the word.** Never "reading".
+- **Fact is what the person did, where and when.** Never a claim about what is happening inside their body.
+- **No Latin or Italian in names a visitor sees.** Morning, Midday, Evening, Night. First Light, High Sun, Lamplight, Night Watch.
+- **No outside institution is named in the app** as a source, partner or endorser.
+- **The free week.** Seven days with everything open, once, with no card. One line on days 6 and 7. Then the free parts stay free: the Sky, looking in, Scripture, a first letter, and every letter already kept. This replaces the monthly trial. $60 a year is the only price.
+- **The newest Press essay** is offered in the Sky and leads the Tender library. It is fetched, never pasted, so it is always the current one.
+- **Letters are private.** Never scored, read or interpreted.
+
+---
+
 ## 1. THESIS (never violated, never diluted)
 
 - Bliss is inheritance, not achievement. The app does not produce bliss; it clears the weather that obscures it.
@@ -19,7 +35,7 @@ This file lives in the repo root. Every Cursor prompt should reference it: *"Fol
 | Use | Never use |
 |---|---|
 | **Conditions / Current Conditions** (the output of every grid mapping — purely atmospheric, no interpreter implied) | reading, report, insight, analysis, assessment |
-| Conditions header carries the clinical data line ("Current Conditions: sympathetic activation · coherence 74%") | mood score, results |
+| Conditions header carries the word the person chose ("Restless") | mood score, results, any body measurement |
 | Observation (a filed check-in) | check-in, log entry, session data |
 | Prescription (routed response) | recommendation, suggestion |
 | Keep a stone | save, bookmark, journal |
@@ -42,10 +58,10 @@ Pattern: **Cormorant carries the Name (definite article + one weighted noun). Pl
 
 ## 4. THE TRIPLE REGISTER (beneath every Conditions header, three lines speak in fixed order)
 
-Structure: **Plex Mono Conditions header first** ("CURRENT CONDITIONS: SYMPATHETIC ACTIVATION · COHERENCE 74%"), then the three registers beneath it:
+Structure: **the word first**, then the three registers beneath it:
 
 1. **Felt** (communicative): "There's static in your chest that wants movement."
-2. **Fact** (clinical/neuroscientific): "Your mapping suggests sympathetic activation — this breath pattern targets vagal tone."
+2. **Fact** (plain record): "Strong wind, low pressure, in Bayonne at 4:20 in the afternoon."
 3. **Faith** (spiritual): "Be still; the weather is passing through you, not staying."
 
 Integrity rule: registers stay adjacent, never fused. No spiritual claims in clinical clothing, no clinical claims in spiritual clothing. No medical claims anywhere.
@@ -152,7 +168,7 @@ The meditation category clusters around cool blues/purples (relaxation-coded) or
 ### 7.4 The Five Screens (the redesign set — nothing else gets designed until these are lived-in)
 1. **THE THRESHOLD** (replaces "home"): near-empty. The hour's wash, the question in Cormorant 3.5rem, one action. If an office is due, the threshold IS that office's door. Quiet corner glyph → The Fascia.
 2. **THE SOMATIC FIELD**: the 8×8 grid alone on the ground, brackets at corners, one instruction line. Touch trails glow in the hour's wash and fade at --hw-settle.
-3. **CONDITIONS**: Plex Mono header ("CURRENT CONDITIONS: SYMPATHETIC ACTIVATION · COHERENCE 74%"), then the three register lines in Cormorant, hairline-separated, voice chip showing the speaking keeper. Prescription arrives beneath as a single action after the voice finishes.
+3. **CONDITIONS**: the word, then the three register lines in Cormorant, hairline-separated, voice chip showing the speaking keeper. Prescription arrives beneath as a single action after the voice finishes.
 4. **THE OFFICE SEQUENCE** (Vault/Meridian/Marrow shared template): full-bleed wash, office header, then the sequence auto-advances at breath-pace; text dissolves in/out at --hw-exhale. No progress bar — the office knows its own length.
 5. **THE FASCIA**: the record as ledger — Plex Mono dates, Cormorant one-line summaries, stones as glyphs; The Inheritance line at top as a slow seasonal hairline. The only scrollable surface in the app (archives may scroll; the present never does).
 

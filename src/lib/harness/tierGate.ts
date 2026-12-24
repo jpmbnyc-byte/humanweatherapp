@@ -1,14 +1,17 @@
 import {
   hasFeature,
   resolveEffectiveState,
+  TRIAL_DAYS,
+  TRIAL_REMINDER_DAY,
   trialDayNumber,
+  trialFootline,
   type EffectiveEntitlement,
   type EntitlementRecord,
 } from '../entitlement';
 
-/** Harness §8.1 reverse trial — fourteen days full access before graceful lapse. */
-export const REVERSE_TRIAL_DAYS = 14;
-export const TRIAL_FOOTLINE_START_DAY = 6;
+/** Harness §8.1 reverse trial: seven days with everything open, then the free rooms stay free. */
+export const REVERSE_TRIAL_DAYS = TRIAL_DAYS;
+export const TRIAL_FOOTLINE_START_DAY = TRIAL_REMINDER_DAY;
 
 export type TierGateSnapshot = {
   effective: EffectiveEntitlement;
@@ -37,17 +40,7 @@ export function tierGateSnapshot(
     trialDay != null &&
     trialDay >= TRIAL_FOOTLINE_START_DAY;
 
-  let harnessFootline: string | null = null;
-  if (showHarnessFootline && trialDay != null) {
-    const endDay = new Date(record.startedAt);
-    endDay.setDate(endDay.getDate() + REVERSE_TRIAL_DAYS);
-    const endLabel = endDay.toLocaleDateString(undefined, {
-      weekday: 'long',
-      month: 'short',
-      day: 'numeric',
-    });
-    harnessFootline = `Your full-access week ends ${endLabel}. Keep the station: annual membership or a promo code.`;
-  }
+  const harnessFootline = trialFootline(record, now);
 
   return {
     effective,

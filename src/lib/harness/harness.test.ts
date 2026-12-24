@@ -60,24 +60,24 @@ describe('tierGate', () => {
     const record: EntitlementRecord = {
       state: 'trial',
       startedAt: new Date(Date.now() - (TRIAL_FOOTLINE_START_DAY - 1) * 86_400_000).toISOString(),
-      trialMonth: '2026-08',
+      plan: 'week',
     };
     const snap = tierGateSnapshot(record);
     expect(snap.showHarnessFootline).toBe(true);
-    expect(snap.harnessFootline).toContain('Keep the station');
+    expect(snap.harnessFootline).toContain('Your free week ends');
   });
 
   it('marks within reverse trial window', () => {
     const record: EntitlementRecord = {
       state: 'trial',
       startedAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
-      trialMonth: '2026-08',
+      plan: 'week',
     };
     expect(tierGateSnapshot(record).withinReverseTrial).toBe(true);
     const late: EntitlementRecord = {
       state: 'trial',
       startedAt: new Date(Date.now() - (REVERSE_TRIAL_DAYS + 2) * 86_400_000).toISOString(),
-      trialMonth: '2026-07',
+      plan: 'week',
     };
     expect(tierGateSnapshot(late).withinReverseTrial).toBe(false);
   });

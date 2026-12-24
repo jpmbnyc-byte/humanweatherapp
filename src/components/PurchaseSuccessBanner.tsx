@@ -23,7 +23,7 @@ export default function PurchaseSuccessBanner({ currentTheme, onDismiss }: Props
       <div className="flex-1">
         <p className="font-serif text-base">Annual access active.</p>
         <p className={`font-sans text-sm mt-1 ${isNight ? 'text-white/65' : 'text-stone-600'}`}>
-          Il Nascimento, the Diurnal Spine, Fascia, and prescriptions are unlocked on this device
+          The Forming, the Diurnal Spine, Fascia, and every walk and room are unlocked on this device
           {membershipExpiresLabel ? ` through ${membershipExpiresLabel}.` : ' for one year.'}
         </p>
       </div>

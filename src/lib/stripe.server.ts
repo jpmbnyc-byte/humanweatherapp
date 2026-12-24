@@ -3,7 +3,7 @@ import Stripe from 'stripe';
 import { ANNUAL_ACCESS_DAYS } from './entitlement';
 
 export type StripeVerifyResult =
-  | { verified: true; expiresAt: string; sessionId: string }
+  | { verified: true; expiresAt: string; sessionId: string; email: string | null }
   | { verified: false; reason: string };
 
 function readServerEnv(key: string): string | undefined {
@@ -49,21 +49,44 @@ export async function verifyStripeCheckoutSession(sessionId: string): Promise<St
     return { verified: false, reason: 'subscription_not_allowed' };
   }
 
-  const expectedCents = getStripeAnnualAmountCents();
-  const paidCents = session.amount_total ?? 0;
-  if (paidCents < expectedCents) {
+  if (!isAnnualPayment(session)) {
     return { verified: false, reason: 'amount_mismatch' };
   }
 
-  const since = new Date();
-  const expires = new Date(since);
-  expires.setDate(expires.getDate() + ANNUAL_ACCESS_DAYS);
-
   return {
     verified: true,
-    expiresAt: expires.toISOString(),
+    expiresAt: annualExpiry(session),
     sessionId: session.id,
+    email: session.customer_details?.email?.trim().toLowerCase() ?? null,
   };
+}
+
+/** A year from the day it was paid, however late it is looked up. */
+export function annualExpiry(session: Pick<Stripe.Checkout.Session, 'created'>): string {
+  const expires = new Date(session.created * 1000);
+  expires.setDate(expires.getDate() + ANNUAL_ACCESS_DAYS);
+  return expires.toISOString();
+}
+
+export function isAnnualPayment(
+  session: Pick<Stripe.Checkout.Session, 'payment_status' | 'mode' | 'amount_total'>,
+): boolean {
+  return (
+    session.payment_status === 'paid' &&
+    session.mode === 'payment' &&
+    (session.amount_total ?? 0) >= getStripeAnnualAmountCents()
+  );
+}
+
+/** Every annual payment made with an email address. This is how earlier members get back in. */
+export async function findPaidSessions(email: string): Promise<{ ref: string; expiresAt: string }[]> {
+  const stripe = getStripeClient();
+  const out: { ref: string; expiresAt: string }[] = [];
+  for await (const session of stripe.checkout.sessions.list({ customer_details: { email }, limit: 100 })) {
+    if (isAnnualPayment(session)) out.push({ ref: `stripe:${session.id}`, expiresAt: annualExpiry(session) });
+    if (out.length >= 50) break;
+  }
+  return out;
 }
 
 export async function constructStripeWebhookEvent(

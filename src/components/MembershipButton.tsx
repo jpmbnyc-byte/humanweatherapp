@@ -9,12 +9,12 @@ type Props = {
 };
 
 export default function MembershipButton({ isNight, themeStyles }: Props) {
-  const { isMember, startPurchase, effective } = useEntitlement();
+  const { isMember, startPurchase } = useEntitlement();
   const price = getPurchasePriceDisplay();
 
   if (isMember) return null;
 
-  const label = effective === 'lapsed' ? 'Renew access' : 'Annual access';
+  const label = 'Become a member';
 
   return (
     <button

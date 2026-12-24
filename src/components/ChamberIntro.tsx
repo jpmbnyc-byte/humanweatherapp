@@ -10,13 +10,13 @@ const CHAMBERS: Record<
     designation: 'MOD/01 · AURA & TONES',
     title: 'Aura & Tones',
     intro:
-      'Light, frequency, and classical wash — sensory chambers for when the Conditions prescribe restoration through sound and spectrum.',
+      'Color, tones and a few slow pieces of music. Somewhere to sit for a while.',
   },
   rhythms: {
-    designation: 'MOD/02 · CIRCADIAN',
-    title: 'Circadian Rhythms',
+    designation: 'MOD/02 · SUN AND TREES',
+    title: 'Sun and Trees',
     intro:
-      'The sun is the circadian center. Solar practice and forest bathing help you meet the local light–dark cycle, while the body—not the clock—reveals your response.',
+      'Where the sun is today, and a few walks to take under it.',
   },
   tender: {
     designation: 'MOD/03 · THE TENDER',

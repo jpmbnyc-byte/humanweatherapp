@@ -14,9 +14,9 @@ import {
   parsePurchaseSessionId,
   redeemPromoCode,
   stripPurchaseReturnParams,
+  trialEndsAt,
   trialFootline,
 } from './entitlement';
-import { isShareablePromoCode } from './promoCodes';
 import { parsePromoFromSearch, stripPromoFromSearch } from './promoShare';
 import { isPurchaseConfigured, isStripeCheckoutUrl, openPurchaseCheckout } from './purchaseConfig';
 import { tierGateSnapshot } from './harness/tierGate';
@@ -40,6 +40,7 @@ type EntitlementContextValue = {
   redeemPromo: (code: string) => Promise<{ ok: boolean; message: string }>;
   refresh: () => Promise<void>;
   membershipExpiresLabel: string | null;
+  trialEnds: Date | null;
   isLifetimeMember: boolean;
   pendingPromoCode: string | null;
 };
@@ -134,11 +135,10 @@ export function EntitlementProvider({ children }: { children: React.ReactNode })
     const clean = stripPromoFromSearch(search);
     window.history.replaceState({}, '', `${window.location.pathname}${clean}`);
 
-    if (!isShareablePromoCode(code)) return;
     if (effective === 'member') return;
 
     void (async () => {
-      const result = await redeemPromoCode(code);
+      const result = await redeemPromoCode(code, new Date(), true);
       if (result.ok) {
         await refresh();
         setPromoMessage('Complimentary 1 year of access activated on this device.');
@@ -149,7 +149,7 @@ export function EntitlementProvider({ children }: { children: React.ReactNode })
         await refresh();
         return;
       }
-      setPendingPromoCode(code);
+      if (result.reason === 'server_error') setPendingPromoCode(code);
     })();
   }, [loading, effective, refresh]);
 
@@ -211,6 +211,7 @@ export function EntitlementProvider({ children }: { children: React.ReactNode })
             return trialFootline(record);
           })()
         : null,
+      trialEnds: record?.state === 'trial' ? trialEndsAt(record) : null,
       membershipExpiresLabel: record ? formatMembershipExpiry(record) : null,
       isLifetimeMember: isLifetimeMember(record),
       pendingPromoCode,

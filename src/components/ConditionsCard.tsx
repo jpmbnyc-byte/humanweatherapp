@@ -140,7 +140,7 @@ export default function ConditionsCard({
       {showPrescription ? (
         <div className="border-t border-accent/10 pt-6">
           <span className="font-mono text-sm uppercase tracking-widest opacity-55 block mb-3">
-            Prescription
+            Somewhere to go
           </span>
           {prescription.target === 'clear' ? (
             <p className="font-serif text-xl md:text-2xl leading-relaxed italic opacity-85">{prescription.clearMessage}</p>
@@ -149,13 +149,6 @@ export default function ConditionsCard({
               <div className="flex-1">
                 <p className="hw-instruction text-lg leading-relaxed opacity-90 mb-3">{prescription.reason}</p>
                 <p className="font-mono text-base uppercase tracking-wide opacity-90 mb-3">{prescription.label}</p>
-                <p
-                  className={`hw-instruction-setup text-base leading-relaxed ${
-                    isNight ? 'text-white/55' : 'text-stone-600'
-                  }`}
-                >
-                  {prescription.research}
-                </p>
               </div>
               <button
                 type="button"
@@ -174,10 +167,10 @@ export default function ConditionsCard({
       ) : (
         <div className="border-t border-accent/10 pt-6">
           <span className="font-mono text-sm uppercase tracking-widest opacity-55 block mb-3">
-            Prescription
+            Somewhere to go
           </span>
           <p className={`hw-section-intro text-lg leading-relaxed mb-4 ${isNight ? 'text-white/70' : 'text-stone-600'}`}>
-            Routed prescriptions unlock with membership.
+            A place to go next comes with membership.
           </p>
           <PurchaseOffer currentTheme={isNight ? 'night' : 'day'} variant="compact" />
         </div>
@@ -186,9 +179,9 @@ export default function ConditionsCard({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 border-t border-accent/10 pt-6 mt-8 text-left">
         <div>
           <span className="font-mono text-sm uppercase tracking-widest opacity-55 block mb-2">
-            Clinical index
+            Where you marked
           </span>
-          <span className="font-mono text-base leading-relaxed opacity-85">{activeWeather.clinicalIndex}</span>
+          <span className="font-mono text-base leading-relaxed opacity-85">{activeWeather.fieldNote}</span>
         </div>
         <div>
           <span className="font-mono text-sm uppercase tracking-widest opacity-55 block mb-2">

@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Play, Square, Headphones, Sliders, Check, RefreshCw, Bookmark, BookOpen, ExternalLink, Copy, TextSelect, ChevronDown } from 'lucide-react';
-import { PRESETS, HUMAN_WEATHER_PRESS_URL } from '../data/presets';
+import { PRESETS as LIBRARY, HUMAN_WEATHER_PRESS_URL, type Preset } from '../data/presets';
+import { latestEssay } from '../sky/latestEssay';
 import { getThemeStyles } from '../lib/theme';
 import { loadTenderSlots, saveTenderSlot, persistTenderSlots, type TenderSlot } from '../lib/tenderSlots';
 import { registerAudioStop, stopAllAudio } from '../lib/stopAllAudio';
@@ -53,6 +54,28 @@ type ProseSource =
 
 export default function TheTender({ currentTheme }: TheTenderProps) {
   const [slots, setSlots] = useState<TenderSlot[]>(() => loadTenderSlots());
+  // The newest essay at the Press leads the library, when it can be reached.
+  const [PRESETS, setLibrary] = useState<Preset[]>(LIBRARY);
+  useEffect(() => {
+    let on = true;
+    void latestEssay().then(e => {
+      if (!on || !e || !e.opening.length) return;
+      setLibrary([
+        {
+          id: 'latest-essay',
+          title: e.title,
+          subtitle: e.series,
+          author: 'JP Bobo',
+          durationLabel: 'New · preview',
+          text: [e.title, ...e.opening, 'The rest is at Human Weather Press.'].join('\n\n'),
+        },
+        ...LIBRARY,
+      ]);
+    });
+    return () => {
+      on = false;
+    };
+  }, []);
   const [source, setSource] = useState<ProseSource>({ type: 'slot', slotId: 'slot-1' });
   const [slotLabel, setSlotLabel] = useState(() => loadTenderSlots()[0]?.label ?? 'Morning note');
   const [inputText, setInputText] = useState(() => loadTenderSlots()[0]?.text ?? '');
@@ -283,7 +306,7 @@ export default function TheTender({ currentTheme }: TheTenderProps) {
     });
   };
 
-  const handlePresetSelect = (preset: typeof PRESETS[0]) => {
+  const handlePresetSelect = (preset: Preset) => {
     stopReading();
     if (source.type === 'slot') {
       const next = slots.map(s =>
@@ -294,9 +317,6 @@ export default function TheTender({ currentTheme }: TheTenderProps) {
     }
     setSource({ type: 'preset', presetId: preset.id });
     setInputText(preset.text);
-    if (preset.id === 'on-bliss') setSoundEnv('forest');
-    else if (preset.id === 'reflection') setSoundEnv('rain');
-    else setSoundEnv('silence');
   };
 
   const isNight = currentTheme === 'night';

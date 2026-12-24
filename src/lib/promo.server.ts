@@ -13,46 +13,43 @@ export type ServerPromoDefinition = {
   shareable?: boolean;
 };
 
-const DEFAULT_SERVER_PROMO_CODES: Record<string, ServerPromoDefinition> = {
-  HUMAN11: {
-    grant: 'annual',
-    days: 365,
-    label: 'Complimentary 1 year of access',
-    shareable: true,
-  },
-  JPB2211: {
-    grant: 'lifetime',
-    label: 'Owner lifetime access',
-  },
-};
-
-function loadServerPromoCodes(): Record<string, ServerPromoDefinition> {
+/**
+ * Codes live only in the PROMO_CODES_JSON server setting, never in this repository.
+ * With the setting empty, no code works.
+ */
+function loadServerPromoCodes(): Map<string, ServerPromoDefinition> {
   const raw = process.env.PROMO_CODES_JSON?.trim();
-  if (!raw) return DEFAULT_SERVER_PROMO_CODES;
+  if (!raw) return new Map();
   try {
     const parsed = JSON.parse(raw) as Record<string, ServerPromoDefinition>;
-    return { ...DEFAULT_SERVER_PROMO_CODES, ...parsed };
+    return new Map(Object.entries(parsed).map(([code, def]) => [normalizePromoCode(code), def]));
   } catch {
-    return DEFAULT_SERVER_PROMO_CODES;
+    console.error('[promo] PROMO_CODES_JSON is not valid JSON; no codes are active');
+    return new Map();
   }
 }
 
 function lookupServerPromo(code: string): ServerPromoDefinition | null {
-  return loadServerPromoCodes()[code] ?? null;
+  return loadServerPromoCodes().get(code) ?? null;
 }
 
 export type ServerPromoRedeemResult =
   | { ok: true; code: string; grant: ServerPromoGrant; expiresAt?: string; label: string; shareable?: boolean }
   | { ok: false; reason: 'invalid' | 'unknown' | 'already_redeemed' };
 
-export async function redeemPromoOnServer(raw: string, deviceKey: string): Promise<ServerPromoRedeemResult> {
+export async function redeemPromoOnServer(
+  raw: string,
+  deviceKey: string,
+  fromLink = false,
+): Promise<ServerPromoRedeemResult> {
   const code = normalizePromoCode(raw);
   if (!isValidPromoFormat(code)) {
     return { ok: false, reason: 'invalid' };
   }
 
   const definition = lookupServerPromo(code);
-  if (!definition) {
+  // A share link may only carry a code marked shareable.
+  if (!definition || (fromLink && !definition.shareable)) {
     return { ok: false, reason: 'unknown' };
   }
 
