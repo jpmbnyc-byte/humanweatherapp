@@ -8,7 +8,8 @@ This file lives in the repo root. Every Cursor prompt should reference it: *"Fol
 
 ## 0. AMENDMENTS, DECEMBER 2026 (these win over anything older below)
 
-- **Home is the Sky** (`/`, code in `src/sky/`). The earlier rooms stay at `/station`: Breath, Tones, Light, Walks, the hours of the day, Daymarks and the Tender.
+- **Home is the Sky** (`/`, code in `src/sky/`). Everything is in one design. Breathe, the pause for the hour, Tones, Color, Walks, Daymarks and the whole Bible are in `src/sky/rooms.js`. `/station` only sends old links to the new Rooms screen. No button may lead to a screen in the earlier design.
+- **Sound is always a real audio file played by an audio element**, never made live by the page. An iPhone on silent mutes live sound. The pieces are in `public/music/`, named room then weather, each 200 seconds with its own fade. To replace one, keep the name and the length. `music/README.md` says how they were made.
 - **Four looks, chosen by the hour and by what the person is doing.** Printed almanac by day, vermilion at dusk, open sky at night, pressure map when looking in. Writing takes the three Letters book colors. This replaces the single warm-dark ground in 7.0 to 7.2 for everything in `src/sky/`.
 - **The 8×8 grid is no longer how a person says what their weather is.** They move a pressure map. Sideways is hard to easy. Up and down is quiet to a lot going on. Lines packed close mean wind, as on a real weather map. The two questions come from James Russell's circumplex model of affect (1980). The fifty words, their meanings and where they sit are our own judgment, in `src/sky/words.js`.
 - **Name it, then leave it alone.** After a word is named, the first button is "Leave it be". Never follow a named feeling with a fix. (Nook, Satpute and Ochsner, 2021: people who named a feeling and then worked on changing it reported feeling worse than those who worked on it without naming.)

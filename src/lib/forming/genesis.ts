@@ -143,3 +143,10 @@ export async function createMementoFromSeed(
     conditionsSummary: formSeed.conditionsSummary,
   };
 }
+
+/** Lets go of every Daymark on this device, when the person asks to erase everything. */
+export async function forgetMementos(): Promise<void> {
+  const dates = await readManifest();
+  await Promise.all(dates.map(d => idbSet(mementoKey(d), '')));
+  await idbSet(MANIFEST_KEY, '[]');
+}

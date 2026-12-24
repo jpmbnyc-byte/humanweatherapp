@@ -1,232 +1,193 @@
-// Sketch sound: a small generative player that stands in until the finished tracks exist.
-// To use a finished track for a room, give it in TRACKS, e.g. {"lamplight-clear": "music/lamplight-clear.mp3"}.
+/**
+ * Plays the finished pieces and the plain tones.
+ *
+ * Everything goes through one ordinary audio element. An iPhone keeps playing that with the
+ * ring switch on silent and the screen locked, which it does not do for sound a page makes
+ * live. An iPhone also ignores volume set by a page, so every fade is inside the file.
+ */
+const PIECE = 200; // seconds. Three pieces are ten minutes exactly.
+const ROOMS = ["first", "high", "lamp", "night"];
+
 export const SOUND = (() => {
-  const TRACKS = {};
-  const ROOMS = {
-    first: {
-      bpm: 60,
-      chords: [
-        [50, 57, 61, 64, 69],
-        [47, 54, 57, 61, 66],
-        [43, 50, 54, 57, 62],
-        [45, 52, 57, 59, 64],
-      ],
-      brush: 0,
-      horn: 0.25,
-    },
-    high: {
-      bpm: 82,
-      chords: [
-        [48, 55, 59, 64, 67],
-        [45, 52, 55, 60, 64],
-        [50, 57, 60, 65, 69],
-        [43, 53, 57, 59, 64],
-      ],
-      brush: 1,
-      horn: 0.15,
-    },
-    lamp: {
-      bpm: 70,
-      chords: [
-        [43, 50, 54, 57, 62],
-        [42, 49, 52, 57, 61],
-        [47, 54, 57, 62, 66],
-        [45, 52, 55, 59, 64],
-      ],
-      brush: 0.6,
-      horn: 0.45,
-    },
-    night: {
-      bpm: 54,
-      chords: [
-        [46, 53, 56, 61, 65],
-        [42, 49, 53, 58, 61],
-        [51, 54, 58, 61, 65],
-        [41, 51, 57, 60, 63],
-      ],
-      brush: 0,
-      horn: 0.5,
-    },
-  };
-  let ctx,
-    master,
-    wet,
-    timer,
-    next = 0,
-    beat = 0,
-    room,
-    word,
-    el,
+  let el,
+    queue = [],
+    at = 0,
+    key = "",
+    kind = "",
+    made = "",
     endAt = 0,
-    noise;
-  const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+    waiting = false,
+    tell = () => {};
+
+  const quiet = () => {
+    if (made) URL.revokeObjectURL(made);
+    made = "";
+  };
+  const label = () => {
+    if (!("mediaSession" in navigator) || !queue[at]) return;
+    const icon = "/icon-512.png";
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: queue[at].title,
+      artist: "Human Weather",
+      artwork: [{ src: icon, sizes: "512x512", type: "image/png" }],
+    });
+  };
   function setup() {
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const n = ctx.sampleRate * 4,
-      ir = ctx.createBuffer(2, n, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) {
-      const d = ir.getChannelData(c);
-      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+    if (el) return;
+    el = new Audio();
+    el.preload = "auto";
+    el.setAttribute("playsinline", "");
+    try {
+      // iPhone, iOS 17 and later: this is music, not a ringtone
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch {
+      /* older browsers */
     }
-    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-    const nd = noise.getChannelData(0);
-    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-    const comp = ctx.createDynamicsCompressor();
-    comp.connect(ctx.destination);
-    const rev = ctx.createConvolver();
-    rev.buffer = ir;
-    const rg = ctx.createGain();
-    rg.gain.value = 0.5;
-    rev.connect(rg);
-    rg.connect(comp);
-    wet = { rev, comp };
-  }
-  function voice(type, f, t, dur, vol, atk, cut) {
-    const o = ctx.createOscillator(),
-      g = ctx.createGain(),
-      l = ctx.createBiquadFilter();
-    o.type = type;
-    o.frequency.value = f;
-    l.type = "lowpass";
-    l.frequency.value = cut;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(vol, t + atk);
-    g.gain.setTargetAtTime(0.0001, t + Math.max(atk, dur * 0.55), dur * 0.22);
-    o.connect(l);
-    l.connect(g);
-    g.connect(master);
-    o.start(t);
-    o.stop(t + dur * 1.9);
-    return o;
-  }
-  function step(t, spb) {
-    const R = ROOMS[room],
-      bar = Math.floor(beat / 4),
-      b = beat % 4,
-      ch = R.chords[Math.floor(bar / 2) % 4];
-    const up = word === "clear" ? 12 : 0,
-      few = word === "heavy";
-    if (beat % 8 === 0)
-      ch.forEach((m, i) =>
-        voice("triangle", hz(m + (i ? 12 : 0)), t, spb * 9, 0.035, spb * 2, 700),
-      );
-    if (b === 0) voice("sine", hz(ch[0] - 0), t, spb * 3.4, 0.16, 0.03, 500);
-    if (few ? beat % 8 === 0 : b === 0 || Math.random() < 0.28)
-      ch.slice(1).forEach((m, i) => {
-        voice("sine", hz(m + 12), t + i * 0.035, 2.6, 0.06, 0.008, 2400);
-        voice("sine", hz(m + 24), t + i * 0.035, 0.6, 0.012, 0.004, 4000);
-      });
-    if (!few && Math.random() < 0.3)
-      voice(
-        "sine",
-        hz(ch[1 + Math.floor(Math.random() * 4)] + 12 + up),
-        t + spb / 2,
-        2,
-        0.05,
-        0.008,
-        2600,
-      );
-    if (word === "restless") voice("sine", hz(ch[1]), t, 0.7, 0.05, 0.01, 900);
-    if (b === 2 && Math.random() < R.horn * (few ? 0.5 : 1)) {
-      const o = voice(
-          "sawtooth",
-          hz(ch[2 + Math.floor(Math.random() * 3)] + (few ? 0 : 12)),
-          t,
-          spb * 5,
-          0.03,
-          0.5,
-          900,
-        ),
-        v = ctx.createOscillator(),
-        vg = ctx.createGain();
-      v.frequency.value = 5;
-      vg.gain.value = 3;
-      v.connect(vg);
-      vg.connect(o.frequency);
-      v.start(t + 0.6);
-      v.stop(t + spb * 9);
-    }
-    if (R.brush && !few && b % 2 === 1) {
-      const s = ctx.createBufferSource(),
-        g = ctx.createGain(),
-        f = ctx.createBiquadFilter();
-      s.buffer = noise;
-      f.type = "highpass";
-      f.frequency.value = 5000;
-      g.gain.setValueAtTime(0.02 * R.brush, t);
-      g.gain.exponentialRampToValueAtTime(0.0002, t + 0.22);
-      s.connect(f);
-      f.connect(g);
-      g.connect(master);
-      s.start(t);
-      s.stop(t + 0.25);
-    }
-    beat++;
-  }
-  function tick() {
-    const spb = 60 / (ROOMS[room].bpm * (word === "heavy" ? 0.85 : 1));
-    if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
-    while (next < ctx.currentTime + 1.5) {
-      step(next, spb);
-      next += spb;
+    el.onended = () => {
+      if (kind === "file" && Date.now() < endAt) return void el.play().catch(() => {});
+      if (at + 1 >= queue.length) return stop();
+      at++;
+      el.src = queue[at].src;
+      el.play().catch(() => stop());
+      label();
+      tell("next");
+    };
+    el.onwaiting = () => ((waiting = true), tell("state"));
+    el.onplaying = () => ((waiting = false), tell("state"));
+    el.onpause = () => {
+      if (!el.ended) tell("state");
+    };
+    if ("mediaSession" in navigator) {
+      const act = (n, f) => {
+        try {
+          navigator.mediaSession.setActionHandler(n, f);
+        } catch {
+          /* not offered here */
+        }
+      };
+      act("play", () => queue.length && el.play().catch(() => {}));
+      act("pause", () => el.pause());
+      act("stop", () => stop());
     }
   }
-  function stop(fade = 1.2) {
-    clearInterval(timer);
-    timer = 0;
-    endAt = 0;
-    if (el) {
-      el.pause();
-      el = null;
-    }
-    if (master) {
-      const m = master;
-      m.gain.cancelScheduledValues(ctx.currentTime);
-      m.gain.setTargetAtTime(0, ctx.currentTime, fade / 4);
-      setTimeout(() => m.disconnect(), fade * 1000 + 300);
-      master = null;
-    }
+  function stop() {
+    if (!el || !queue.length) return;
+    queue = [];
+    at = 0;
+    key = kind = "";
+    waiting = false;
+    el.pause();
+    el.removeAttribute("src");
+    el.load();
+    quiet();
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = null;
+    tell("state");
   }
+  // must be called straight from a tap, with nothing awaited before it
+  function start(k, id, list) {
+    setup();
+    if (id === key && el.paused && el.currentTime > 0) return el.play();
+    if (k !== "tone") quiet();
+    kind = k;
+    key = id;
+    queue = list;
+    at = 0;
+    waiting = true;
+    el.src = queue[0].src;
+    label();
+    return el.play();
+  }
+
   return {
-    play(r, w, minutes, file) {
-      if (!ctx) setup();
-      ctx.resume();
-      stop(0.6);
-      room = r;
-      word = w;
-      beat = 0;
-      next = 0;
-      endAt = Date.now() + minutes * 6e4;
-      const src = file || TRACKS[r + "-" + w];
-      if (src) {
-        el = new Audio(src);
-        el.loop = true;
-        return el.play();
+    /** One room, then the same weather in the rooms that follow it through the day. */
+    play(room, word, minutes, file, names = {}) {
+      if (file) {
+        endAt = Date.now() + minutes * 6e4;
+        return start("file", file + minutes, [{ src: file, title: "Your track", room }]);
       }
-      master = ctx.createGain();
-      master.connect(wet.comp);
-      master.connect(wet.rev);
-      const t = ctx.currentTime,
-        end = t + minutes * 60,
-        fade = Math.min(60, minutes * 30);
-      master.gain.setValueAtTime(0, t);
-      master.gain.linearRampToValueAtTime(0.9, t + 3);
-      master.gain.setValueAtTime(0.9, end - fade);
-      master.gain.linearRampToValueAtTime(0, end);
-      tick();
-      timer = setInterval(tick, 400);
-      return Promise.resolve();
+      const from = ROOMS.indexOf(room);
+      return start(
+        "room",
+        [room, word, minutes].join(),
+        Array.from({ length: Math.round((minutes * 60) / PIECE) }, (_, i) => {
+          const r = ROOMS[(from + i) % 4];
+          return {
+            src: `${SOUND.base}${r}-${word}.mp3`,
+            title: names[r] || "Human Weather",
+            room: r,
+          };
+        }),
+      );
+    },
+    /** A plain note, or two notes a little apart, one for each ear. */
+    tone(id, left, right, minutes, title) {
+      const k = id + minutes;
+      if (k === key && el && el.paused && el.currentTime > 0) return el.play();
+      const src = toneFile(left, right, minutes * 60);
+      const p = start("tone", k, [{ src, title, id }]);
+      quiet();
+      made = src;
+      return p;
     },
     stop,
-    left: () => Math.max(0, endAt - Date.now()),
-    on: () => endAt > Date.now(),
-    // finished files fade over the last minute; called once a second by the page
-    second() {
-      if (endAt && Date.now() >= endAt) stop();
-      else if (el) el.volume = Math.min(1, (endAt - Date.now()) / 6e4);
+    base: "/music/",
+    on: () => !!(el && queue.length && !el.paused && !el.ended),
+    kind: () => (queue.length ? kind : ""),
+    room: () => (kind === "room" && queue[at] ? queue[at].room : ""),
+    toneId: () => (kind === "tone" && queue[at] ? queue[at].id : ""),
+    waiting: () => waiting,
+    left() {
+      if (!queue.length) return 0;
+      if (kind === "file") return Math.max(0, endAt - Date.now());
+      const each = kind === "tone" && el.duration > 0 ? el.duration : PIECE;
+      return Math.max(0, ((queue.length - at) * each - el.currentTime) * 1000);
     },
-    meter() {
-      return master ? master.gain.value : el ? el.volume : 0;
-    },
+    listen: (f) => (tell = f),
+    element: () => el,
   };
 })();
+
+/** One continuous file, so there is never a seam. Fades in and out by itself. */
+export function toneFile(left, right, seconds, rate = 8000) {
+  const n = rate * seconds,
+    buf = new ArrayBuffer(44 + n * 4),
+    v = new DataView(buf);
+  const text = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  text(0, "RIFF");
+  v.setUint32(4, 36 + n * 4, true);
+  text(8, "WAVEfmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 2, true);
+  v.setUint32(24, rate, true);
+  v.setUint32(28, rate * 4, true);
+  v.setUint16(32, 4, true);
+  v.setUint16(34, 16, true);
+  text(36, "data");
+  v.setUint32(40, n * 4, true);
+  // both notes fit a whole number of times into two seconds, so the pattern can be copied
+  const loop = rate * 2,
+    one = new Int16Array(loop * 2),
+    out = new Int16Array(buf, 44);
+  const wave = (f, i) => {
+    const a = (2 * Math.PI * f * i) / rate;
+    return Math.sin(a) + 0.18 * Math.sin(2 * a) + 0.06 * Math.sin(3 * a);
+  };
+  for (let i = 0; i < loop; i++) {
+    one[i * 2] = wave(left, i) * 9000;
+    one[i * 2 + 1] = wave(right, i) * 9000;
+  }
+  for (let o = 0; o < out.length; o += one.length)
+    out.set(one.subarray(0, Math.min(one.length, out.length - o)), o);
+  const fade = (len, from) => {
+    for (let i = 0; i < len; i++) {
+      const g = Math.sin(((i / len) * Math.PI) / 2) ** 2,
+        j = from ? n - 1 - i : i;
+      out[j * 2] *= g;
+      out[j * 2 + 1] *= g;
+    }
+  };
+  fade(rate * 3, false);
+  fade(rate * 8, true);
+  return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+}

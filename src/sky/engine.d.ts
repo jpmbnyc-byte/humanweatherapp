@@ -54,7 +54,11 @@ export type SkyHost = {
   privacy?: () => string;
   checkout?: () => void;
   redeem?: (code: string) => Promise<{ ok: boolean; message: string }>;
-  earlier?: () => void;
+  /** Daymarks made on the earlier map, still on this phone. */
+  oldMarks?: () => Promise<
+    { date: Date; name: string; draw: (cv: HTMLCanvasElement, w?: number, h?: number) => void }[]
+  >;
+  bible?: () => Promise<unknown>;
   account?: (api: SkyApi) => void;
   canSignIn?: () => boolean;
   /** False once the free week is over and there is no membership. */
