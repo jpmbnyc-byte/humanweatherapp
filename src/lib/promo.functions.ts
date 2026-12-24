@@ -1,4 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
+import { getRequest } from '@tanstack/react-start/server';
+import { keepPromoForAccount } from './account/promo.server';
 import { redeemPromoOnServer } from './promo.server';
 
 export const redeemPromo = createServerFn({ method: 'POST' })
@@ -13,7 +15,9 @@ export const redeemPromo = createServerFn({ method: 'POST' })
   })
   .handler(async ({ data }) => {
     try {
-      return await redeemPromoOnServer(data.code, data.deviceKey, data.fromLink);
+      const result = await redeemPromoOnServer(data.code, data.deviceKey, data.fromLink);
+      if (result.ok) await keepPromoForAccount(getRequest(), result);
+      return result;
     } catch (err) {
       console.error('Promo redemption failed:', err);
       return { ok: false as const, reason: 'unknown' as const };

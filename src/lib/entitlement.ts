@@ -26,6 +26,8 @@ export type EntitlementRecord =
       lifetime?: boolean;
       stripeSessionId?: string;
       promoCode?: string;
+      /** Came from signing in, and leaves with signing out. */
+      account?: boolean;
     }
   | { state: 'lapsed'; trialStartedAt: string; lapsedAt: string; lapsedMonth: string };
 
@@ -254,6 +256,30 @@ export async function grantMembership(
       };
   await idbSetJson(ENTITLEMENT_KEY, record);
   return record;
+}
+
+/** Opens the membership kept under a signed-in address on this device too. */
+export async function applyAccountMembership(
+  m: { expiresAt: string | null; lifetime: boolean },
+  now: Date = new Date(),
+): Promise<boolean> {
+  const existing = await idbGetJson<EntitlementRecord>(ENTITLEMENT_KEY);
+  if (existing?.state === 'member' && !isMembershipExpired(existing, now)) {
+    if (existing.lifetime) return false;
+    const has = membershipExpiresAt(existing)?.getTime() ?? 0;
+    if (!m.lifetime && has >= new Date(m.expiresAt ?? 0).getTime()) return false;
+  }
+  const record: EntitlementRecord = m.lifetime
+    ? { state: 'member', since: now.toISOString(), lifetime: true, account: true }
+    : { state: 'member', since: now.toISOString(), expiresAt: m.expiresAt ?? undefined, account: true };
+  await idbSetJson(ENTITLEMENT_KEY, record);
+  return true;
+}
+
+/** Signing out takes back only what signing in brought. */
+export async function clearAccountMembership(now: Date = new Date()): Promise<void> {
+  const existing = await idbGetJson<EntitlementRecord>(ENTITLEMENT_KEY);
+  if (existing?.state === 'member' && existing.account) await renewMonthlyTrial(now);
 }
 
 async function getRedeemedStripeSessions(): Promise<string[]> {

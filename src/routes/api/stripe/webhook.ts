@@ -1,8 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { constructStripeWebhookEvent } from '@/lib/stripe.server';
+import { annualExpiry, constructStripeWebhookEvent, isAnnualPayment } from '@/lib/stripe.server';
 import { recordStripeGrant } from '@/lib/entitlement-store.server';
-
-const ANNUAL_ACCESS_DAYS = 365;
 
 export const Route = createFileRoute('/api/stripe/webhook')({
   server: {
@@ -15,24 +13,32 @@ export const Route = createFileRoute('/api/stripe/webhook')({
 
         const payload = await request.text();
 
+        let event;
         try {
-          const event = await constructStripeWebhookEvent(payload, signature);
+          event = await constructStripeWebhookEvent(payload, signature);
+        } catch (err) {
+          console.error('[stripe] webhook error:', err);
+          return new Response('Webhook signature verification failed', { status: 400 });
+        }
 
+        try {
           if (event.type === 'checkout.session.completed') {
             const session = event.data.object;
-            if (session.payment_status === 'paid' && session.id) {
-              const since = new Date();
-              const expires = new Date(since);
-              expires.setDate(expires.getDate() + ANNUAL_ACCESS_DAYS);
-              await recordStripeGrant(session.id, expires.toISOString());
-              console.info('[stripe] recorded grant backup', session.id);
+            if (session.id && isAnnualPayment(session)) {
+              await recordStripeGrant(
+                session.id,
+                annualExpiry(session),
+                session.customer_details?.email?.trim().toLowerCase() ?? null,
+              );
+              console.info('[stripe] recorded grant', session.id);
             }
           }
 
           return Response.json({ received: true });
         } catch (err) {
-          console.error('[stripe] webhook error:', err);
-          return new Response('Webhook signature verification failed', { status: 400 });
+          // Stripe tries again later when it sees an error, so nothing is lost.
+          console.error('[stripe] could not record the grant:', err);
+          return new Response('Could not record the grant', { status: 500 });
         }
       },
     },

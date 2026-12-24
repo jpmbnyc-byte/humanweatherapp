@@ -1,9 +1,11 @@
 import { useEffect, useRef } from "react";
+import { applyAccountMembership, clearAccountMembership } from "@/lib/entitlement";
 import { EntitlementProvider, useEntitlement } from "@/lib/EntitlementContext";
 import { GeoProvider, useGeo } from "@/lib/GeoContext";
 import { getPurchasePriceDisplay } from "@/lib/purchaseConfig";
 import { dismissBootSplash } from "@/components/BootSplashFallback";
 import { carryTenderPages, forgetTenderPage, wipeTenderPages } from "./carryOver";
+import { accountSheet, dropKey, fetchMe, sync, type Me } from "./account";
 import { mountSky, type SkyApi } from "./engine.js";
 import "./sky.css";
 
@@ -15,8 +17,30 @@ function Sky() {
   const live = useRef({ ent, locate });
   live.current = { ent, locate };
 
+  const me = useRef<Me>({ on: false });
+
   useEffect(() => {
     if (!box.current) return;
+    let gone = false;
+    const reload = async () => {
+      const next = await fetchMe();
+      if (gone) return next;
+      me.current = next;
+      if (next.membership && (await applyAccountMembership(next.membership))) {
+        await live.current.ent.refresh();
+      }
+      api.current?.refresh();
+      return next;
+    };
+    const left = async () => {
+      await clearAccountMembership();
+      await live.current.ent.refresh();
+      await reload();
+    };
+    const keepSafe = () => {
+      const email = me.current.email;
+      if (email && api.current) void sync(api.current, email);
+    };
     const sky = mountSky(box.current, {
       here: true,
       member: () => {
@@ -25,6 +49,7 @@ function Sky() {
           active: e.isMember,
           lifetime: e.isLifetimeMember,
           until: e.membershipExpiresLabel,
+          signedIn: me.current.email,
           price: (getPurchasePriceDisplay() || "$60").replace(/\s*(\/|per )\s*year.*/i, ""),
         };
       },
@@ -33,7 +58,22 @@ function Sky() {
       earlier: () => window.location.assign("/station"),
       locate: () => void live.current.locate(),
       forget: forgetTenderPage,
-      wipe: wipeTenderPages,
+      wipe: () => {
+        wipeTenderPages();
+        // Erasing this phone must not bring the letters back from the backup, or empty it.
+        void dropKey();
+      },
+      onKeep: keepSafe,
+      account: (sky) => accountSheet(sky, () => me.current, reload, left),
+      canSignIn: () => me.current.on,
+      memberExtra: () =>
+        me.current.on
+          ? "Members can also back up their letters, locked, and open them on another phone."
+          : "",
+      privacy: () =>
+        me.current.email && me.current.backup
+          ? "Nobody reads this. It is locked on this phone before it is backed up, and the app does not score it or interpret it."
+          : "Nobody reads this. It stays in this browser, and the app does not score it or interpret it.",
     });
     api.current = sky;
     const carried = carryTenderPages(sky.read as never, (letters) => sky.replace({ letters }));
@@ -42,7 +82,9 @@ function Sky() {
         `${carried === 1 ? "Your page" : "Your pages"} from the Tender ${carried === 1 ? "is" : "are"} in the Almanac now.`,
       );
     dismissBootSplash();
+    void reload().then(keepSafe);
     return () => {
+      gone = true;
       sky.destroy();
       api.current = null;
     };

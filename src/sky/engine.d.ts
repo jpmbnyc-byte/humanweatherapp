@@ -15,7 +15,11 @@ export type SkyReading = {
   y?: number;
   c?: string;
 };
-export type SkyState = { letters: SkyLetter[]; readings: SkyReading[] } & Record<string, unknown>;
+export type SkyState = {
+  letters: SkyLetter[];
+  readings: SkyReading[];
+  gone?: Record<string, number>;
+} & Record<string, unknown>;
 
 export type SkyMember = {
   active: boolean;
@@ -39,6 +43,7 @@ export type SkyHost = {
   redeem?: (code: string) => Promise<{ ok: boolean; message: string }>;
   earlier?: () => void;
   account?: (api: SkyApi) => void;
+  canSignIn?: () => boolean;
   locate?: () => void;
   /** Lets go of the original copy, and returns a way to bring it back. */
   forget?: (letter: SkyLetter) => (() => void) | void;

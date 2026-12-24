@@ -85,6 +85,7 @@ export function mountSky(root, host = {}) {
     draft: "",
     letters: [],
     readings: [],
+    gone: {},
     mins: 20,
   };
   let S = { ...FRESH, letters: [], readings: [], marks: {} };
@@ -472,6 +473,7 @@ export function mountSky(root, host = {}) {
               });
               on("#del", () => {
                 const back = host.forget && host.forget(l);
+                S.gone = { ...S.gone, [l.id]: Date.now() };
                 S.letters = S.letters.filter((x) => x !== l);
                 save();
                 open = null;
@@ -479,6 +481,9 @@ export function mountSky(root, host = {}) {
                 go("almanac");
                 say("The letter is gone.", "Bring it back", () => {
                   if (back) back();
+                  // a fresh id, since the old one is already let go on every phone
+                  l.id = "l" + Date.now();
+                  if (host.onKeep) setTimeout(host.onKeep);
                   S.letters.push(l);
                   S.letters.sort((a, b) => a.t - b.t);
                   save();
@@ -696,12 +701,13 @@ export function mountSky(root, host = {}) {
     },
     member() {
       const M = (host.member && host.member()) || { price: "$60" };
-      const acct = host.account
-        ? `<button class="t" id="acct">${M.signedIn ? "Signed in as " + esc(M.signedIn) : "Already a member? Sign in"}</button>`
-        : "";
+      const acct =
+        host.account && (!host.canSignIn || host.canSignIn())
+          ? `<button class="t" id="acct">${M.signedIn ? "Signed in as " + esc(M.signedIn) : "Already a member? Sign in"}</button>`
+          : "";
       const top = M.active
         ? `<h1>You are a member</h1><p>${M.lifetime ? "For good." : M.until ? `Everything here is open until ${esc(M.until)}.` : "Everything here is open."}</p>`
-        : `<h1>Keep it open all year</h1><p>Without a membership, everything here opens month to month. A membership keeps it open for a year, and pays for the work.</p>${host.memberExtra ? `<p>${host.memberExtra()}</p>` : ""}<div class="card"><h2>${esc(M.price)} a year</h2><p>One payment. It does not renew by itself.</p></div><button class="go" id="buy">Become a member</button><p class="s">With every essay at <a href="https://humanweather.press/subscribe">Human Weather Press</a>, $96 a year.</p>`;
+        : `<h1>Keep it open all year</h1><p>Without a membership, everything here opens month to month. A membership keeps it open for a year, and pays for the work.</p>${host.memberExtra && host.memberExtra() ? `<p>${host.memberExtra()}</p>` : ""}<div class="card"><h2>${esc(M.price)} a year</h2><p>One payment. It does not renew by itself.</p></div><button class="go" id="buy">Become a member</button><p class="s">With every essay at <a href="https://humanweather.press/subscribe">Human Weather Press</a>, $96 a year.</p>`;
       return {
         skin: skin(),
         html: `${top}${acct}${!M.active && host.redeem ? '<form id="code" class="row" style="grid-template-columns:1fr auto;grid-auto-flow:row"><input id="cd" aria-label="Access code" placeholder="Access code" autocomplete="off" autocapitalize="characters" maxlength="24"><button>Use it</button></form>' : ""}${host.earlier ? '<button class="t" id="old">Breath, tones, walks and your Daymarks</button>' : ""}`,
