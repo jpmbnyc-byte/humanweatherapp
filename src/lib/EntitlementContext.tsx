@@ -14,6 +14,7 @@ import {
   parsePurchaseSessionId,
   redeemPromoCode,
   stripPurchaseReturnParams,
+  trialEndsAt,
   trialFootline,
 } from './entitlement';
 import { parsePromoFromSearch, stripPromoFromSearch } from './promoShare';
@@ -39,6 +40,7 @@ type EntitlementContextValue = {
   redeemPromo: (code: string) => Promise<{ ok: boolean; message: string }>;
   refresh: () => Promise<void>;
   membershipExpiresLabel: string | null;
+  trialEnds: Date | null;
   isLifetimeMember: boolean;
   pendingPromoCode: string | null;
 };
@@ -209,6 +211,7 @@ export function EntitlementProvider({ children }: { children: React.ReactNode })
             return trialFootline(record);
           })()
         : null,
+      trialEnds: record?.state === 'trial' ? trialEndsAt(record) : null,
       membershipExpiresLabel: record ? formatMembershipExpiry(record) : null,
       isLifetimeMember: isLifetimeMember(record),
       pendingPromoCode,

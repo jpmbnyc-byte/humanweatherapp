@@ -42,8 +42,8 @@ export default function TrialFootline({ currentTheme }: Props) {
         >
           <p className={`font-sans text-sm leading-relaxed min-w-0 ${isNight ? 'text-white/60' : 'text-stone-600'}`}>
             {showEndingSoon
-              ? 'Lock in annual access before this month\'s trial closes.'
-              : 'Monthly trial — full access renews on the 1st. Annual membership or a promo code keeps you open year-round.'}
+              ? 'Everything you have kept stays yours to read. Membership keeps the rest open.'
+              : 'Your first week is open, all of it. No card, and nothing is charged when it ends.'}
           </p>
           <div className="flex flex-col gap-3 w-full sm:w-auto sm:min-w-[14rem] shrink-0">
             <PurchaseOffer currentTheme={currentTheme} variant="compact" />

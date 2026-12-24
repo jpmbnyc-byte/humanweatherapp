@@ -6,8 +6,7 @@ import { describe, expect, it } from 'vitest';
 const CLAIMS =
   /cortisol|adrenaline|vagal|serotonin|melatonin|vitamin d|biomarker|antihypertensive|hba1c|glucose|dna repair|killer cell|peer-review|clinically|blood pressure -|p<0\.0|mitochondri|anticancer/i;
 
-/** JP's own published essays are his to edit. */
-const SKIP = [/presets\.ts$/, /\.test\.tsx?$/];
+const SKIP = [/\.test\.tsx?$/];
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap(name => {

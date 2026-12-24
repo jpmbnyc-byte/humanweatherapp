@@ -16,6 +16,8 @@ This file lives in the repo root. Every Cursor prompt should reference it: *"Fol
 - **Fact is what the person did, where and when.** Never a claim about what is happening inside their body.
 - **No Latin or Italian in names a visitor sees.** Morning, Midday, Evening, Night. First Light, High Sun, Lamplight, Night Watch.
 - **No outside institution is named in the app** as a source, partner or endorser.
+- **The free week.** Seven days with everything open, once, with no card. One line on days 6 and 7. Then the free parts stay free: the Sky, looking in, Scripture, a first letter, and every letter already kept. This replaces the monthly trial. $60 a year is the only price.
+- **The newest Press essay** is offered in the Sky and leads the Tender library. It is fetched, never pasted, so it is always the current one.
 - **Letters are private.** Never scored, read or interpreted.
 
 ---

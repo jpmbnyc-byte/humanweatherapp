@@ -203,8 +203,7 @@ export default function OfficeSequence({ place, currentTheme, onNavigateTab }: P
                 {def.designation}
               </h2>
               <p className={`font-sans text-sm leading-relaxed ${isNight ? 'text-white/60' : 'text-stone-600'}`}>
-                {def.explainer} Daily offices open during trial and membership. Field Station core
-                remains available.
+                {def.explainer} This room is kept for members.
               </p>
             </div>
           </div>

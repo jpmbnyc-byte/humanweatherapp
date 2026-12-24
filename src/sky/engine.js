@@ -112,7 +112,8 @@ export function mountSky(root, host = {}) {
     fileName = "",
     pick = "",
     at = null,
-    gone = false;
+    gone = false,
+    essay = null;
   const now = () => new Date(Date.now() + shift),
     P = () =>
       places[S.place] ||
@@ -231,6 +232,15 @@ export function mountSky(root, host = {}) {
   const on = (sel, fn, ev = "click") =>
     all("#main " + sel).forEach((e) => e.addEventListener(ev, () => fn(e)));
 
+  // Free and paid are always told apart. Nothing a person already kept is ever closed to them.
+  const isOpen = () => !host.isOpen || host.isOpen();
+  const soon = () => {
+    const t = host.trialLine && host.trialLine();
+    return t ? `<button class="t" data-go="member">${esc(t)}</button>` : "";
+  };
+  const kept = (what) =>
+    `<div class="card"><h2>${what}</h2><p>Your free week has ended. This part is kept for members.</p><button class="t" data-go="member">See membership</button></div>`;
+
   const V = {
     sky() {
       const d = now(),
@@ -239,7 +249,7 @@ export function mountSky(root, host = {}) {
         h = HOURS[hour(d)],
         m = moon(d);
       const wd = fmt(d, { weekday: "long" });
-      const ask = `<section class="ask"><h1>What is your weather right now?</h1><button class="go" data-go="look">Look in</button><div class="row"><button class="t" data-go="listen">Listen: ${h.room}</button><button class="t" data-go="scripture" style="justify-content:flex-end">Scripture</button></div></section>`;
+      const ask = `<section class="ask"><h1>What is your weather right now?</h1><button class="go" data-go="look">Look in</button><div class="three"><button class="t" data-go="listen">Listen: ${h.room}</button>${essay ? '<button class="t" data-go="essay">Essay</button>' : ""}<button class="t" data-go="scripture">Scripture</button></div>${soon()}</section>`;
       if (k === "night") {
         const up = altaz("Moon", d)[1] > 0,
           r = up ? null : rs("Moon", 1, d, 1);
@@ -494,6 +504,11 @@ export function mountSky(root, host = {}) {
           };
         }
       }
+      if (!isOpen() && S.letters.length && !S.draft.trim())
+        return {
+          skin: "book" + S.to,
+          html: `<h1>Your letters are still here</h1><p>You can read every one, and let any of them go.</p><button class="go" data-go="almanac">Open the Almanac</button>${kept("Write another")}`,
+        };
       const d = now();
       return {
         skin: "book" + S.to,
@@ -561,7 +576,7 @@ export function mountSky(root, host = {}) {
         by = {};
       S.letters.forEach((l) => (by[dkey(new Date(l.t))] ||= []).push(l));
       const rd = new Set(S.readings.map((x) => dkey(new Date(x.t))));
-      const old = [...S.letters].reverse().find((l) => d - l.t > 5 * 864e5),
+      const old = isOpen() && [...S.letters].reverse().find((l) => d - l.t > 5 * 864e5),
         until = Math.round((midnight(next) - midnight(d)) / 864e5);
       const sk = skin(d),
         lit = { day: "#ffc95c", dusk: "#ffe6c4", night: "#f4e6bd" }[sk],
@@ -606,6 +621,12 @@ export function mountSky(root, host = {}) {
       };
     },
     listen() {
+      if (!isOpen() && !SOUND.on())
+        return {
+          skin: skin(),
+          html: `<h1>${HOURS[pick || hour()].room}</h1>${kept("The four music rooms")}<button data-go="scripture">Read Scripture instead</button>${host.earlier ? '<button class="t" id="old">Breath, tones, walks and your Daymarks</button>' : ""}`,
+          after: () => on("#old", () => host.earlier()),
+        };
       const h = pick || hour(),
         H = HOURS[h],
         w = S.word || "clear",
@@ -699,15 +720,25 @@ export function mountSky(root, host = {}) {
         },
       };
     },
+    essay() {
+      if (!essay) return V.sky();
+      const e = essay;
+      return {
+        skin: skin(),
+        html: `<p class="s">${esc(e.series)}</p><h1>${esc(e.title)}</h1>${e.about ? `<p>${esc(e.about)}</p>` : ""}<p class="s">JP Bobo. ${esc(e.date)}.${e.minutes ? ` ${e.minutes} minutes.` : ""}</p>${e.opening.length ? `<div class="vs">${e.opening.map((p) => `<p style="margin-bottom:12px">${esc(p)}</p>`).join("")}</div>` : ""}<a class="b go" href="${esc(e.url)}" target="_blank" rel="noopener">${e.free ? "Read the rest" : "Read it at the Press"}</a><p class="s">${e.free ? "Free at Human Weather Press." : "For members of Human Weather Press."}</p>`,
+      };
+    },
     member() {
       const M = (host.member && host.member()) || { price: "$60" };
       const acct =
         host.account && (!host.canSignIn || host.canSignIn())
           ? `<button class="t" id="acct">${M.signedIn ? "Signed in as " + esc(M.signedIn) : "Already a member? Sign in"}</button>`
           : "";
+      const list = (a) => `<ul>${a.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+      const extra = (host.memberExtra && host.memberExtra()) || "";
       const top = M.active
         ? `<h1>You are a member</h1><p>${M.lifetime ? "For good." : M.until ? `Everything here is open until ${esc(M.until)}.` : "Everything here is open."}</p>`
-        : `<h1>Keep it open all year</h1><p>Without a membership, everything here opens month to month. A membership keeps it open for a year, and pays for the work.</p>${host.memberExtra && host.memberExtra() ? `<p>${host.memberExtra()}</p>` : ""}<div class="card"><h2>${esc(M.price)} a year</h2><p>One payment. It does not renew by itself.</p></div><button class="go" id="buy">Become a member</button><p class="s">With every essay at <a href="https://humanweather.press/subscribe">Human Weather Press</a>, $96 a year.</p>`;
+        : `${M.trialEnds ? `<h1>Your free week</h1><p>Everything is open until ${esc(M.trialEnds)}. There is no card on file, and nothing is charged when it ends.</p>` : "<h1>Keep every letter</h1>"}<h2>Always free</h2>${list(["The sky where you are", "Looking in, and the conditions", "Scripture for the hour", "Your first letter, and every letter you have already kept"])}<h2>With membership</h2>${list(["As many letters as you want to keep", "The four music rooms", "The Almanac’s reminder to read an old letter again", "The daily offices and your Daymarks", ...(extra ? [extra] : [])])}<div class="card"><h2>${esc(M.price)} a year</h2><p>One payment. It does not renew by itself.</p></div><button class="go" id="buy">Become a member</button><p class="s">With every essay at <a href="https://humanweather.press/subscribe">Human Weather Press</a>, $96 a year.</p>`;
       return {
         skin: skin(),
         html: `${top}${acct}${!M.active && host.redeem ? '<form id="code" class="row" style="grid-template-columns:1fr auto;grid-auto-flow:row"><input id="cd" aria-label="Access code" placeholder="Access code" autocomplete="off" autocapitalize="characters" maxlength="24"><button>Use it</button></form>' : ""}${host.earlier ? '<button class="t" id="old">Breath, tones, walks and your Daymarks</button>' : ""}`,
@@ -993,9 +1024,14 @@ export function mountSky(root, host = {}) {
     on("#pl", sheet);
     if (o.after) o.after();
     const tab =
-      { conditions: "look", where: "look", listen: "sky", scripture: "sky", member: "almanac" }[
-        v
-      ] || v;
+      {
+        conditions: "look",
+        where: "look",
+        listen: "sky",
+        scripture: "sky",
+        essay: "sky",
+        member: "almanac",
+      }[v] || v;
     $("#nav").innerHTML = ["sky", "look", "write", "almanac"]
       .map(
         (n) => `<button data-n="${n}" ${tab === n ? 'aria-current="page"' : ""}>${cap(n)}</button>`,
@@ -1092,15 +1128,29 @@ export function mountSky(root, host = {}) {
         go("sky");
     }, 5000),
   ];
+  // never redraw under someone who is typing or listening
+  const busy = () =>
+    SOUND.on() ||
+    $("#dlg").open ||
+    (root.contains(document.activeElement) &&
+      /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName));
+  // a link straight to the essay waits for it to arrive
+  let wanted = location.hash.slice(1);
   const api = {
     say,
     go,
     refresh() {
-      if (view === "member" || view === "almanac") go(view);
+      if (["sky", "member", "almanac", "listen", "write"].includes(view) && !busy()) go(view);
     },
     setHere(name, lat, lon, zone) {
       places.here = [String(name).replace(/[<>&"]/g, ""), lat, lon, zone || deviceZone];
       if (S.place === "here" && view === "sky" && !$("#dlg").open) go("sky");
+    },
+    setEssay(e) {
+      essay = e;
+      if (view === "sky" && !$("#dlg").open) go("sky");
+      else if (wanted === "essay") go("essay");
+      wanted = "";
     },
     read: () => S,
     replace(next) {

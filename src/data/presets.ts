@@ -12,28 +12,6 @@ export const HUMAN_WEATHER_PRESS_URL = 'https://humanweather.press';
 
 export const PRESETS: Preset[] = [
   {
-    id: 'on-bliss',
-    title: 'On Bliss',
-    subtitle: 'The Biochemistry of Already Knowing',
-    author: 'Human Weather Press',
-    durationLabel: '1–3 min preview',
-    text: `On Bliss — The Biochemistry of Already Knowing
-
-This is the founding thesis of the book: bliss is not a prize you win at the end of a disciplined life. It is a native state — a biochemical setting your body already knows how to reach.
-
-Consider what your nervous system does when you step under real trees. Heart rate variability rises. Cortisol falls. Attention widens without effort. You did not earn that shift through moral performance. You walked into an environment your cells recognize as home — and the chemistry followed.
-
-Nature is not scenery. It is the original interface. Fractal canopy light, soil microbes, moving air, birdsong at the edge of hearing — these are not decorations on a stressful world. They are signals the body was built to read. When those signals arrive, joy is not manufactured. It is activated.
-
-The modern error is treating bliss as a destination after the work is done. The naturalistic argument runs the other way: the body is a system designed for joy, calibrated over millennia to restore itself when conditions match the world it evolved in. Strip the conditions — fluorescent light, constant urgency, disembodied screens — and we call the resulting ache a personality flaw. It is often an environment mismatch.
-
-Already knowing does not mean you have read every answer. It means the answers are somatic before they are intellectual. You have felt peace arrive uninvited on a hillside. You have watched a child laugh without justification. You have known, for thirty seconds, that nothing was missing. That memory is not nostalgia. It is evidence.
-
-Bliss is not earned. It is remembered — and re-activated — when you return the body to conditions it understands: movement, green depth, unhurried breath, honest fatigue, honest rest.
-
-This preview opens the book. The full On Bliss series continues at Human Weather Press.`,
-  },
-  {
     id: 'relational-faith-01',
     title: 'Relational Faith',
     subtitle: 'The Distance We Choose · Essay 01',

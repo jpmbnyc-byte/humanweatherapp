@@ -13,6 +13,7 @@ import { Route as StationRouteImport } from './routes/station'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DebugHarnessRouteImport } from './routes/debug/harness'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
+import { Route as ApiEssayLatestRouteImport } from './routes/api/essay/latest'
 import { Route as ApiAccountSplatRouteImport } from './routes/api/account/$'
 
 const StationRoute = StationRouteImport.update({
@@ -35,6 +36,11 @@ const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
   path: '/api/stripe/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiEssayLatestRoute = ApiEssayLatestRouteImport.update({
+  id: '/api/essay/latest',
+  path: '/api/essay/latest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAccountSplatRoute = ApiAccountSplatRouteImport.update({
   id: '/api/account/$',
   path: '/api/account/$',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/station': typeof StationRoute
   '/debug/harness': typeof DebugHarnessRoute
   '/api/account/$': typeof ApiAccountSplatRoute
+  '/api/essay/latest': typeof ApiEssayLatestRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/station': typeof StationRoute
   '/debug/harness': typeof DebugHarnessRoute
   '/api/account/$': typeof ApiAccountSplatRoute
+  '/api/essay/latest': typeof ApiEssayLatestRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRoutesById {
@@ -61,6 +69,7 @@ export interface FileRoutesById {
   '/station': typeof StationRoute
   '/debug/harness': typeof DebugHarnessRoute
   '/api/account/$': typeof ApiAccountSplatRoute
+  '/api/essay/latest': typeof ApiEssayLatestRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRouteTypes {
@@ -70,6 +79,7 @@ export interface FileRouteTypes {
     | '/station'
     | '/debug/harness'
     | '/api/account/$'
+    | '/api/essay/latest'
     | '/api/stripe/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -77,6 +87,7 @@ export interface FileRouteTypes {
     | '/station'
     | '/debug/harness'
     | '/api/account/$'
+    | '/api/essay/latest'
     | '/api/stripe/webhook'
   id:
     | '__root__'
@@ -84,6 +95,7 @@ export interface FileRouteTypes {
     | '/station'
     | '/debug/harness'
     | '/api/account/$'
+    | '/api/essay/latest'
     | '/api/stripe/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -92,6 +104,7 @@ export interface RootRouteChildren {
   StationRoute: typeof StationRoute
   DebugHarnessRoute: typeof DebugHarnessRoute
   ApiAccountSplatRoute: typeof ApiAccountSplatRoute
+  ApiEssayLatestRoute: typeof ApiEssayLatestRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
 }
 
@@ -125,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiStripeWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/essay/latest': {
+      id: '/api/essay/latest'
+      path: '/api/essay/latest'
+      fullPath: '/api/essay/latest'
+      preLoaderRoute: typeof ApiEssayLatestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/account/$': {
       id: '/api/account/$'
       path: '/api/account/$'
@@ -140,6 +160,7 @@ const rootRouteChildren: RootRouteChildren = {
   StationRoute: StationRoute,
   DebugHarnessRoute: DebugHarnessRoute,
   ApiAccountSplatRoute: ApiAccountSplatRoute,
+  ApiEssayLatestRoute: ApiEssayLatestRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,
 }
 export const routeTree = rootRouteImport

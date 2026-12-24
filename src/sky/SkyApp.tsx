@@ -7,6 +7,7 @@ import { dismissBootSplash } from "@/components/BootSplashFallback";
 import { carryTenderPages, forgetTenderPage, wipeTenderPages } from "./carryOver";
 import { accountSheet, dropKey, fetchMe, sync, type Me } from "./account";
 import { mountSky, type SkyApi } from "./engine.js";
+import { latestEssay } from "./latestEssay";
 import "./sky.css";
 
 function Sky() {
@@ -48,11 +49,21 @@ function Sky() {
         return {
           active: e.isMember,
           lifetime: e.isLifetimeMember,
+          trialEnds:
+            e.effective === "trial" && e.trialEnds
+              ? e.trialEnds.toLocaleDateString("en-US", {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                })
+              : null,
           until: e.membershipExpiresLabel,
           signedIn: me.current.email,
           price: (getPurchasePriceDisplay() || "$60").replace(/\s*(\/|per )\s*year.*/i, ""),
         };
       },
+      isOpen: () => live.current.ent.effective !== "lapsed",
+      trialLine: () => live.current.ent.footline,
       checkout: () => live.current.ent.startPurchase(),
       redeem: (code) => live.current.ent.redeemPromo(code),
       earlier: () => window.location.assign("/station"),
@@ -67,9 +78,7 @@ function Sky() {
       account: (sky) => accountSheet(sky, () => me.current, reload, left),
       canSignIn: () => me.current.on,
       memberExtra: () =>
-        me.current.on
-          ? "Members can also back up their letters, locked, and open them on another phone."
-          : "",
+        me.current.on ? "A locked backup of your letters, to open on another phone" : "",
       privacy: () =>
         me.current.email && me.current.backup
           ? "Nobody reads this. It is locked on this phone before it is backed up, and the app does not score it or interpret it."
@@ -83,6 +92,9 @@ function Sky() {
       );
     dismissBootSplash();
     void reload().then(keepSafe);
+    void latestEssay().then((e) => {
+      if (e && !gone) sky.setEssay(e);
+    });
     return () => {
       gone = true;
       sky.destroy();

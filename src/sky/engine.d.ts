@@ -21,12 +21,25 @@ export type SkyState = {
   gone?: Record<string, number>;
 } & Record<string, unknown>;
 
+export type SkyEssay = {
+  title: string;
+  series: string;
+  about: string;
+  date: string;
+  minutes: number | null;
+  url: string;
+  free: boolean;
+  opening: string[];
+};
+
 export type SkyMember = {
   active: boolean;
   until: string | null;
   lifetime: boolean;
   price: string;
   signedIn?: string | null;
+  /** Set while the free week is running, as a day a person would say. */
+  trialEnds?: string | null;
 };
 
 export type SkyHost = {
@@ -44,6 +57,9 @@ export type SkyHost = {
   earlier?: () => void;
   account?: (api: SkyApi) => void;
   canSignIn?: () => boolean;
+  /** False once the free week is over and there is no membership. */
+  isOpen?: () => boolean;
+  trialLine?: () => string | null;
   locate?: () => void;
   /** Lets go of the original copy, and returns a way to bring it back. */
   forget?: (letter: SkyLetter) => (() => void) | void;
@@ -56,6 +72,7 @@ export type SkyApi = {
   go: (view: string) => void;
   refresh: () => void;
   setHere: (name: string, lat: number, lon: number, zone?: string) => void;
+  setEssay: (essay: SkyEssay) => void;
   read: () => SkyState;
   replace: (next: Partial<SkyState>) => boolean;
   dialog: HTMLDialogElement;
