@@ -7,7 +7,7 @@ export function scheduleDeferredFonts(): void {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href =
-      'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Red+Hat+Display:wght@400;500;600&display=swap';
+      'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Red+Hat+Display:wght@400;500;600&display=swap';
     link.media = 'print';
     link.dataset.hwFonts = 'true';
     link.onload = () => {

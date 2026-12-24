@@ -1,0 +1,60 @@
+export type SkyLetter = {
+  id: string;
+  t: number;
+  to: number;
+  x: string;
+  /** Set when the letter was first kept in the Tender. */
+  old?: string;
+};
+export type SkyReading = {
+  t: number;
+  m: string[];
+  w: string;
+  k?: string;
+  x?: number;
+  y?: number;
+  c?: string;
+};
+export type SkyState = { letters: SkyLetter[]; readings: SkyReading[] } & Record<string, unknown>;
+
+export type SkyMember = {
+  active: boolean;
+  until: string | null;
+  lifetime: boolean;
+  price: string;
+  signedIn?: string | null;
+};
+
+export type SkyHost = {
+  key?: string;
+  figure?: string;
+  /** True when the live site will supply the visitor's own place. */
+  here?: boolean;
+  preview?: boolean;
+  member?: () => SkyMember | null;
+  memberExtra?: () => string;
+  memberLabel?: () => string;
+  privacy?: () => string;
+  checkout?: () => void;
+  redeem?: (code: string) => Promise<{ ok: boolean; message: string }>;
+  earlier?: () => void;
+  account?: (api: SkyApi) => void;
+  locate?: () => void;
+  /** Lets go of the original copy, and returns a way to bring it back. */
+  forget?: (letter: SkyLetter) => (() => void) | void;
+  wipe?: () => void;
+  onKeep?: () => void;
+};
+
+export type SkyApi = {
+  say: (text: string, action?: string, run?: () => void) => void;
+  go: (view: string) => void;
+  refresh: () => void;
+  setHere: (name: string, lat: number, lon: number, zone?: string) => void;
+  read: () => SkyState;
+  replace: (next: Partial<SkyState>) => boolean;
+  dialog: HTMLDialogElement;
+  destroy: () => void;
+};
+
+export function mountSky(root: HTMLElement, host?: SkyHost): SkyApi;

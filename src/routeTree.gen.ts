@@ -9,11 +9,16 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as StationRouteImport } from './routes/station'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DebugHarnessRouteImport } from './routes/debug/harness'
-import { Route as ApiSomaticFigureRouteImport } from './routes/api/somatic-figure'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
 
+const StationRoute = StationRouteImport.update({
+  id: '/station',
+  path: '/station',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -24,11 +29,6 @@ const DebugHarnessRoute = DebugHarnessRouteImport.update({
   path: '/debug/harness',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiSomaticFigureRoute = ApiSomaticFigureRouteImport.update({
-  id: '/api/somatic-figure',
-  path: '/api/somatic-figure',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
   id: '/api/stripe/webhook',
   path: '/api/stripe/webhook',
@@ -37,46 +37,47 @@ const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/api/somatic-figure': typeof ApiSomaticFigureRoute
+  '/station': typeof StationRoute
   '/debug/harness': typeof DebugHarnessRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/api/somatic-figure': typeof ApiSomaticFigureRoute
+  '/station': typeof StationRoute
   '/debug/harness': typeof DebugHarnessRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/api/somatic-figure': typeof ApiSomaticFigureRoute
+  '/station': typeof StationRoute
   '/debug/harness': typeof DebugHarnessRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    '/' | '/api/somatic-figure' | '/debug/harness' | '/api/stripe/webhook'
+  fullPaths: '/' | '/station' | '/debug/harness' | '/api/stripe/webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/somatic-figure' | '/debug/harness' | '/api/stripe/webhook'
-  id:
-    | '__root__'
-    | '/'
-    | '/api/somatic-figure'
-    | '/debug/harness'
-    | '/api/stripe/webhook'
+  to: '/' | '/station' | '/debug/harness' | '/api/stripe/webhook'
+  id: '__root__' | '/' | '/station' | '/debug/harness' | '/api/stripe/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ApiSomaticFigureRoute: typeof ApiSomaticFigureRoute
+  StationRoute: typeof StationRoute
   DebugHarnessRoute: typeof DebugHarnessRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/station': {
+      id: '/station'
+      path: '/station'
+      fullPath: '/station'
+      preLoaderRoute: typeof StationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -91,13 +92,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DebugHarnessRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/somatic-figure': {
-      id: '/api/somatic-figure'
-      path: '/api/somatic-figure'
-      fullPath: '/api/somatic-figure'
-      preLoaderRoute: typeof ApiSomaticFigureRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/stripe/webhook': {
       id: '/api/stripe/webhook'
       path: '/api/stripe/webhook'
@@ -110,7 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ApiSomaticFigureRoute: ApiSomaticFigureRoute,
+  StationRoute: StationRoute,
   DebugHarnessRoute: DebugHarnessRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,
 }

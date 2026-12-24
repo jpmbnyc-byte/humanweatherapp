@@ -301,12 +301,12 @@ export async function reverseGeocode(lat: number, lon: number): Promise<string> 
         data.address.village ||
         data.address.suburb ||
         data.address.county ||
-        'Somatic Meridian'
+        'Your location'
       );
     }
-    return 'Somatic Meridian';
+    return 'Your location';
   } catch (error) {
     console.error('Error reverse geocoding:', error);
-    return 'Somatic Meridian';
+    return 'Your location';
   }
 }

@@ -1,14 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useEffect } from "react";
-import App from "@/App";
-import { dismissBootSplash } from "@/components/BootSplashFallback";
+import SkyApp from "@/sky/SkyApp";
 
 function IndexPage() {
-  useEffect(() => {
-    dismissBootSplash();
-  }, []);
-
-  return <App />;
+  return <SkyApp />;
 }
 
 export const Route = createFileRoute("/")({

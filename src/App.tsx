@@ -284,6 +284,9 @@ function AppBody() {
           className={`w-full py-6 sm:py-8 md:py-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 border-b ${themeStyles.border}`}
           id="app-header"
         >
+          <a href="/" className="font-sans text-base underline underline-offset-4 py-2 sm:order-last sm:shrink-0">
+            Back to the sky
+          </a>
           <div className="flex items-center justify-between gap-3 w-full sm:hidden">
             <span className="hw-eyebrow tracking-[0.2em] opacity-40 shrink-0">human weather</span>
             <div className="flex items-center gap-2 shrink-0">

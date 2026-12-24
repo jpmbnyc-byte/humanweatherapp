@@ -1,7 +1,7 @@
 /** What annual access unlocks — shown on purchase surfaces. */
 export const MEMBERSHIP_FEATURES = [
   'Diurnal Spine — Vault, Meridian, and Marrow offices',
-  'Il Nascimento — daily forming ritual and mementos',
+  'The Forming — daily forming ritual and mementos',
   'Full Fascia — your observation log',
   'Somewhere to go — walks, breath, Aura, and Tender',
 ] as const;

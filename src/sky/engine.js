@@ -1,0 +1,1119 @@
+import * as A from "astronomy-engine";
+import { SKY } from "./skydata.js";
+import { SCRIPTURE } from "./scripture.js";
+import { SOUND } from "./sound.js";
+import { find, groupOf, LEAN, nearest, pressureOf, windOf } from "./words.js";
+import { pressureMap } from "./pressure.js";
+
+const D = Math.PI / 180;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const SCENE = {
+  bridge:
+    "M39.7 485.4L48.3 470.6L56.1 457.8L63.2 446.1L71.2 435.3L79.2 425.4L87.9 418.7L95.3 411.0L104.2 407.0L112.1 402.0L120.9 398.7L128.6 397.8L135.4 397.5L143.7 400.1L151.4 402.3L160.3 405.9L168.1 410.7L175.2 417.6L184.3 426.0L191.7 435.6L199.9 445.7L208.5 458.4L215.5 471.5L224.0 486.7M46.4 476.2L54.9 464.2L61.9 454.9L69.4 445.0L77.2 437.1L86.5 429.9L94.7 423.5L102.4 419.1L110.1 415.2L118.6 413.5L126.0 411.6L133.2 411.4L142.3 412.8L150.6 413.5L157.8 417.3L165.1 421.2L173.4 425.9L181.2 433.6L189.3 440.4L197.8 450.3L205.2 459.4L214.1 471.3M50.6 468.6L55.6 462.0M61.7 449.6L68.8 446.7M73.4 432.5L79.5 434.9M86.2 419.6L91.1 425.0M97.8 410.1L104.8 418.3M110.0 403.2L116.3 412.5M122.7 399.5L128.7 411.7M133.8 397.9L139.3 411.8M145.2 399.3L151.5 413.9M157.7 404.2L163.1 419.4M169.3 412.8L175.1 428.8M182.2 423.4L187.6 438.5M193.8 437.3L200.6 452.9M205.9 454.9L211.3 467.0M-4.3 463.6L8.7 463.2L19.3 464.4L32.2 462.8L44.3 462.4L56.4 464.0L69.0 463.3L80.0 462.5L91.9 463.0L104.6 462.9L116.3 461.7L129.2 462.9L141.4 462.4L153.4 462.1L164.4 461.5L176.6 460.4L188.1 460.7L200.6 461.3L213.9 460.6L225.9 461.4L238.0 460.1L248.8 459.7L260.8 459.5L273.6 460.5L286.1 459.6L297.8 460.0L308.8 459.6L322.4 459.6L334.1 458.9L345.2 459.2L357.5 459.1L370.7 458.2L381.8 459.0L394.4 457.4M-4.7 468.4L8.8 469.4L19.5 469.2L33.0 468.7L44.0 468.4L55.6 467.2L69.2 468.2L80.5 468.5L92.4 468.2L105.1 466.8L116.2 466.8L128.2 467.2L140.3 466.7L152.1 467.4L164.6 466.4L177.1 467.0L188.8 466.8L201.0 466.0L213.1 464.9L225.0 465.0L236.3 465.9L248.7 465.1L261.7 465.1L273.1 464.9L285.6 465.1L296.8 464.6L309.1 463.9L322.1 464.1L333.8 464.4L346.5 463.6L358.0 463.6L369.9 463.7L381.9 463.2L394.0 463.8M76.4 439.5L76.8 446.4L76.1 455.7L76.6 462.3M89.3 426.5L89.2 438.3L89.2 451.2L90.5 463.7M103.4 418.3L104.3 432.3L104.7 448.8L103.5 463.8M117.8 412.7L118.9 430.1L117.4 446.1L118.0 462.7M131.5 410.7L132.4 427.5L132.1 445.6L131.1 462.7M146.2 412.8L145.2 430.4L146.5 447.1L145.3 462.6M159.2 418.4L159.6 432.3L159.9 448.7L160.6 462.6M173.4 427.4L174.1 439.1L173.3 450.1L174.3 462.9M187.2 439.6L188.2 447.4L187.3 455.6L187.2 463.7M7.9 466.7L8.1 474.1L7.6 479.0L8.0 485.5M21.3 466.4L21.2 472.8L21.7 479.3L22.5 485.6M250.0 466.4L249.7 472.5L249.6 478.8L250.4 486.1M275.4 467.0L276.8 472.6L276.6 479.5L276.0 486.6M303.8 467.0L304.3 474.2L303.7 480.3L304.4 486.2M333.8 466.7L333.2 472.7L333.2 480.1L333.6 485.4M365.3 467.6L366.7 473.6L365.6 479.2L365.6 485.9",
+  sea: "M-3.5 486.3L7.7 485.2L20.9 485.3L32.1 485.7L43.9 486.4L57.2 485.6L68.6 485.6L80.5 485.8L91.9 485.4L104.0 486.7L116.6 485.5L129.4 486.9L140.6 485.4L152.2 485.3L164.6 485.3L176.4 485.6L189.1 486.7L201.5 485.8L212.9 486.0L224.9 485.7L236.4 485.6L250.1 485.3L261.3 486.2L274.0 485.5L285.0 485.5L297.3 485.9L310.4 486.6L322.3 485.1L332.9 486.4L346.5 486.0L358.0 485.1L369.7 486.8L382.5 486.6L394.9 485.5M9.4 499.9L21.6 500.8L34.9 500.1L45.5 500.8L57.7 499.7L69.1 499.8M100.0 498.0L112.3 498.0L124.8 497.6L137.8 497.8L150.6 497.1L163.9 497.5L177.3 498.1L190.5 498.3M230.4 501.7L241.8 500.7L254.9 500.4L266.4 501.3L277.2 501.6L290.7 501.2L302.4 501.6L313.4 501.0L326.0 501.6L338.5 501.6L350.2 501.7M44.3 514.3L55.7 513.2L67.8 513.7L80.0 514.6L93.0 514.2L105.3 514.3L117.3 513.1L130.1 514.4L141.8 514.1L154.3 513.2M200.4 515.6L211.2 515.6L224.4 515.5L236.4 516.9L248.0 515.8L260.0 516.3M300.5 515.2L314.3 514.2L327.4 514.6L342.4 514.6L356.1 514.1L369.2 514.6M20.3 530.3L32.8 529.6L45.0 529.9L57.4 529.3L70.7 529.5M120.9 532.8L131.9 531.9L146.0 532.8L158.1 531.6L170.4 532.8L183.1 532.1L195.7 532.0L209.9 531.3L222.4 532.0L235.2 532.4L246.8 532.7L260.0 531.1M309.1 531.0L321.9 530.6L333.4 530.7L345.7 531.6L357.1 531.5L370.6 530.3M70.8 548.4L84.7 547.6L97.8 547.8L112.9 548.2L125.7 547.9L139.6 547.2M209.3 548.6L221.8 548.8L234.0 547.6L246.7 547.4L258.7 548.8L271.8 548.6L283.6 548.7L296.3 548.1L308.2 547.2L320.4 547.9",
+};
+const PLACES = {
+  bayonne: ["Bayonne", 40.6687, -74.1143, "America/New_York"],
+  brooklyn: ["Crown Heights", 40.6694, -73.9422, "America/New_York"],
+  ballito: ["Ballito", -29.539, 31.2144, "Africa/Johannesburg"],
+  atacama: ["Atacama", -22.91, -68.2, "America/Santiago"],
+};
+const CAUSE = ["Someone", "Work", "Money", "My body", "The news", "The season", "I can’t say"];
+const TO = [
+  ["God", "Dear God,"],
+  ["Future me", "Dear future me,"],
+  ["My body", "Dear body,"],
+];
+const SPOTS = { Head: 10.3, Throat: 21.1, Chest: 32.2, Core: 43.6, Pelvis: 55.4 };
+const NUM = [
+  "No",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+  "Eleven",
+  "Twelve",
+  "Thirteen",
+  "Fourteen",
+];
+const HOURS = {
+  first: { room: "First Light", prayer: "Morning", key: "morning" },
+  high: { room: "High Sun", prayer: "Midday", key: "midday" },
+  lamp: { room: "Lamplight", prayer: "Evening", key: "evening" },
+  night: { room: "Night Watch", prayer: "Night", key: "night" },
+};
+const FAITH = {
+  heavy: [
+    "Come unto me, all ye that labour and are heavy laden, and I will give you rest.",
+    "Matthew 11:28",
+  ],
+  restless: ["You do not have to cool down by force. The heat moves when it is witnessed."],
+  clear: ["Stillness is not absence. It is the threshold before the first true mark."],
+};
+
+/**
+ * Draws the whole app into `root`. `host` connects it to the live site:
+ *   key       where this browser keeps things
+ *   figure    address of the figure picture
+ *   member()  { active, until, lifetime, price, signedIn } or null
+ *   checkout(), redeem(code), earlier(), account(), forget(letter), wipe(), onKeep()
+ *   preview   shows the tools that are only for trying things out
+ */
+export function mountSky(root, host = {}) {
+  root.classList.add("sky-app");
+  root.setAttribute("data-no-site-gesture", "");
+  root.innerHTML =
+    '<div class="shell"><main id="main" tabindex="-1"></main><div id="say" role="status" hidden></div><nav id="nav" aria-label="Main"></nav></div><dialog id="dlg" aria-label="Place and hour"></dialog>';
+  const $ = (q) => root.querySelector(q),
+    all = (q) => root.querySelectorAll(q);
+  const FIG = host.figure || "/sky/figure.jpg";
+  const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const places = { ...PLACES };
+  // what a person keeps lives only in this browser
+  const KEY = host.key || "hw-sky-1";
+  const FRESH = {
+    place: host.here ? "here" : "bayonne",
+    marks: {},
+    word: "",
+    to: 0,
+    draft: "",
+    letters: [],
+    readings: [],
+    mins: 20,
+  };
+  let S = { ...FRESH, letters: [], readings: [], marks: {} };
+  try {
+    S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") };
+  } catch (e) {}
+  if (!places[S.place] && !(host.here && S.place === "here")) S.place = FRESH.place;
+  let canSave = true;
+  const save = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(S));
+      canSave = true;
+    } catch (e) {
+      canSave = false;
+    }
+  };
+
+  let shift = 0,
+    view = "sky",
+    open = null,
+    psalm = 0,
+    raf = 0,
+    file = null,
+    fileName = "",
+    pick = "",
+    at = null,
+    gone = false;
+  const now = () => new Date(Date.now() + shift),
+    P = () =>
+      places[S.place] ||
+      (S.place === "here" ? ["New York", 40.7128, -74.006, deviceZone] : places.bayonne),
+    obs = () => new A.Observer(P()[1], P()[2], 0);
+  const fmt = (d, o) => new Intl.DateTimeFormat("en-US", { timeZone: P()[3], ...o }).format(d);
+  const clock = (d) => fmt(d, { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/, "");
+  const hr = (d) => +fmt(d, { hour: "numeric", hourCycle: "h23" }),
+    mod = (d) => hr(d) * 60 + +fmt(d, { minute: "numeric" });
+  const part = (d) => {
+    const h = hr(d);
+    return h < 12
+      ? "in the morning"
+      : h < 17
+        ? "in the afternoon"
+        : h < 21
+          ? "in the evening"
+          : "at night";
+  };
+  const dkey = (d) => fmt(d, { year: "numeric", month: "2-digit", day: "2-digit" });
+  const day = (d) => fmt(d, { month: "long", day: "numeric" });
+  const altaz = (body, d) => {
+    const e = A.Equator(body, d, obs(), true, true),
+      h = A.Horizon(d, obs(), e.ra, e.dec, "normal");
+    return [h.azimuth, h.altitude];
+  };
+  const midnight = (d) => new Date(d - mod(d) * 6e4);
+  const rs = (body, dir, from, n = 1) => {
+    const t = A.SearchRiseSet(body, obs(), dir, from, n);
+    return t && t.date;
+  };
+  function sun(d = now()) {
+    const m = midnight(d);
+    return {
+      alt: altaz("Sun", d)[1],
+      rise: rs("Sun", 1, m),
+      set: rs("Sun", -1, m),
+      noon: A.SearchHourAngle("Sun", obs(), 0, m).time.date,
+    };
+  }
+  function hour(d = now()) {
+    const s = sun(d),
+      am = d < s.noon;
+    if (s.alt < -12) return "night";
+    return am
+      ? s.alt < 14 && d - s.rise < 9e6
+        ? "first"
+        : "high"
+      : s.alt < 10 && s.set - d < 54e5
+        ? "lamp"
+        : "high";
+  }
+  const skin = (d = now()) => {
+    const a = sun(d).alt;
+    return a > 4 ? "day" : a > -9 ? "dusk" : "night";
+  };
+  // this library runs about 40 seconds late against published almanac times
+  const phaseAt = (deg, d, lim) => {
+    const t = A.SearchMoonPhase(deg, d, lim);
+    return t && new Date(t.date - 4e4 - 5e3);
+  };
+  function moon(d = now()) {
+    const p = A.MoonPhase(d),
+      lit = Math.round(A.Illumination("Moon", d).phase_fraction * 100);
+    let best = null;
+    for (const [deg, name] of [
+      [0, "new"],
+      [180, "full"],
+    ])
+      for (const lim of [6, -6]) {
+        const t = phaseAt(deg, d, lim);
+        if (t && (!best || Math.abs(t - d) < Math.abs(best[0] - d))) best = [t, name];
+      }
+    let words;
+    if (best) {
+      const n = Math.round((midnight(best[0]) - midnight(d)) / 864e5);
+      words =
+        n === 0
+          ? `${best[1]} tonight`
+          : `${NUM[Math.abs(n)].toLowerCase()} night${Math.abs(n) > 1 ? "s" : ""} ${n > 0 ? "from" : "past"} ${best[1]}`;
+    } else
+      words =
+        p < 180
+          ? p < 90
+            ? "a waxing crescent"
+            : "waxing toward full"
+          : p < 270
+            ? "waning from full"
+            : "a waning crescent";
+    return { p, lit, words };
+  }
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
+  const list = (a) =>
+    a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  const inPlace = () => (P()[0] === "Here" ? "where you are" : "in " + P()[0]);
+  const marked = () => Object.keys(SPOTS).filter((k) => S.marks[k]);
+  function moonPath(p, r) {
+    const k = Math.cos(p * D),
+      x = Math.abs(k) * r,
+      w = p < 180;
+    return `M0 ${-r}A${r} ${r} 0 0 ${w ? 1 : 0} 0 ${r}A${x} ${r} 0 0 ${w ? (k > 0 ? 0 : 1) : k > 0 ? 1 : 0} 0 ${-r}Z`;
+  }
+
+  function say(text, act, fn) {
+    const el = $("#say");
+    el.innerHTML = `<span>${esc(text)}</span>` + (act ? `<button>${act}</button>` : "");
+    el.hidden = false;
+    clearTimeout(say.t);
+    say.t = setTimeout(() => (el.hidden = true), 6000);
+    if (act)
+      el.querySelector("button").onclick = () => {
+        el.hidden = true;
+        fn();
+      };
+  }
+  const on = (sel, fn, ev = "click") =>
+    all("#main " + sel).forEach((e) => e.addEventListener(ev, () => fn(e)));
+
+  const V = {
+    sky() {
+      const d = now(),
+        s = sun(d),
+        k = skin(d),
+        h = HOURS[hour(d)],
+        m = moon(d);
+      const wd = fmt(d, { weekday: "long" });
+      const ask = `<section class="ask"><h1>What is your weather right now?</h1><button class="go" data-go="look">Look in</button><div class="row"><button class="t" data-go="listen">Listen: ${h.room}</button><button class="t" data-go="scripture" style="justify-content:flex-end">Scripture</button></div></section>`;
+      if (k === "night") {
+        const up = altaz("Moon", d)[1] > 0,
+          r = up ? null : rs("Moon", 1, d, 1);
+        return {
+          skin: k,
+          cls: "sky",
+          html: `<canvas id="cv" role="img" aria-label="The real stars over ${P()[0] === "Here" ? "you" : P()[0]} at this hour. ${up ? "The moon is up, " + m.words + "." : "The moon is down."}"></canvas><header style="pointer-events:none"><button class="pl" id="pl" style="pointer-events:auto" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p class="s">${wd}, ${clock(d)} ${part(d)}</p>${up ? "" : `<p class="s">${r ? "The moon rises at " + clock(r) : "No moon tonight"}</p>`}</header><div class="scene" style="pointer-events:none"></div>${ask}`,
+          after: () => stars(d, m),
+        };
+      }
+      const left = (s.set - d) / 36e5,
+        half = Math.round(left * 2) / 2;
+      const line =
+        d < s.rise
+          ? "The light is on its way"
+          : d > s.set
+            ? `The sun is down. The moon is ${m.words}`
+            : left < 0.4
+              ? "The last of the light"
+              : half < 1
+                ? "Half an hour of light left"
+                : half === 1
+                  ? "An hour of light left"
+                  : half === 1.5
+                    ? "An hour and a half of light left"
+                    : `${NUM[Math.floor(half)]}${half % 1 ? " and a half" : ""} hours of light left`;
+      return {
+        skin: k,
+        cls: "sky",
+        html: `<header><div class="top"><span class="num">${fmt(d, { day: "numeric" })}</span><div style="text-align:right"><p>${fmt(d, { month: "long" })}, ${wd}</p><button class="pl" id="pl" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p>${clock(d)} ${part(d)}</p></div></div><h2 style="padding-top:14px">${line}</h2><p class="ud">Up ${clock(s.rise)}. Down ${clock(s.set)}.</p></header>${dayScene(d, s, k)}${ask}`,
+      };
+    },
+    look() {
+      return {
+        skin: "heat",
+        cls: "look",
+        html: `<div class="air"><canvas id="air" tabindex="0" role="img" aria-label="A pressure map. Drag to move it, or use the arrow keys."></canvas><h1>Move the air to match yours</h1><span class="ax up">A lot going on</span><span class="ax dn">Quiet</span><span class="ax lf">Hard</span><span class="ax rt">Easy</span></div>
+<section class="said"><div aria-live="polite"><h2 id="wd"></h2><p id="mn"></p></div><div class="chips" id="near" role="group" aria-label="Or a word close to it"></div>
+<div class="slid" id="slid" hidden><label for="sx">Hard to easy</label><input type="range" id="sx" min="-100" max="100" step="5"><label for="sy">Quiet to a lot going on</label><input type="range" id="sy" min="-100" max="100" step="5"></div>
+<button class="go" id="this" disabled>Drag the map first</button><div class="row"><button class="t" id="use">Use sliders</button><button class="t" id="why" style="justify-content:flex-end">About this map</button></div></section>`,
+        after() {
+          const near = $("#near"),
+            btn = $("#this");
+          const show = () => {
+            if (!at) {
+              $("#wd").textContent = "What is it like in there?";
+              $("#mn").textContent =
+                "Drag the ring. Up when a lot is going on, left when it is hard.";
+              near.innerHTML = "";
+              return;
+            }
+            const w = find(at.w);
+            $("#wd").textContent = cap(w.w);
+            $("#mn").textContent = w.means;
+            near.innerHTML = nearest(at.x, at.y)
+              .map(
+                (k) =>
+                  `<button data-k="${k.w}" aria-pressed="${k.w === at.w}">${cap(k.w)}</button>`,
+              )
+              .join("");
+            near.scrollLeft = 0;
+            near.querySelectorAll("button").forEach((b) => {
+              b.onclick = () => {
+                const pick = find(b.dataset.k);
+                at.w = pick.w;
+                $("#wd").textContent = cap(pick.w);
+                $("#mn").textContent = pick.means;
+                near
+                  .querySelectorAll("button")
+                  .forEach((o) => o.setAttribute("aria-pressed", o === b));
+              };
+            });
+            btn.disabled = false;
+            btn.textContent = "This is it";
+            $("#sx").value = at.x * 100;
+            $("#sy").value = at.y * 100;
+          };
+          const moved = (x, y) => {
+            const w = nearest(x, y, 1)[0].w;
+            if (at && w !== at.w && navigator.vibrate) navigator.vibrate(8);
+            const same = at && w === at.near;
+            at = { x, y, near: w, w: same ? at.w : w };
+            if (!same || !near.children.length) show();
+          };
+          const map = pressureMap($("#air"), at || { x: 0, y: -0.1 }, moved);
+          const to = (x, y) => {
+            x = Math.max(-1, Math.min(1, x));
+            y = Math.max(-1, Math.min(1, y));
+            map.set(x, y);
+            moved(x, y);
+          };
+          $("#air").onkeydown = (e) => {
+            const k = {
+              ArrowLeft: [-0.1, 0],
+              ArrowRight: [0.1, 0],
+              ArrowUp: [0, 0.1],
+              ArrowDown: [0, -0.1],
+            }[e.key];
+            if (!k) return;
+            e.preventDefault();
+            to((at ? at.x : 0) + k[0], (at ? at.y : 0) + k[1]);
+          };
+          $("#sx").oninput = $("#sy").oninput = () =>
+            to($("#sx").value / 100, $("#sy").value / 100);
+          $("#use").onclick = () => {
+            const s = $("#slid");
+            s.hidden = !s.hidden;
+            $("#use").textContent = s.hidden ? "Use sliders" : "Hide sliders";
+          };
+          $("#why").onclick = () => {
+            const g = $("#dlg");
+            g.setAttribute("aria-label", "Where this comes from");
+            g.innerHTML =
+              '<div><h2>Where this comes from</h2><p>The map asks two things. How easy does it feel, and how much is going on? The psychologist James Russell set feelings along those two lines in 1980, and a good deal of work on naming feelings has used them since.</p><p>The weather, the fifty words and what each one means are ours. Where a word sits is a judgment, not a measurement. If a different word is truer, take that one.</p><button class="go" id="ok">Done</button></div>';
+            g.showModal();
+            $("#ok").onclick = () => g.close();
+          };
+          btn.onclick = () => go("where");
+          show();
+        },
+      };
+    },
+    where() {
+      if (!at) return V.look();
+      const m = marked();
+      return {
+        skin: "heat",
+        html: `<h1>${cap(at.w)}. Where do you notice it?</h1><div class="body">${Object.entries(
+          SPOTS,
+        )
+          .map(
+            ([n, y]) =>
+              `<button data-spot="${n}" aria-pressed="${!!S.marks[n]}" style="top:${y}%">${n}</button>`,
+          )
+          .join(
+            "",
+          )}<p class="cnt" role="status">${m.length ? `${NUM[m.length]} place${m.length > 1 ? "s" : ""} marked.` : "Nowhere counts too."}</p><div class="fig" id="fig"><img src="${FIG}" alt="A standing figure" draggable="false">${Object.entries(
+          SPOTS,
+        )
+          .map(
+            ([n, y]) =>
+              `<i class="a ${S.marks[n] ? "on" : ""}" data-f="${n}" style="top:${y}%"></i><i class="c ${S.marks[n] ? "on" : ""}" data-f="${n}" style="top:${y}%"></i>`,
+          )
+          .join("")}</div></div>
+<h2>What brought it in?</h2><div class="wrap" role="group" aria-label="What brought it in">${CAUSE.map((c) => `<button data-c="${c}" aria-pressed="${at.c === c}">${c}</button>`).join("")}</div>
+<button class="go" id="read">See the conditions</button>`,
+        after() {
+          const flip = (n) => {
+            S.marks[n] = !S.marks[n];
+            save();
+            $(`[data-spot="${n}"]`).setAttribute("aria-pressed", !!S.marks[n]);
+            all(`[data-f="${n}"]`).forEach((i) => i.classList.toggle("on", S.marks[n]));
+            const c = marked().length;
+            $(".cnt").textContent = c
+              ? `${NUM[c]} place${c > 1 ? "s" : ""} marked.`
+              : "Nowhere counts too.";
+            if (navigator.vibrate) navigator.vibrate(12);
+          };
+          on("[data-spot]", (e) => flip(e.dataset.spot));
+          $("#fig").onclick = (e) => {
+            const b = $("#fig").getBoundingClientRect(),
+              y = ((e.clientY - b.top) / b.height) * 100,
+              n = Object.entries(SPOTS).sort((p, q) => Math.abs(p[1] - y) - Math.abs(q[1] - y))[0];
+            if (Math.abs(n[1] - y) < 9) flip(n[0]);
+          };
+          on("[data-c]", (e) => {
+            at.c = at.c === e.dataset.c ? "" : e.dataset.c;
+            all("[data-c]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.c === at.c));
+          });
+          $("#read").onclick = () => {
+            S.word = groupOf(at.x, at.y);
+            S.readings.push({
+              t: +now(),
+              m: marked(),
+              w: S.word,
+              k: at.w,
+              x: +at.x.toFixed(2),
+              y: +at.y.toFixed(2),
+              c: at.c || "",
+            });
+            S.readings = S.readings.slice(-400);
+            S.marks = {};
+            at = null;
+            save();
+            host.onKeep && host.onKeep();
+            go("conditions");
+          };
+        },
+      };
+    },
+    conditions() {
+      const i = S.readings.length - 1,
+        last = S.readings[i];
+      if (!last) return V.look();
+      const m = last.m,
+        d = new Date(last.t),
+        f = FAITH[last.w],
+        lo = m.map((x) => x.toLowerCase()),
+        word = last.k || last.w,
+        K = find(word);
+      const before = [...S.readings.slice(0, i)]
+        .reverse()
+        .find((q) => dkey(new Date(q.t)) !== dkey(d));
+      const air = last.k
+        ? `${cap(windOf(last.y))}, ${pressureOf(last.x)}, ${inPlace()} at ${clock(d)} ${part(d)}.`
+        : `Marked ${inPlace()} at ${clock(d)} ${part(d)}.`;
+      const why = !last.c
+        ? ""
+        : last.c === "I can’t say"
+          ? " You could not say what brought it in."
+          : ` It came in with ${last.c === "My body" ? "your body" : last.c.toLowerCase()}.`;
+      return {
+        skin: "heat",
+        html: `<h1>${cap(word)}</h1><div class="r"><p class="s">Felt</p><p>${K ? K.means : cap(word) + "."}${lo.length ? " You notice it in the " + list(lo) + "." : ""}</p></div><div class="r"><p class="s">Fact</p><p>${air}${why}</p></div><div class="r"><p class="s">Faith</p><p>${f[0]}</p>${f[1] ? `<p class="s" style="font:inherit;margin-top:6px">${f[1]}</p>` : ""}</div>${before ? `<p class="s">The last time you looked, on ${day(new Date(before.t))}, it was ${before.k || before.w}.</p>` : ""}${LEAN.includes(word) ? `<p class="lean">If this is more than weather, talk to someone tonight. In the United States you can call or text <a href="tel:988">988</a> at any hour. Anywhere else, <a href="https://findahelpline.com" target="_blank" rel="noopener">find a line near you</a>.</p>` : ""}<p class="push">You named it. That is enough for now.</p><button class="go" data-go="sky">Leave it be</button><div class="row"><button data-go="write" style="padding:0">Write</button><button data-go="listen" style="padding:0">Listen</button><button data-go="scripture" style="padding:0">Scripture</button></div>`,
+      };
+    },
+    write() {
+      if (open) {
+        const l = S.letters.find((x) => x.id === open);
+        if (l) {
+          const d = new Date(l.t);
+          return {
+            skin: "book" + l.to,
+            html: `<h1>${day(d)}${d.getFullYear() === now().getFullYear() ? "" : ", " + fmt(d, { year: "numeric" })}</h1><p class="s">The moon was ${moon(d).words}.</p><div class="pg"><p style="font:600 28px/1.1 'Cormorant Garamond',Georgia,serif">${l.old ? "From the Tender" : TO[l.to][1]}</p><p class="txt">${esc(l.x)}</p></div><button class="go" id="new">Answer it today</button><button id="del">Let this letter go</button>`,
+            after() {
+              on("#new", () => {
+                S.to = l.to;
+                open = null;
+                save();
+                go("write");
+              });
+              on("#del", () => {
+                const back = host.forget && host.forget(l);
+                S.letters = S.letters.filter((x) => x !== l);
+                save();
+                open = null;
+                host.onKeep && host.onKeep();
+                go("almanac");
+                say("The letter is gone.", "Bring it back", () => {
+                  if (back) back();
+                  S.letters.push(l);
+                  S.letters.sort((a, b) => a.t - b.t);
+                  save();
+                  go("almanac");
+                });
+              });
+            },
+          };
+        }
+      }
+      const d = now();
+      return {
+        skin: "book" + S.to,
+        html: `<h1>Who is this letter to?</h1><div class="row">${TO.map((x, i) => `<button data-to="${i}" aria-pressed="${S.to === i}" style="padding:0 4px">${x[0]}</button>`).join("")}</div><div class="pg"><p style="font-size:14px;color:#566079">${day(d)}. The moon is ${moon(d).words}.</p><label for="letter">${TO[S.to][1]}</label><textarea id="letter" placeholder="Start with the first true sentence.">${esc(S.draft)}</textarea></div><p class="s">${host.privacy ? host.privacy() : "Nobody reads this. It stays in this browser, and the app does not score it or interpret it."}</p><div style="display:grid;grid-template-columns:110px 1fr;gap:8px"><button id="drop">Let it go</button><button class="go" id="keep">Keep this letter</button></div>`,
+        after() {
+          const t = $("#letter");
+          t.addEventListener("input", () => {
+            S.draft = t.value;
+            save();
+          });
+          on("[data-to]", (e) => {
+            S.to = +e.dataset.to;
+            save();
+            root.dataset.skin = "book" + S.to;
+            all("[data-to]").forEach((b) => b.setAttribute("aria-pressed", b === e));
+            $(".pg label").textContent = TO[S.to][1];
+          });
+          on("#drop", () => {
+            const x = S.draft;
+            if (!x.trim()) return say("The page is already empty.");
+            S.draft = t.value = "";
+            save();
+            say("Gone.", "Bring it back", () => {
+              S.draft = x;
+              save();
+              go("write");
+            });
+          });
+          on("#keep", () => {
+            if (!S.draft.trim()) {
+              t.focus();
+              return say("Write one true sentence first.");
+            }
+            S.letters.push({ id: "l" + Date.now(), t: +now(), to: S.to, x: S.draft });
+            const x = S.draft;
+            S.draft = "";
+            save();
+            if (!canSave) {
+              S.letters.pop();
+              S.draft = x;
+              return say(
+                "This browser would not save it. Copy your letter before you close the page.",
+              );
+            }
+            host.onKeep && host.onKeep();
+            go("almanac");
+            say("Kept.");
+          });
+        },
+      };
+    },
+    almanac() {
+      const d = now(),
+        start = phaseAt(0, d, -31),
+        next = phaseAt(0, d, 31),
+        n0 = midnight(start),
+        r = 12.5;
+      const days = [];
+      for (let i = 0; i < 31; i++) {
+        const x = new Date(+n0 + i * 864e5 + 756e5);
+        if (dkey(x) === dkey(next)) break;
+        days.push(x);
+      }
+      const today = dkey(d),
+        by = {};
+      S.letters.forEach((l) => (by[dkey(new Date(l.t))] ||= []).push(l));
+      const rd = new Set(S.readings.map((x) => dkey(new Date(x.t))));
+      const old = [...S.letters].reverse().find((l) => d - l.t > 5 * 864e5),
+        until = Math.round((midnight(next) - midnight(d)) / 864e5);
+      const sk = skin(d),
+        lit = { day: "#ffc95c", dusk: "#ffe6c4", night: "#f4e6bd" }[sk],
+        dark = { day: "#14204a", dusk: "#2a0d3a", night: "#24324e" }[sk];
+      const cell = (x) => {
+        const k = dkey(x),
+          ls = by[k],
+          t = k === today,
+          past = x <= d || t;
+        const inner = `<svg aria-hidden="true" width="36" height="36" viewBox="-18 -18 36 36" style="opacity:${past ? 1 : 0.5}"><circle r="17" fill="none" stroke="${ls ? "currentColor" : "none"}" stroke-width="1.5"/><circle r="${r}" fill="${dark}"/><path d="${moonPath(A.MoonPhase(x), r)}" fill="${lit}"/></svg><span style="${t ? "font-weight:700" : ""}">${t ? "Today" : fmt(x, { day: "numeric" })}${rd.has(k) ? " •" : ""}</span>`;
+        return ls
+          ? `<button data-l="${ls[ls.length - 1].id}" aria-label="Open the letter from ${day(x)}">${inner}</button>`
+          : `<div>${inner}</div>`;
+      };
+      return {
+        skin: sk,
+        html: `${old ? `<h1>${cap(day(new Date(old.t)))}, you wrote a letter. Read it again?</h1><button class="t" data-l="${old.id}">Open it</button>` : S.letters.length ? `<h1>${NUM[S.letters.length] || S.letters.length} letter${S.letters.length > 1 ? "s" : ""} kept so far</h1>` : `<h1>Your first letter will put a ring on this moon</h1>`}<div class="cal">${days.map(cell).join("")}</div><p class="s">A ring is a letter. A dot is a day you looked in.</p>${until <= 10 ? `<section class="card"><h2>A book can begin on the next one</h2><p>New Moon, ${day(next)}, ${clock(next)} ${part(next)}.</p><a class="b t" href="https://letters.noparade.store/shop/">See the Letters journals</a></section>` : `<p>The next New Moon is ${day(next)}, ${clock(next)} ${part(next)}.</p>`}${
+          S.letters.length
+            ? `<h2>Every letter</h2><ul>${[...S.letters]
+                .reverse()
+                .map(
+                  (l) =>
+                    `<li><button class="t" data-l="${l.id}">${day(new Date(l.t))}, ${l.old ? "from the Tender" : "to " + (TO[l.to][0] === "God" ? "God" : TO[l.to][0].toLowerCase())}</button></li>`,
+                )
+                .join("")}</ul>`
+            : `<button class="go" data-go="write">Write one now</button>`
+        }${
+          S.readings.length
+            ? `<h2>Lately</h2><ul>${[...S.readings]
+                .reverse()
+                .slice(0, 7)
+                .map((q) => `<li>${day(new Date(q.t))}, ${q.k || q.w}</li>`)
+                .join("")}</ul>`
+            : ""
+        }<button data-go="member">${host.memberLabel ? host.memberLabel() : "Membership"}</button>`,
+        after() {
+          on("[data-l]", (e) => {
+            open = e.dataset.l;
+            go("write", true);
+          });
+        },
+      };
+    },
+    listen() {
+      const h = pick || hour(),
+        H = HOURS[h],
+        w = S.word || "clear",
+        pl = SOUND.on();
+      return {
+        skin: skin(),
+        html: `<h1>${H.room}</h1><p class="s" id="st"></p><button class="pulse ${pl ? "playing" : ""}" id="pp" aria-label="${pl ? "Stop" : "Play"} ${H.room}">${[0, 1, 2, 3].map((k) => `<i style="--k:${k}"></i>`).join("")}<svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" fill="currentColor">${pl ? '<path d="M12 8h7v28h-7zM25 8h7v28h-7z"/>' : '<path d="M14 7l23 15-23 15z"/>'}</svg></button><div class="row" role="group" aria-label="Length">${[10, 20, 40].map((n) => `<button data-min="${n}" aria-pressed="${S.mins === n}" style="padding:0">${n} min</button>`).join("")}</div><div class="row" role="group" aria-label="Weather">${["heavy", "restless", "clear"].map((x) => `<button data-w="${x}" aria-pressed="${w === x}" style="padding:0">${cap(x)}</button>`).join("")}</div><div class="g2">${Object.entries(
+          HOURS,
+        )
+          .map(([k, x]) => `<button data-room="${k}" aria-pressed="${k === h}">${x.room}</button>`)
+          .join(
+            "",
+          )}</div>${host.preview ? `<button class="t" id="own">${file ? "Playing your file: " + esc(fileName) + ". Remove it" : "Try your own track in this room"}</button><input type="file" id="f" accept="audio/*" hidden aria-label="Choose an audio file">` : ""}${host.earlier ? '<button class="t" id="old">Breath, tones, walks and your Daymarks</button>' : ""}`,
+        after() {
+          const start = () =>
+              SOUND.play(h, S.word || "clear", S.mins, file).catch(() => {
+                SOUND.stop();
+                say("That file would not play here.");
+              }),
+            re = () => {
+              if (SOUND.on()) start();
+              go("listen");
+            };
+          const st = () => {
+            const e = $("#st");
+            if (!e) return;
+            const s = Math.ceil(SOUND.left() / 1000);
+            e.textContent = s
+              ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} left, then silence`
+              : "It plays, then fades to silence.";
+          };
+          st();
+          V.listen.st = st;
+          on("#pp", () => {
+            SOUND.on() ? SOUND.stop() : start();
+            go("listen");
+          });
+          on("[data-min]", (e) => {
+            S.mins = +e.dataset.min;
+            save();
+            re();
+          });
+          on("[data-w]", (e) => {
+            S.word = e.dataset.w;
+            save();
+            re();
+          });
+          on("[data-room]", (e) => {
+            pick = e.dataset.room;
+            re();
+          });
+          on("#old", () => {
+            SOUND.stop();
+            host.earlier();
+          });
+          on("#own", () => {
+            if (file) {
+              URL.revokeObjectURL(file);
+              file = null;
+              SOUND.stop();
+              go("listen");
+            } else $("#f").click();
+          });
+          on(
+            "#f",
+            (e) => {
+              const x = e.files[0];
+              if (!x) return;
+              file = URL.createObjectURL(x);
+              fileName = x.name;
+              start();
+              go("listen");
+            },
+            "change",
+          );
+        },
+      };
+    },
+    scripture() {
+      const h = HOURS[hour()],
+        L = SCRIPTURE[h.key],
+        p = L[psalm] || L[0];
+      return {
+        skin: skin(),
+        html: `<h1>Scripture for ${h.key === "midday" ? "midday" : "the " + h.key}</h1><div class="chips">${L.map((x, i) => `<button data-p="${i}" aria-pressed="${x === p}">${x.ref}</button>`).join("")}</div><div class="vs">${p.v.map(([n, t]) => `<p style="margin-bottom:12px"><sup>${n}</sup>${esc(t)}</p>`).join("")}</div><p class="s">King James Version</p><button class="go" data-go="write">Write back</button>`,
+        after() {
+          on("[data-p]", (e) => {
+            psalm = +e.dataset.p;
+            go("scripture");
+          });
+        },
+      };
+    },
+    member() {
+      const M = (host.member && host.member()) || { price: "$60" };
+      const acct = host.account
+        ? `<button class="t" id="acct">${M.signedIn ? "Signed in as " + esc(M.signedIn) : "Already a member? Sign in"}</button>`
+        : "";
+      const top = M.active
+        ? `<h1>You are a member</h1><p>${M.lifetime ? "For good." : M.until ? `Everything here is open until ${esc(M.until)}.` : "Everything here is open."}</p>`
+        : `<h1>Keep it open all year</h1><p>Without a membership, everything here opens month to month. A membership keeps it open for a year, and pays for the work.</p>${host.memberExtra ? `<p>${host.memberExtra()}</p>` : ""}<div class="card"><h2>${esc(M.price)} a year</h2><p>One payment. It does not renew by itself.</p></div><button class="go" id="buy">Become a member</button><p class="s">With every essay at <a href="https://humanweather.press/subscribe">Human Weather Press</a>, $96 a year.</p>`;
+      return {
+        skin: skin(),
+        html: `${top}${acct}${!M.active && host.redeem ? '<form id="code" class="row" style="grid-template-columns:1fr auto;grid-auto-flow:row"><input id="cd" aria-label="Access code" placeholder="Access code" autocomplete="off" autocapitalize="characters" maxlength="24"><button>Use it</button></form>' : ""}${host.earlier ? '<button class="t" id="old">Breath, tones, walks and your Daymarks</button>' : ""}`,
+        after() {
+          on("#buy", () =>
+            host.checkout ? host.checkout() : say("In this build, everything is open."),
+          );
+          on("#old", () => host.earlier());
+          on("#acct", () => host.account(api));
+          const f = $("#code");
+          if (f)
+            f.onsubmit = async (e) => {
+              e.preventDefault();
+              const v = $("#cd").value.trim();
+              if (!v) return $("#cd").focus();
+              const q = await host.redeem(v);
+              if (gone) return;
+              say(q.message);
+              if (q.ok) go("member");
+            };
+        },
+      };
+    },
+  };
+
+  function dayScene(d, s, k) {
+    const H = 486,
+      a = [],
+      span = s.set - s.rise,
+      top = altaz("Sun", s.noon)[1],
+      q = Math.min(8, 205 / top),
+      X = (t) => 40 + ((t - s.rise) / span) * 310;
+    for (let t = +s.rise - 12e5; t <= +s.set + 12e5; t += 9e5)
+      a.push(`${X(t).toFixed(1)},${(H - 12 - altaz("Sun", new Date(t))[1] * q).toFixed(1)}`);
+    const sx = Math.max(-20, Math.min(410, X(+d))),
+      dusk = k === "dusk",
+      sy = dusk
+        ? H - 12 - Math.max(0, s.alt) * q + 64 * Math.min(1, Math.max(0, (4 - s.alt) / 5))
+        : H - 12 - s.alt * q,
+      bay = Math.hypot(P()[1] - 40.6687, P()[2] + 74.1143) < 0.08;
+    return `<svg class="scene" viewBox="0 232 390 322" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The sun’s path today: up at ${clock(s.rise)}, highest at ${clock(s.noon)}, down at ${clock(s.set)}"><clipPath id="hz"><rect x="-400" y="0" width="1200" height="${H}"/></clipPath><polyline points="${a.join(" ")}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" clip-path="url(#hz)"/><circle cx="${sx}" cy="${sy}" r="${dusk ? 52 : 40}" fill="${dusk ? "#ffd98a" : "#e2401c"}" clip-path="url(#hz)"/><g fill="none" stroke="currentColor" stroke-width="${dusk ? 2.6 : 1.8}" stroke-linecap="round" stroke-linejoin="round">${bay ? `<path d="${SCENE.bridge}"/>` : ""}<path d="M-400 ${H}H800"/></g><path d="${SCENE.sea}" fill="none" stroke="${dusk ? "#7a1f3a" : "#2f55d4"}" stroke-width="2" stroke-linecap="round"/>${dusk ? "" : `<text class="lab" x="${X(+s.noon)}" y="${H - 24 - top * q}" text-anchor="middle">Noon, ${clock(s.noon)}</text><text class="lab" x="8" y="438">Up</text><text class="lab" x="8" y="455">${clock(s.rise)}</text>${sx < 285 || sy < 380 ? `<text class="lab" x="382" y="438" text-anchor="end">Down</text><text class="lab" x="382" y="455" text-anchor="end">${clock(s.set)}</text>` : ""}`}</svg>`;
+  }
+
+  function stars(d, m) {
+    const cv = $("#cv"),
+      c = cv.getContext("2d"),
+      still = matchMedia("(prefers-reduced-motion: reduce)"),
+      lat = P()[1] * D;
+    const lst = (A.SiderealTime(d) * 15 + P()[2]) * D;
+    const hor = (ra, dec) => {
+      const h = lst - ra * 15 * D,
+        x = dec * D,
+        al = Math.asin(Math.sin(lat) * Math.sin(x) + Math.cos(lat) * Math.cos(x) * Math.cos(h)),
+        az = Math.atan2(
+          -Math.sin(h) * Math.cos(x),
+          Math.sin(x) * Math.cos(lat) - Math.cos(x) * Math.sin(lat) * Math.cos(h),
+        );
+      return [az, al];
+    };
+    const st = SKY.stars.map(([r, e, g]) => [...hor(r, e), g]).filter((x) => x[1] > 0);
+    const ln = SKY.lines.map(([id, q]) => [
+      SKY.names[id],
+      q.map((s) => s.map(([r, e]) => hor(r, e))),
+    ]);
+    const pl = ["Venus", "Mars", "Jupiter", "Saturn"]
+      .map((n) => [n, ...altaz(n, d).map((x) => x * D)])
+      .filter((x) => x[2] > 0.05);
+    const mo = altaz("Moon", d).map((x) => x * D),
+      up = mo[1] > 0.02;
+    let a0 = up ? mo[0] : Math.PI,
+      l0 = up ? Math.max(28 * D, Math.min(48 * D, mo[1] - 22 * D)) : 40 * D,
+      t0 = performance.now(),
+      w,
+      h,
+      drag = null,
+      touched = false;
+    const size = () => {
+      const b = cv.getBoundingClientRect(),
+        r = Math.min(2, devicePixelRatio || 1);
+      w = b.width;
+      h = b.height;
+      cv.width = w * r;
+      cv.height = h * r;
+      c.setTransform(r, 0, 0, r, 0, 0);
+    };
+    const draw = () => {
+      const az =
+          a0 + (touched || still.matches ? 0 : 9 * D * Math.sin((performance.now() - t0) / 26000)),
+        k = Math.max(w, 340) * 1.02,
+        sl = Math.sin(l0),
+        cl = Math.cos(l0);
+      const pr = (z, l) => {
+        const u = z - az,
+          cc = sl * Math.sin(l) + cl * Math.cos(l) * Math.cos(u);
+        if (cc < 0.05) return null;
+        const q = 2 / (1 + cc);
+        return [
+          w / 2 + q * Math.cos(l) * Math.sin(u) * k,
+          h * 0.45 - q * (cl * Math.sin(l) - sl * Math.cos(l) * Math.cos(u)) * k,
+        ];
+      };
+      const g = c.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#0a101f");
+      g.addColorStop(0.6, "#13203a");
+      g.addColorStop(1, "#10192e");
+      c.fillStyle = g;
+      c.fillRect(0, 0, w, h);
+      const M = up && pr(...mo),
+        R = 32,
+        lim = h - 300,
+        tags = [];
+      c.save();
+      c.beginPath();
+      c.rect(0, 0, w, lim);
+      c.clip();
+      c.strokeStyle = "#5f7396";
+      c.lineWidth = 0.8;
+      c.font = "500 14px Archivo, system-ui, sans-serif";
+      c.beginPath();
+      for (const [nm, ss] of ln) {
+        let sx = 0,
+          sy = 0,
+          n = 0,
+          all = true;
+        for (const s of ss) {
+          let pen = false;
+          for (const [z, l] of s) {
+            const q = l > 0 && pr(z, l);
+            if (!q) {
+              pen = false;
+              all = false;
+              continue;
+            }
+            pen ? c.lineTo(...q) : c.moveTo(...q);
+            pen = true;
+            sx += q[0];
+            sy += q[1];
+            n++;
+          }
+        }
+        if (nm && n && all) tags.push([nm, sx / n, sy / n]);
+      }
+      c.stroke();
+      c.restore();
+      c.font = "500 14px Archivo, system-ui, sans-serif";
+      c.fillStyle = "#fbf4e2";
+      for (const [z, l, mg] of st) {
+        const q = pr(z, l);
+        if (!q || q[0] < -4 || q[0] > w + 4 || q[1] < -4 || q[1] > h) continue;
+        c.globalAlpha = Math.min(1, Math.max(0.35, 1.15 - 0.15 * mg));
+        c.beginPath();
+        c.arc(q[0], q[1], Math.max(0.5, 2.6 - 0.45 * mg), 0, 7);
+        c.fill();
+      }
+      c.globalAlpha = 1;
+      const sh = c.createLinearGradient(0, 0, 0, 150);
+      sh.addColorStop(0, "#0b1222");
+      sh.addColorStop(0.62, "#0b1222e6");
+      sh.addColorStop(1, "#0b122200");
+      c.fillStyle = sh;
+      c.fillRect(0, 0, w, 150);
+      const used = [];
+      const free = (x, y, wd) =>
+        x > 12 &&
+        x + wd < w - 12 &&
+        y > 128 &&
+        y < lim &&
+        !used.some((u) => Math.abs(u[1] - y) < 20 && x < u[0] + u[2] + 8 && u[0] < x + wd + 8);
+      const tag = (t, x, y, col) => {
+        const wd = c.measureText(t).width;
+        if (!free(x, y, wd)) return;
+        used.push([x, y, wd]);
+        c.fillStyle = col;
+        c.fillText(t, x, y);
+      };
+      if (M) {
+        c.save();
+        c.translate(...M);
+        c.shadowColor = "rgba(244,230,189,.7)";
+        c.shadowBlur = 40;
+        c.fillStyle = "#33415e";
+        c.beginPath();
+        c.arc(0, 0, R, 0, 7);
+        c.fill();
+        c.shadowBlur = 24;
+        c.fillStyle = "#f7ebc8";
+        c.rotate(P()[1] < 0 ? Math.PI : 0);
+        c.fill(new Path2D(moonPath(m.p, R)));
+        c.restore();
+        for (let i = -1; i < 2; i++) used.push([M[0] - R, M[1] + i * 20, 2 * R]);
+        const s = "Moon, " + m.words,
+          wd = c.measureText(s).width;
+        tag(
+          s,
+          M[0] + R + 12 + wd < w - 12 ? M[0] + R + 12 : Math.max(14, M[0] - wd / 2),
+          M[0] + R + 12 + wd < w - 12 ? M[1] - 8 : M[1] + R + 22,
+          "#f4e6bd",
+        );
+      }
+      for (const [n, z, l] of pl) {
+        const q = pr(z, l);
+        if (!q) continue;
+        c.fillStyle = "#ffd9a0";
+        c.beginPath();
+        c.arc(q[0], q[1], 3.6, 0, 7);
+        c.fill();
+        tag(n, q[0] + 9, q[1] + 5, "#ffd9a0");
+      }
+      for (const [n, x, y] of tags) tag(n, x + 16, y, "#b4c0d6");
+      const dir = [
+        "north",
+        "northeast",
+        "east",
+        "southeast",
+        "south",
+        "southwest",
+        "west",
+        "northwest",
+      ][Math.round(((((az / D) % 360) + 360) % 360) / 45) % 8];
+      c.fillStyle = "#c9d2e2";
+      const s = `Facing ${dir}. Drag to look around.`;
+      c.fillText(s, 22, lim + 22);
+    };
+    size();
+    addEventListener(
+      "resize",
+      (stars.rs = () => {
+        if (cv.isConnected) {
+          size();
+          draw();
+        }
+      }),
+    );
+    cv.onpointerdown = (e) => {
+      a0 += touched || still.matches ? 0 : 9 * D * Math.sin((performance.now() - t0) / 26000);
+      touched = true;
+      drag = [e.clientX, e.clientY];
+      cv.setPointerCapture(e.pointerId);
+    };
+    cv.onpointermove = (e) => {
+      if (!drag) return;
+      a0 -= ((e.clientX - drag[0]) / w) * 1.1;
+      l0 = Math.max(12 * D, Math.min(78 * D, l0 + ((e.clientY - drag[1]) / w) * 1.1));
+      drag = [e.clientX, e.clientY];
+      draw();
+    };
+    cv.onpointerup = cv.onpointercancel = () => (drag = null);
+    let lastT = 0;
+    const loop = (t) => {
+      if (!cv.isConnected) return removeEventListener("resize", stars.rs);
+      if (t - lastT > 60) {
+        lastT = t;
+        if (!drag) draw();
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    draw();
+    raf = requestAnimationFrame(loop);
+  }
+
+  function go(v, keepOpen) {
+    if (gone) return;
+    if (v === "reading") v = "conditions";
+    if (!V[v]) v = "sky";
+    if (v === "conditions" && !S.readings.length) v = "look";
+    if (v === "where" && !at) v = "look";
+    if (v !== "write" || !keepOpen) if (v !== view || !keepOpen) open = keepOpen ? open : null;
+    const same = v === view;
+    view = v;
+    cancelAnimationFrame(raf);
+    const o = V[v](),
+      m = $("#main"),
+      y = m.scrollTop;
+    m.className = o.cls || "";
+    root.dataset.skin = o.skin;
+    tint();
+    m.innerHTML = o.html;
+    m.scrollTop = same ? y : 0;
+    on("[data-go]", (e) => {
+      if (e.dataset.go === "listen") pick = "";
+      go(e.dataset.go);
+    });
+    on("#pl", sheet);
+    if (o.after) o.after();
+    const tab =
+      { conditions: "look", where: "look", listen: "sky", scripture: "sky", member: "almanac" }[
+        v
+      ] || v;
+    $("#nav").innerHTML = ["sky", "look", "write", "almanac"]
+      .map(
+        (n) => `<button data-n="${n}" ${tab === n ? 'aria-current="page"' : ""}>${cap(n)}</button>`,
+      )
+      .join("");
+    all("[data-n]").forEach((b) => (b.onclick = () => go(b.dataset.n)));
+    if (!same) {
+      m.focus({ preventScroll: true });
+      try {
+        if (location.hash.slice(1) !== v) location.hash = v;
+      } catch (e) {}
+    }
+  }
+  const tint = () => {
+    const t = document.querySelector("meta[name=theme-color]");
+    if (t) t.content = getComputedStyle(root).getPropertyValue("--bg").trim();
+  };
+  function sheet() {
+    const g = $("#dlg");
+    g.setAttribute("aria-label", "Place and hour");
+    $("#dlg").innerHTML = `<div><h2>Place and hour</h2><div class="g2">${Object.entries(
+      host.here ? { here: places.here || ["Where I am"], ...places } : places,
+    )
+      .map(([k, p]) => `<button data-pl="${k}" aria-pressed="${k === S.place}">${p[0]}</button>`)
+      .join(
+        "",
+      )}</div><label for="hr" id="hl"></label><input type="range" id="hr" min="0" max="1439" step="5" value="${mod(now())}"><div class="g2"><button id="nw">Back to now</button><button class="go" id="ok" style="min-height:48px">Done</button></div><button class="t" id="wipe">Erase everything kept here</button></div>`;
+    const lab = () =>
+      ($("#hl").textContent =
+        (Math.abs(shift) < 1000 ? "Now, " : "Looking ahead or back to ") +
+        clock(now()) +
+        " " +
+        part(now()));
+    lab();
+    if (!g.open) g.showModal();
+    g.querySelectorAll("[data-pl]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          S.place = b.dataset.pl;
+          shift = 0;
+          save();
+          if (S.place === "here" && host.locate) host.locate();
+          go("sky");
+          sheet();
+        }),
+    );
+    $("#hr").oninput = (e) => {
+      shift = 0;
+      shift = (+e.target.value - mod(now())) * 6e4;
+      lab();
+      go("sky");
+    };
+    $("#nw").onclick = () => {
+      shift = 0;
+      $("#hr").value = mod(now());
+      lab();
+      go("sky");
+    };
+    $("#ok").onclick = () => g.close();
+    $("#wipe").onclick = (e) => {
+      if (e.target.dataset.sure) {
+        S = { ...FRESH, place: S.place, marks: {}, letters: [], readings: [] };
+        at = null;
+        if (host.wipe) host.wipe();
+        save();
+        g.close();
+        go("sky");
+        say("Everything kept here is erased.");
+      } else {
+        e.target.dataset.sure = 1;
+        e.target.textContent = "Tap again to erase every letter and every day you looked in";
+      }
+    };
+  }
+  const onHash = () => {
+    const h = location.hash.slice(1);
+    if (h !== view && (V[h] || !h)) go(h || "sky");
+  };
+  addEventListener("hashchange", onHash);
+  let mark = "";
+  const timers = [
+    setInterval(() => {
+      SOUND.second();
+      if (view === "listen") {
+        if (V.listen.st) V.listen.st();
+        if (!SOUND.on() && $(".playing")) go("listen");
+      }
+    }, 1000),
+    setInterval(() => {
+      const k = clock(now());
+      if (k === mark) return;
+      mark = k;
+      if (view === "sky" && !$("#dlg").open && (skin() !== "night" || root.dataset.skin !== skin()))
+        go("sky");
+    }, 5000),
+  ];
+  const api = {
+    say,
+    go,
+    refresh() {
+      if (view === "member" || view === "almanac") go(view);
+    },
+    setHere(name, lat, lon, zone) {
+      places.here = [String(name).replace(/[<>&"]/g, ""), lat, lon, zone || deviceZone];
+      if (S.place === "here" && view === "sky" && !$("#dlg").open) go("sky");
+    },
+    read: () => S,
+    replace(next) {
+      S = { ...S, ...next };
+      save();
+      if (view === "almanac") go(view);
+      return canSave;
+    },
+    dialog: $("#dlg"),
+    destroy() {
+      gone = true;
+      removeEventListener("hashchange", onHash);
+      if (stars.rs) removeEventListener("resize", stars.rs);
+      timers.forEach(clearInterval);
+      cancelAnimationFrame(raf);
+      SOUND.stop();
+      root.innerHTML = "";
+    },
+  };
+  go(location.hash.slice(1) || "sky");
+  return api;
+}

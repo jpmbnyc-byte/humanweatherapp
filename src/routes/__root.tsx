@@ -151,7 +151,7 @@ function RootShell({ children }: { children: ReactNode }) {
               height={88}
               decoding="async"
             />
-            <p id="hw-boot-sub">Opening your field station…</p>
+            <p id="hw-boot-sub">Opening the sky…</p>
           </div>
         </div>
         {children}

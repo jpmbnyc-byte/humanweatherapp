@@ -11,13 +11,13 @@ export type LiturgicalHour = {
 };
 
 const HOURS: LiturgicalHour[] = [
-  { id: "office", prayer: "OFFICE OF READINGS", commonName: "The long-form encounter", time: "AVAILABLE", invitation: "Enter the longer reading appointed for today." },
-  { id: "lauds", prayer: "LAUDS", commonName: "Morning Prayer", time: "06:30 AM", invitation: "Receive the day before it begins asking things of you." },
-  { id: "terce", prayer: "TERCE", commonName: "Mid-morning Prayer", time: "09:00 AM", invitation: "Return to attention inside the working morning." },
-  { id: "sext", prayer: "SEXT", commonName: "Midday Prayer", time: "12:00 PM", invitation: "Pause at the height of the day." },
-  { id: "none", prayer: "NONE", commonName: "Mid-afternoon Prayer", time: "03:00 PM", invitation: "Gather what has scattered since noon." },
-  { id: "vespers", prayer: "VESPERS", commonName: "Evening Prayer", time: "06:00 PM", invitation: "Let the day turn toward gratitude." },
-  { id: "compline", prayer: "COMPLINE", commonName: "Night Prayer", time: "09:30 PM", invitation: "Release what the day is still carrying." },
+  { id: "office", prayer: "THE LONG READING", commonName: "The long-form encounter", time: "AVAILABLE", invitation: "Enter the longer reading appointed for today." },
+  { id: "lauds", prayer: "MORNING", commonName: "Morning Prayer", time: "06:30 AM", invitation: "Receive the day before it begins asking things of you." },
+  { id: "terce", prayer: "MID-MORNING", commonName: "Mid-morning Prayer", time: "09:00 AM", invitation: "Return to attention inside the working morning." },
+  { id: "sext", prayer: "MIDDAY", commonName: "Midday Prayer", time: "12:00 PM", invitation: "Pause at the height of the day." },
+  { id: "none", prayer: "AFTERNOON", commonName: "Mid-afternoon Prayer", time: "03:00 PM", invitation: "Gather what has scattered since noon." },
+  { id: "vespers", prayer: "EVENING", commonName: "Evening Prayer", time: "06:00 PM", invitation: "Let the day turn toward gratitude." },
+  { id: "compline", prayer: "NIGHT", commonName: "Night Prayer", time: "09:30 PM", invitation: "Release what the day is still carrying." },
 ];
 
 function currentHourId(date: Date): HourId {
@@ -70,7 +70,7 @@ export function LiturgicalHoursRail({
     <button
       type="button"
       onClick={() => onOpen(activeHour)}
-      aria-label={`Open the liturgical day. ${activeHour.commonName} is open now.`}
+      aria-label={`Open the hours of the day. ${activeHour.commonName} is open now.`}
       className={`hw-pressable mt-3 w-full rounded-xl border px-4 py-3 text-left transition-colors ${
         isNight
           ? "border-white/10 bg-black/15 hover:bg-white/5"
@@ -79,7 +79,7 @@ export function LiturgicalHoursRail({
     >
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] opacity-45">The liturgical day</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] opacity-45">The hours of the day</p>
           <p className="mt-1 truncate font-mono text-sm tracking-wide">
             <span>{formatNow(now)}</span>
             <span className="px-2 text-accent">/</span>
@@ -114,7 +114,7 @@ export default function LiturgicalHoursHome({
       <div className="p-5 sm:p-7">
         <div className="flex items-start justify-between gap-5">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] opacity-45">The liturgical day</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.24em] opacity-45">The hours of the day</p>
             <p className="mt-1 font-serif text-base capitalize opacity-65">{formatDay(now)}</p>
           </div>
           <span
