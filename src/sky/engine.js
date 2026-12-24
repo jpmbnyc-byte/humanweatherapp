@@ -117,7 +117,7 @@ export function mountSky(root, host = {}) {
   const now = () => new Date(Date.now() + shift),
     P = () =>
       places[S.place] ||
-      (S.place === "here" ? ["New York", 40.7128, -74.006, deviceZone] : places.bayonne),
+      (S.place === "here" ? ["New York", 40.7128, -74.006, "America/New_York"] : places.bayonne),
     obs = () => new A.Observer(P()[1], P()[2], 0);
   const fmt = (d, o) => new Intl.DateTimeFormat("en-US", { timeZone: P()[3], ...o }).format(d);
   const clock = (d) => fmt(d, { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/, "");
@@ -1143,7 +1143,12 @@ export function mountSky(root, host = {}) {
       if (["sky", "member", "almanac", "listen", "write"].includes(view) && !busy()) go(view);
     },
     setHere(name, lat, lon, zone) {
-      places.here = [String(name).replace(/[<>&"]/g, ""), lat, lon, zone || deviceZone];
+      places.here = [
+        String(name).replace(/[<>&"]/g, ""),
+        lat,
+        lon,
+        zone || (lat === 40.7128 && lon === -74.006 ? "America/New_York" : deviceZone),
+      ];
       if (S.place === "here" && view === "sky" && !$("#dlg").open) go("sky");
     },
     setEssay(e) {
