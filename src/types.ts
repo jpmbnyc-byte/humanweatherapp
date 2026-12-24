@@ -3,14 +3,14 @@ export interface WeatherState {
   title: string;
   subtitle: string;
   description: string;
-  hrv: number;
   breathPattern: {
     inhale: number;
     holdIn: number;
     exhale: number;
     holdOut: number;
   };
-  clinicalIndex: string;
+  /** One plain line about the marks. Never a body measurement. */
+  fieldNote: string;
   respiratoryRatio: string;
   guidanceText: string;
 }
@@ -59,8 +59,6 @@ export interface ShinrinYokuProtocol {
   number: string;
   title: string;
   dose: string;
-  biomarkers: string;
-  stats: string;
   description: string;
 }
 

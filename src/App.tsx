@@ -87,7 +87,7 @@ function PersistentDaymarkScope({
   return (
     <FormingProvider
       weather={weather}
-      conditionsSummary={weather.clinicalIndex}
+      conditionsSummary={weather.fieldNote}
       active
     >
       {children}
@@ -488,7 +488,7 @@ function AppBody() {
           <div className={`flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-mono tracking-widest uppercase ${themeStyles.textMuted}`}>
             <div className="flex flex-col items-center sm:items-start text-center sm:text-left">
               <span>Human Weather © 2026 · Weathergram™ Studio</span>
-              <span className="opacity-50 mt-1.5 normal-case tracking-normal font-sans text-sm italic">Peer-reviewed clinical somatics system</span>
+              <span className="opacity-50 mt-1.5 normal-case tracking-normal font-sans text-sm italic">An instrument for noticing. Not medical advice.</span>
             </div>
             <div className="flex gap-4 opacity-80">
               <a href="https://humanweather.app" className="hover:text-accent transition-colors">humanweather.app</a>

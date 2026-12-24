@@ -171,13 +171,13 @@ export function calculateSunPosition(
   if (altitude < -0.83) {
     activeRay = 'Night';
   } else if (altitude >= -0.83 && altitude < 6) {
-    activeRay = 'The Dawn Protocol (Full Spectrum)';
+    activeRay = 'Low sun';
   } else if (altitude >= 6 && altitude < 20) {
-    activeRay = 'Red & Near-Infrared Active';
+    activeRay = 'Warm, slanting light';
   } else if (altitude >= 20 && altitude < 35) {
-    activeRay = 'UV-A & Visible Light Active';
+    activeRay = 'Full daylight';
   } else if (altitude >= 35) {
-    activeRay = 'UV-B & Full Solar active';
+    activeRay = 'High, strong sun';
   }
 
   return {

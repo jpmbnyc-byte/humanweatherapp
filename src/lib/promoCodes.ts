@@ -9,9 +9,6 @@ export type PromoDefinition = {
   shareable?: boolean;
 };
 
-/** Public share slug — validation happens server-side. */
-export const SHAREABLE_ANNUAL_PROMO = 'HUMAN11';
-
 export const PROMO_REDEEMED_KEY = 'hw-promo-redeemed';
 export const PROMO_MIN_LEN = 7;
 export const PROMO_MAX_LEN = 17;
@@ -22,10 +19,6 @@ export function normalizePromoCode(input: string): string {
 
 export function isValidPromoFormat(code: string): boolean {
   return code.length >= PROMO_MIN_LEN && code.length <= PROMO_MAX_LEN && /^[A-Z0-9]+$/.test(code);
-}
-
-export function isShareablePromoCode(raw: string): boolean {
-  return normalizePromoCode(raw) === SHAREABLE_ANNUAL_PROMO;
 }
 
 export type PromoRedeemResult =

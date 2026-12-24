@@ -294,9 +294,6 @@ export default function TheTender({ currentTheme }: TheTenderProps) {
     }
     setSource({ type: 'preset', presetId: preset.id });
     setInputText(preset.text);
-    if (preset.id === 'on-bliss') setSoundEnv('forest');
-    else if (preset.id === 'reflection') setSoundEnv('rain');
-    else setSoundEnv('silence');
   };
 
   const isNight = currentTheme === 'night';

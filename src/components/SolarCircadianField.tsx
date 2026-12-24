@@ -39,7 +39,7 @@ function phaseFor(now: number, marks: CachedDailyMarks): SolarPhase {
     return {
       name: 'Solar ascent',
       movement: 'The sun is climbing toward its daily height.',
-      observation: 'The circadian field is strengthening. Your response to it remains personal.',
+      observation: 'The light is getting stronger. What you make of it is yours.',
       start: marks.sunrise,
       end: marks.noon,
     };
@@ -57,7 +57,7 @@ function phaseFor(now: number, marks: CachedDailyMarks): SolarPhase {
     return {
       name: 'Afterlight',
       movement: 'The sun is below the horizon; its light is withdrawing.',
-      observation: 'The circadian field is changing register. Let the body report the transition.',
+      observation: 'The light is changing. Notice what changes with it.',
       start: marks.sunset,
       end: marks.dark,
     };
@@ -80,7 +80,7 @@ export default function SolarCircadianField({ marks, currentTheme }: Props) {
 
   return (
     <section
-      aria-label="Solar circadian context"
+      aria-label="Where the sun is now"
       className={`mb-8 rounded-2xl border px-5 py-6 md:px-8 md:py-7 ${
         isNight
           ? 'border-white/10 bg-black/15'

@@ -29,6 +29,9 @@ services:
         sync: false
       - key: STRIPE_ANNUAL_AMOUNT_CENTS
         value: "6000"
+      # Free-access codes, set by hand in the Render dashboard
+      - key: PROMO_CODES_JSON
+        sync: false
 
   # Tally CTRL — static free-tool surface (Estimator + VIN Preview)
   # Custom domain: preview.tallyctrl.com (see tally-ctrl/docs/DEPLOY_RENDER.md)

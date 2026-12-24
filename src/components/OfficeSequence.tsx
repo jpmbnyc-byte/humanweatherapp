@@ -90,7 +90,7 @@ const OFFICES: Record<Office, OfficeDef> = {
       {
         id: 'meridian-solar',
         title: 'Solar moment',
-        body: 'Open Circadian Rhythms for the solar ray protocol — even two minutes of directed light marks the hinge.',
+        body: 'Open Sun and Trees and see where the sun is. Two minutes outside is plenty.',
         navigate: 'rhythms',
       },
       {
@@ -120,7 +120,7 @@ const OFFICES: Record<Office, OfficeDef> = {
       {
         id: 'marrow-wind',
         title: 'Aura wind-down',
-        body: 'Open Aura & Tones for frequency or light therapy — a gentle vagal descent before sleep.',
+        body: 'Open Aura & Tones for a dim color or a low tone before sleep.',
         navigate: 'therapy',
       },
       {

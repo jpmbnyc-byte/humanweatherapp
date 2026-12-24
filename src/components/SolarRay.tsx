@@ -122,7 +122,7 @@ export default function SolarRay({ currentTheme, isActive = true }: SolarRayProp
       id: 'dawn_rise',
       time: solarData.sunrise,
       title: 'Dawn Rise Protocol',
-      recommendation: 'Step out for first light. Captures high-ratio red and blue photons to set master clock.',
+      recommendation: 'Step out for first light.',
       timeDec: riseDec,
       duration: 0.5 // 30 mins
     },
@@ -130,39 +130,39 @@ export default function SolarRay({ currentTheme, isActive = true }: SolarRayProp
       id: 'morning_light',
       time: parseDecimalToTimeString(riseDec + 1.2),
       title: 'Morning Light Window',
-      recommendation: 'Circadian blue absorption. Inhibits remaining sleepiness and elevates morning focus.',
+      recommendation: 'The light is still low and cool.',
       timeDec: riseDec + 1.2,
       duration: 1.0 // 1 hour
     },
     {
       id: 'uvb_window',
       time: solarData.uvbStart || '--:--',
-      title: 'UV-B Vitamin D Window',
-      recommendation: 'Biological midday. Synthesizes active vitamin D3 through bare skin exposure.',
+      title: 'High Sun',
+      recommendation: 'The strongest sun of the day. Find shade, or cover up.',
       timeDec: riseDec + (noonDec - riseDec) * 0.8, // midpoint before noon
       duration: 2.0
     },
     {
       id: 'solar_noon',
       time: solarData.noon,
-      title: 'Solar Noon Reflection',
-      recommendation: 'Peak solar meridian. Deep breathwork in peak natural illumination.',
+      title: 'Solar Noon',
+      recommendation: 'The sun is as high as it gets today.',
       timeDec: noonDec,
       duration: 0.5
     },
     {
       id: 'evening_gold',
       time: parseDecimalToTimeString(setDec - 1.0),
-      title: 'Evening Gold NIR Protocol',
-      recommendation: 'Pure near-infrared skin cell charging. Builds natural red-light photo-protection.',
+      title: 'Evening Gold',
+      recommendation: 'The last warm hour. Long shadows.',
       timeDec: setDec - 1.0,
       duration: 1.0
     },
     {
       id: 'sunset_watch',
       time: solarData.sunset,
-      title: 'Sunset Sun Watch',
-      recommendation: 'Unfiltered twilight exposure. signals the master brain center to release melatonin.',
+      title: 'Sunset',
+      recommendation: 'Watch the sky, not the sun, until the color goes.',
       timeDec: setDec,
       duration: 0.5
     }
@@ -195,10 +195,10 @@ export default function SolarRay({ currentTheme, isActive = true }: SolarRayProp
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <span className="hw-eyebrow block mb-1">Circadian sunlight</span>
-          <h2 className="font-serif text-2xl text-accent font-medium">Solar Ray Therapy</h2>
+          <span className="hw-eyebrow block mb-1">Sunlight</span>
+          <h2 className="font-serif text-2xl text-accent font-medium">The Sun Today</h2>
           <p className="hw-caption mt-1">
-            Align with the sun's natural cycles. Track solar angles, UV light ranges, and healing windows computed for your local time.
+            Where the sun is now, and when it comes and goes where you are. Never look straight at it.
           </p>
         </div>
 
@@ -341,7 +341,7 @@ export default function SolarRay({ currentTheme, isActive = true }: SolarRayProp
             </div>
           </div>
 
-          <span className="hw-footnote">ASTRONOMICAL ALIGNED</span>
+          <span className="hw-footnote">FROM YOUR LOCATION</span>
         </div>
 
         {/* Dashboard Column 2: Exact Sun Markers & UV-B Window */}
@@ -350,7 +350,7 @@ export default function SolarRay({ currentTheme, isActive = true }: SolarRayProp
             ? 'bg-black/35 border-white/[0.06]' 
             : 'bg-stone-100/40 border-stone-200/50 shadow-sm'
         }`}>
-          <span className="font-mono text-xs uppercase tracking-widest text-accent font-semibold">Astrological Metrics</span>
+          <span className="font-mono text-xs uppercase tracking-widest text-accent font-semibold">Rise and Set</span>
           
           <div className="flex flex-col gap-3.5 my-4">
             {/* Sunrise */}
@@ -373,7 +373,7 @@ export default function SolarRay({ currentTheme, isActive = true }: SolarRayProp
 
             {/* UV-B Window status */}
             <div className="flex justify-between items-center pt-1">
-              <span className={`font-serif text-xs sm:text-sm ${currentTheme === 'night' ? 'text-slate-300' : 'text-slate-700'}`}>UV-B Synthesis Window</span>
+              <span className={`font-serif text-xs sm:text-sm ${currentTheme === 'night' ? 'text-slate-300' : 'text-slate-700'}`}>Strongest sun</span>
               <span className="font-mono text-xs sm:text-sm font-semibold text-accent">
                 {solarData.uvbStart && solarData.uvbEnd 
                   ? `${solarData.uvbStart} – ${solarData.uvbEnd}`
@@ -385,13 +385,13 @@ export default function SolarRay({ currentTheme, isActive = true }: SolarRayProp
           <span className="hw-footnote">UPDATED EVERY MINUTE</span>
         </div>
 
-        {/* Dashboard Column 3: Now Active Ray */}
+        {/* Dashboard Column 3: Right now */}
         <div className={`p-5 rounded-xl border flex flex-col justify-between min-h-[220px] ${
           currentTheme === 'night' 
             ? 'bg-black/35 border-white/[0.06]' 
             : 'bg-stone-100/40 border-stone-200/50 shadow-sm'
         }`}>
-          <span className="font-mono text-xs uppercase tracking-widest text-accent font-semibold">Now Active Ray</span>
+          <span className="font-mono text-xs uppercase tracking-widest text-accent font-semibold">Right now</span>
           
           <div className="my-auto flex flex-col items-center text-center py-2">
             <motion.div
@@ -406,12 +406,12 @@ export default function SolarRay({ currentTheme, isActive = true }: SolarRayProp
             </h3>
             <p className="hw-body-muted text-accent/75 italic px-2">
               {solarData.isUvbActive 
-                ? 'Synthesizing vitamin D. Protect skin if exposure exceeds 20 minutes.'
-                : 'Safe light exposure window. Highly recommended for ocular circadian resetting.'}
+                ? 'The sun is strong now. Shade, a hat and sunscreen belong here.'
+                : 'Softer light. Still, never look straight at the sun.'}
             </p>
           </div>
 
-          <span className="hw-footnote">ATMOSPHERIC CONSTANT</span>
+          <span className="hw-footnote">UPDATED EVERY MINUTE</span>
         </div>
 
       </div>

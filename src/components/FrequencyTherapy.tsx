@@ -218,10 +218,10 @@ export default function FrequencyTherapy({ currentTheme }: FrequencyTherapyProps
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div>
-            <span className="hw-eyebrow block mb-1">Sound therapy</span>
-            <h2 className="font-serif text-2xl text-accent font-medium">Frequency Therapy</h2>
+            <span className="hw-eyebrow block mb-1">Sound</span>
+            <h2 className="font-serif text-2xl text-accent font-medium">Tones</h2>
             <p className="hw-caption mt-1">
-              Restorative tones synthesized in real time — fade in gently, breathe with the wash.
+              Plain tones, made on your phone as you listen.
             </p>
           </div>
 
@@ -236,7 +236,7 @@ export default function FrequencyTherapy({ currentTheme }: FrequencyTherapyProps
               onChange={e => setVolume(parseFloat(e.target.value))}
               className="w-24 h-1 bg-accent/15 rounded-lg appearance-none cursor-pointer accent-accent focus:outline-none"
               id="freq-volume-slider"
-              aria-label="Sound therapy volume"
+              aria-label="Tone volume"
             />
             {isPlaying && (
               <button
@@ -272,7 +272,7 @@ export default function FrequencyTherapy({ currentTheme }: FrequencyTherapyProps
           <Headphones className="w-4 h-4 mt-0.5 shrink-0" />
           <p className="font-serif italic leading-relaxed">
             <strong className="hw-badge not-italic mr-1 text-accent">Note:</strong>
-            Binaural beats work best with stereo headphones. Tap any tone to enter immersion — audio starts from your tap.
+            The slow pulses need headphones, one side for each ear. Tap any tone to enter immersion — audio starts from your tap.
           </p>
         </div>
 

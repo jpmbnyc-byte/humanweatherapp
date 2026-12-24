@@ -298,7 +298,11 @@ async function markPromoRedeemed(code: string): Promise<void> {
   }
 }
 
-export async function redeemPromoCode(raw: string, now: Date = new Date()): Promise<PromoRedeemResult> {
+export async function redeemPromoCode(
+  raw: string,
+  now: Date = new Date(),
+  fromLink = false,
+): Promise<PromoRedeemResult> {
   const code = normalizePromoCode(raw);
   if (!isValidPromoFormat(code)) {
     return { ok: false, reason: 'invalid' };
@@ -312,7 +316,7 @@ export async function redeemPromoCode(raw: string, now: Date = new Date()): Prom
   const deviceKey = await getOrCreateDeviceKey();
   let serverResult;
   try {
-    serverResult = await redeemPromoOnServer({ data: { code, deviceKey } });
+    serverResult = await redeemPromoOnServer({ data: { code, deviceKey, fromLink } });
   } catch {
     return { ok: false, reason: 'server_error' };
   }
