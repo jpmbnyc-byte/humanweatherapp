@@ -78,6 +78,18 @@ function shellHtml({ indexScript, cssHref }) {
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <title>Human Weather</title>
+<meta name="description" content="What is your weather right now?">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Introducing HW Social v2">
+<meta property="og:description" content="What is your weather right now?">
+<meta property="og:image" content="https://humanweather.social/hw-social-v2.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Introducing HW Social Version 2. What is your weather right now?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Introducing HW Social v2">
+<meta name="twitter:description" content="What is your weather right now?">
+<meta name="twitter:image" content="https://humanweather.social/hw-social-v2.png">
 <style>
 #hw-boot{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#faf8f5;color:#2c2824;font-family:Georgia,"Times New Roman",serif}
 #hw-boot-inner{text-align:center;padding:1.5rem;max-width:20rem}
