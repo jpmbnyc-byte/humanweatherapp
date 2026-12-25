@@ -71,7 +71,7 @@ export function mountSky(root, host = {}) {
   root.classList.add("sky-app");
   root.setAttribute("data-no-site-gesture", "");
   root.innerHTML =
-    '<div class="shell"><main id="main" tabindex="-1"></main><div id="say" role="status" hidden></div><nav id="nav" aria-label="Main"></nav></div><dialog id="dlg" aria-label="Place and hour"></dialog>';
+    '<div class="shell"><header class="mast"><button class="brand" id="brand" aria-label="Human Weather, about"><span class="wm" aria-hidden="true"><b>HUMAN</b><i>Weather</i><b>.</b></span><span>About</span></button><p class="reg" id="reg"></p></header><main id="main" tabindex="-1"></main><div id="say" role="status" hidden></div><nav id="nav" aria-label="Main"></nav></div><dialog id="dlg" aria-label="Place and hour"></dialog>';
   const $ = (q) => root.querySelector(q),
     all = (q) => root.querySelectorAll(q);
   const FIG = host.figure || "/sky/figure.jpg";
@@ -236,10 +236,6 @@ export function mountSky(root, host = {}) {
     all("#main " + sel).forEach((e) => e.addEventListener(ev, () => fn(e)));
 
   // Free and paid are always told apart. Nothing a person already kept is ever closed to them.
-  // the Press wordmark, set in type so it takes the color of the hour
-  const wordmark = '<span class="wm" aria-hidden="true"><b>HUMAN</b><i>Weather</i><b>.</b></span>';
-  const brand = `<button class="brand" data-go="about" aria-label="Human Weather, about">${wordmark}<span>About</span></button>`;
-
   const isOpen = () => !host.isOpen || host.isOpen();
   const soon = () => {
     const t = host.trialLine && host.trialLine();
@@ -263,7 +259,7 @@ export function mountSky(root, host = {}) {
         return {
           skin: k,
           cls: "sky",
-          html: `<canvas id="cv" role="img" aria-label="The real stars over ${P()[0] === "Here" ? "you" : P()[0]} at this hour. ${up ? "The moon is up, " + m.words + "." : "The moon is down."}"></canvas><header style="pointer-events:none">${brand}<button class="pl" id="pl" style="pointer-events:auto" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p class="s">${wd}, ${clock(d)} ${part(d)}</p>${up ? "" : `<p class="s">${r ? "The moon rises at " + clock(r) : "No moon tonight"}</p>`}</header><div class="scene" style="pointer-events:none"></div>${ask}`,
+          html: `<canvas id="cv" role="img" aria-label="The real stars over ${P()[0] === "Here" ? "you" : P()[0]} at this hour. ${up ? "The moon is up, " + m.words + "." : "The moon is down."}"></canvas><header style="pointer-events:none"><button class="pl" id="pl" style="pointer-events:auto" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p class="s">${wd}, ${clock(d)} ${part(d)}</p>${up ? "" : `<p class="s">${r ? "The moon rises at " + clock(r) : "No moon tonight"}</p>`}</header><div class="scene" style="pointer-events:none"></div>${ask}`,
           after: () => stars(d, m),
         };
       }
@@ -286,7 +282,7 @@ export function mountSky(root, host = {}) {
       return {
         skin: k,
         cls: "sky",
-        html: `<header>${brand}<div class="top"><span class="num">${fmt(d, { day: "numeric" })}</span><div style="text-align:right"><p>${fmt(d, { month: "long" })}, ${wd}</p><button class="pl" id="pl" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p>${clock(d)} ${part(d)}</p></div></div><h2 style="padding-top:14px">${line}</h2><p class="ud">Up ${clock(s.rise)}. Down ${clock(s.set)}.</p></header>${dayScene(d, s, k)}${ask}`,
+        html: `<header><div class="top"><span class="num">${fmt(d, { day: "numeric" })}</span><div style="text-align:right"><p>${fmt(d, { month: "long" })}, ${wd}</p><button class="pl" id="pl" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p>${clock(d)} ${part(d)}</p></div></div><h2 style="padding-top:14px">${line}</h2><p class="ud">Up ${clock(s.rise)}. Down ${clock(s.set)}.</p></header>${dayScene(d, s, k)}${ask}`,
       };
     },
     look() {
@@ -480,7 +476,7 @@ export function mountSky(root, host = {}) {
           const d = new Date(l.t);
           return {
             skin: "book" + l.to,
-            html: `<h1>${day(d)}${d.getFullYear() === now().getFullYear() ? "" : ", " + fmt(d, { year: "numeric" })}</h1><p class="s">The moon was ${moon(d).words}.</p><div class="pg"><p style="font:600 28px/1.1 'Cormorant Garamond',Georgia,serif">${l.old ? "From the Tender" : TO[l.to][1]}</p><p class="txt">${esc(l.x)}</p></div><button class="go" id="new">Answer it today</button><button id="del">Let this letter go</button>`,
+            html: `<h1>${day(d)}${d.getFullYear() === now().getFullYear() ? "" : ", " + fmt(d, { year: "numeric" })}</h1><p class="s">The moon was ${moon(d).words}.</p><div class="pg"><p style="font-size:26px;line-height:1.15">${l.old ? "From the Tender" : TO[l.to][1]}</p><p class="txt">${esc(l.x)}</p></div><button class="go" id="new">Answer it today</button><button id="del">Let this letter go</button>`,
             after() {
               on("#new", () => {
                 S.to = l.to;
@@ -733,7 +729,7 @@ export function mountSky(root, host = {}) {
         `<a class="door" href="${href}" target="_blank" rel="noopener"><b>${name}</b><span>${line}</span></a>`;
       return {
         skin: skin(),
-        html: `<h1 class="wm big" aria-label="Human Weather"><b>HUMAN</b><i>Weather</i><b>.</b></h1><p class="vs">The emotional climate of modern life.</p><p>One question, asked in more than one place. What is your weather right now?</p><section><h2>Where it lives</h2><div class="doors"><button class="door" data-go="rooms"><b>The app</b><span>You are here. The sky, the map, letters and the rooms.</span></button>${door("https://www.humanweather.press/", "The Press", "The essays, in seven series")}${door("https://www.humanweather.press/gospels", "Gospels Live", "The commands of Jesus, spoken aloud")}${door("https://letters.noparade.store/", "Letters", "Paper journals, one for each kind of letter")}</div></section><section class="who"><h2>Who writes it</h2><img src="${host.portrait || "/sky/jp-bobo.jpg"}" alt="JP Bobo" width="640" height="640"><h3>JP Bobo</h3><p class="s">Bayonne, New Jersey. Crown Heights, Brooklyn.</p><p>JP comes from sales operations, a world of pipelines and forecasts. He asks the inner life the same questions business asks of its relationships. How close are we, actually? How direct? How sustained?</p><p>He is a daily Catholic practitioner, and a writer who believes the wellness industry has left out the very people who need it most. Human Weather is built for them.</p></section><a class="b go" href="https://www.humanweather.press/journal" target="_blank" rel="noopener">Read his essays</a><a class="t lk" href="https://www.instagram.com/pbwyworldwide" target="_blank" rel="noopener">@pbwyworldwide on Instagram</a><p class="s">© JP Bobo 2026. PBWY™</p>`,
+        html: `<h1><i>The emotional climate of modern life.</i></h1><p>One question, asked in more than one place. What is your weather right now?</p><section><h2>Where it lives</h2><div class="doors"><button class="door" data-go="rooms"><b>The app</b><span>You are here. The sky, the map, letters and the rooms.</span></button>${door("https://www.humanweather.press/", "The Press", "The essays, in seven series")}${door("https://www.humanweather.press/gospels", "Gospels Live", "The commands of Jesus, spoken aloud")}${door("https://letters.noparade.store/", "Letters", "Paper journals, one for each kind of letter")}</div></section><section class="who"><h2>Who writes it</h2><img src="${host.portrait || "/sky/jp-bobo.jpg"}" alt="JP Bobo" width="640" height="640"><h3>JP Bobo</h3><p class="s">Bayonne, New Jersey. Crown Heights, Brooklyn.</p><p>JP comes from sales operations, a world of pipelines and forecasts. He asks the inner life the same questions business asks of its relationships. How close are we, actually? How direct? How sustained?</p><p>He is a daily Catholic practitioner, and a writer who believes the wellness industry has left out the very people who need it most. Human Weather is built for them.</p></section><a class="b go" href="https://www.humanweather.press/journal" target="_blank" rel="noopener">Read his essays</a><a class="t lk" href="https://www.instagram.com/pbwyworldwide" target="_blank" rel="noopener">@pbwyworldwide on Instagram</a><p class="s">© JP Bobo 2026. PBWY™</p>`,
       };
     },
     essay() {
@@ -757,7 +753,7 @@ export function mountSky(root, host = {}) {
         : `${M.trialEnds ? `<h1>Your free week</h1><p>Everything is open until ${esc(M.trialEnds)}. There is no card on file, and nothing is charged when it ends.</p>` : "<h1>Keep every letter</h1>"}<h2>Always free</h2>${list(["The sky where you are", "Looking in, and the conditions", "Scripture for the hour", "Your first letter, and every letter you have already kept", "The whole Bible, the walks and your Daymarks"])}<h2>With membership</h2>${list(["As many letters as you want to keep", "The four music rooms", "Breath, tones and color", "The morning, midday and evening pause", "The Almanac’s reminder to read an old letter again", ...(extra ? [extra] : [])])}<div class="card"><h2>${esc(M.price)} a year</h2><p>One payment. It does not renew by itself.</p></div><button class="go" id="buy">Become a member</button><p class="s">With every essay at <a href="https://humanweather.press/subscribe">Human Weather Press</a>, $96 a year.</p>`;
       return {
         skin: skin(),
-        html: `${brand}${top}${acct}${!M.active && host.redeem ? '<form id="code" class="row" style="grid-template-columns:1fr auto;grid-auto-flow:row"><input id="cd" aria-label="Access code" placeholder="Access code" autocomplete="off" autocapitalize="characters" maxlength="24"><button>Use it</button></form>' : ""}<button class="t" data-go="rooms">See the rooms</button><p class="s" style="font-size:14px">The music is ours, played on the <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">FluidR3 instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noopener">CC BY 3.0</a>.</p>`,
+        html: `${top}${acct}${!M.active && host.redeem ? '<form id="code" class="row" style="grid-template-columns:1fr auto;grid-auto-flow:row"><input id="cd" aria-label="Access code" placeholder="Access code" autocomplete="off" autocapitalize="characters" maxlength="24"><button>Use it</button></form>' : ""}<button class="t" data-go="rooms">See the rooms</button><p class="s" style="font-size:14px">The music is ours, played on the <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">FluidR3 instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noopener">CC BY 3.0</a>.</p>`,
         after() {
           on("#buy", () =>
             host.checkout ? host.checkout() : say("In this build, everything is open."),
@@ -857,9 +853,13 @@ export function mountSky(root, host = {}) {
       .map((n) => [n, ...altaz(n, d).map((x) => x * D)])
       .filter((x) => x[2] > 0.05);
     const mo = altaz("Moon", d).map((x) => x * D),
-      up = mo[1] > 0.02;
+      up = mo[1] > 0.02,
+      // a short phone has less sky, so the moon starts nearer the middle of it
+      low = root.clientHeight < 720;
     let a0 = up ? mo[0] : Math.PI,
-      l0 = up ? Math.max(15 * D, Math.min(48 * D, mo[1] - 22 * D)) : 40 * D,
+      l0 = up
+        ? Math.max(15 * D, Math.min((low ? 57 : 48) * D, mo[1] - (low ? 13 : 22) * D))
+        : 40 * D,
       t0 = performance.now(),
       w,
       h,
@@ -944,17 +944,17 @@ export function mountSky(root, host = {}) {
         c.fill();
       }
       c.globalAlpha = 1;
-      const sh = c.createLinearGradient(0, 0, 0, 190);
+      const sh = c.createLinearGradient(0, 0, 0, 150);
       sh.addColorStop(0, "#0b1222");
       sh.addColorStop(0.62, "#0b1222e6");
       sh.addColorStop(1, "#0b122200");
       c.fillStyle = sh;
-      c.fillRect(0, 0, w, 190);
+      c.fillRect(0, 0, w, 150);
       const used = [];
       const free = (x, y, wd) =>
         x > 12 &&
         x + wd < w - 12 &&
-        y > 168 &&
+        y > 128 &&
         y < lim &&
         !used.some((u) => Math.abs(u[1] - y) < 20 && x < u[0] + u[2] + 8 && u[0] < x + wd + 8);
       const tag = (t, x, y, col) => {
@@ -1096,6 +1096,10 @@ export function mountSky(root, host = {}) {
         daymark: "sky",
         member: "almanac",
       }[v] || v;
+    // the index line, as on the Press: where you are, then the hour you are in
+    const NAME = { where: "Look", daymark: "Daymarks", member: "Membership", breathe: "Breathe" };
+    $("#reg").innerHTML =
+      `<b>HW</b><i aria-hidden="true">·</i><b>${NAME[v] || cap(v)}</b><span>${HOURS[hour()].room}</span><span>${fmt(now(), { year: "numeric" })}</span>`;
     $("#nav").innerHTML = ["sky", "look", "write", "almanac"]
       .map(
         (n) => `<button data-n="${n}" ${tab === n ? 'aria-current="page"' : ""}>${cap(n)}</button>`,
@@ -1109,6 +1113,7 @@ export function mountSky(root, host = {}) {
       } catch (e) {}
     }
   }
+  $("#brand").onclick = () => go("about");
   const tint = () => {
     const t = document.querySelector("meta[name=theme-color]");
     if (t) t.content = getComputedStyle(root).getPropertyValue("--bg").trim();
