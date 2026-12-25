@@ -129,6 +129,14 @@ export const SOUND = (() => {
       made = src;
       return p;
     },
+    /** An essay read aloud. It keeps its place when paused. */
+    essay: (src, title) => start("essay", src, [{ src, title }]),
+    pause: () => el && el.pause(),
+    /** Where the essay is, in seconds. Zero when something else is playing. */
+    place: () => (kind === "essay" && queue.length ? el.currentTime || 0 : 0),
+    seek: (s) => {
+      if (kind === "essay" && queue.length) el.currentTime = s;
+    },
     stop,
     base: "/music/",
     on: () => !!(el && queue.length && !el.paused && !el.ended),

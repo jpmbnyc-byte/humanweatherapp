@@ -28,6 +28,8 @@ export type SkyEssay = {
   date: string;
   minutes: number | null;
   url: string;
+  /** The recording the Press offers with it, when there is one. */
+  audio?: { src: string; seconds: number; label: string };
   free: boolean;
   opening: string[];
 };

@@ -1226,3 +1226,47 @@
     padding-top: 8px !important;
   }
 }
+
+/* an essay read aloud */
+.sky-app .hear {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1.5px solid var(--line);
+  border-radius: min(var(--r), 14px);
+  padding: 12px 14px;
+}
+.sky-app .hear > button {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 50%;
+  border-color: var(--acc);
+  background: var(--acc);
+  color: var(--on);
+}
+.sky-app .hear > div {
+  flex: 1;
+}
+.sky-app .hl {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font:
+    400 15px/1.4 Archivo,
+    Arial,
+    sans-serif;
+}
+.sky-app .hear b {
+  font-weight: 600;
+}
+.sky-app .hear span {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sky-app .hear input {
+  width: 100%;
+  margin: 0;
+}
