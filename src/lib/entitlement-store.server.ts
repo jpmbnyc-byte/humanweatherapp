@@ -22,9 +22,18 @@ async function readJson<T>(file: string, fallback: T): Promise<T> {
   }
 }
 
+/**
+ * Without a database, records go to a file where the host allows one. Some hosts, Vercel
+ * among them, have no lasting disk. That must not turn away a good code or a paid visitor:
+ * the visitor's own device remembers the membership, and Stripe remembers the payment.
+ */
 async function writeJson(file: string, data: unknown): Promise<void> {
-  await ensureDataDir();
-  await writeFile(join(DATA_DIR, file), `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+  try {
+    await ensureDataDir();
+    await writeFile(join(DATA_DIR, file), `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+  } catch (err) {
+    console.warn(`[store] ${file} not saved:`, err instanceof Error ? err.message : err);
+  }
 }
 
 export async function isPromoRedeemedOnServer(code: string, deviceKey: string): Promise<boolean> {
