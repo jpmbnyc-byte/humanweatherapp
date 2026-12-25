@@ -1270,3 +1270,145 @@
   width: 100%;
   margin: 0;
 }
+
+/* the commands */
+.sky-app .cmd {
+  position: relative;
+  padding-right: 30px;
+}
+.sky-app .cmd i {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--acc);
+}
+.sky-app .land {
+  position: relative;
+  flex: none;
+  margin: 0 -22px;
+}
+.sky-app .land svg {
+  display: block;
+  width: 100%;
+}
+.sky-app .land .wat {
+  fill: var(--line);
+  opacity: 0.45;
+}
+.sky-app .land .riv {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2.4;
+  opacity: 0.7;
+}
+.sky-app .land .lead {
+  stroke: var(--ink);
+  stroke-width: 0.7;
+  opacity: 0.45;
+}
+.sky-app .land .gl {
+  fill: var(--acc);
+}
+.sky-app .land .rg {
+  fill: none;
+  stroke: var(--acc);
+  stroke-width: 2.4;
+}
+.sky-app .land button {
+  position: absolute;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  min-height: 46px;
+  width: 27%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+  gap: 1px;
+  background: none;
+  color: var(--ink);
+}
+.sky-app .land .lf {
+  left: 22px;
+}
+.sky-app .land .rt {
+  right: 10px;
+  width: 26%;
+}
+.sky-app .land b {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.15;
+}
+.sky-app .land button[aria-pressed="true"] b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sky-app .land span {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--soft);
+}
+.sky-app #ls {
+  scroll-margin-top: 14px;
+}
+.sky-app .cmdv {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sky-app .cmdv [hidden] {
+  display: none;
+}
+.sky-app #hz {
+  position: static;
+  display: block;
+  flex: none;
+  width: calc(100% + 44px);
+  height: min(42vh, 340px);
+  margin: 0 -22px;
+  touch-action: pan-y;
+}
+.sky-app .cmdv[data-step="turn"] #hz {
+  cursor: grab;
+}
+.sky-app #turn p,
+.sky-app #word > * + * {
+  margin-top: 10px;
+}
+.sky-app #rest {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sky-app .cw {
+  font-size: calc(44px * var(--hs));
+  line-height: 1.02;
+  outline: 0;
+}
+.sky-app .cmdv [data-w] {
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.sky-app .cmdv [data-w].lit {
+  opacity: 1;
+}
+.sky-app .cmdv[data-step="there"] :is(.cw, .vs, #rf) {
+  display: none;
+}
+.sky-app #word > .cw,
+.sky-app #word > .g2 {
+  margin-top: 18px;
+}
+@media (max-height: 700px) {
+  .sky-app #hz {
+    height: 34vh;
+  }
+}
