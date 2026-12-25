@@ -11,12 +11,12 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { scheduleDeferredFonts } from "../lib/deferredFonts";
 
 const BOOT_SPLASH_CSS = `
 #hw-boot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#faf8f5;color:#2c2824;font-family:Georgia,"Times New Roman",serif}
 #hw-boot-inner{text-align:center;padding:1.5rem}
 #hw-boot-logo{width:5.5rem;height:5.5rem;border-radius:1.25rem;margin:0 auto 1rem;display:block;box-shadow:0 4px 24px rgba(0,0,0,0.12)}
+#hw-boot-name{margin:0;font-size:1.6rem}#hw-boot-name b{font:500 1rem Archivo,Arial,sans-serif;letter-spacing:0.2em}#hw-boot-name i{margin-left:2px}#hw-boot-name i+b{letter-spacing:0}
 #hw-boot-sub{font-size:1rem;font-style:italic;opacity:0.65;margin:1rem 0 0}
 @media (prefers-color-scheme:dark){#hw-boot{background:#141210;color:#f5f0e8}}
 `;
@@ -151,6 +151,11 @@ function RootShell({ children }: { children: ReactNode }) {
               height={88}
               decoding="async"
             />
+            <p id="hw-boot-name">
+              <b>HUMAN</b>
+              <i>Weather</i>
+              <b>.</b>
+            </p>
             <p id="hw-boot-sub">Opening the sky…</p>
           </div>
         </div>
@@ -162,10 +167,6 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  useEffect(() => {
-    scheduleDeferredFonts();
-  }, []);
-
   // Mount above every route so touch behavior remains consistent site-wide.
   return (
     <SiteTouchGestures>

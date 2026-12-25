@@ -51,7 +51,7 @@ const HOURS = {
 };
 const FAITH = {
   heavy: [
-    "Come unto me, all ye that labour and are heavy laden, and I will give you rest.",
+    "Come unto me, all ye that labor and are heavy laden, and I will give you rest.",
     "Matthew 11:28",
   ],
   restless: ["You do not have to cool down by force. The heat moves when it is witnessed."],
@@ -71,7 +71,7 @@ export function mountSky(root, host = {}) {
   root.classList.add("sky-app");
   root.setAttribute("data-no-site-gesture", "");
   root.innerHTML =
-    '<div class="shell"><main id="main" tabindex="-1"></main><div id="say" role="status" hidden></div><nav id="nav" aria-label="Main"></nav></div><dialog id="dlg" aria-label="Place and hour"></dialog>';
+    '<div class="shell"><header class="mast"><button class="brand" id="brand" aria-label="Human Weather, about"><span class="wm" aria-hidden="true"><b>HUMAN</b><i>Weather</i><b>.</b></span><span>About</span></button><p class="reg" id="reg"></p></header><main id="main" tabindex="-1"></main><div id="say" role="status" hidden></div><nav id="nav" aria-label="Main"></nav></div><dialog id="dlg" aria-label="Place and hour"></dialog>';
   const $ = (q) => root.querySelector(q),
     all = (q) => root.querySelectorAll(q);
   const FIG = host.figure || "/sky/figure.jpg";
@@ -210,7 +210,7 @@ export function mountSky(root, host = {}) {
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
   const list = (a) =>
     a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
-  const inPlace = () => (P()[0] === "Here" ? "where you are" : "in " + P()[0]);
+  const inPlace = () => (P()[0] === "Here" ? "" : " in " + P()[0]);
   const marked = () => Object.keys(SPOTS).filter((k) => S.marks[k]);
   function moonPath(p, r) {
     const k = Math.cos(p * D),
@@ -282,7 +282,7 @@ export function mountSky(root, host = {}) {
       return {
         skin: k,
         cls: "sky",
-        html: `<header><div class="top"><span class="num">${fmt(d, { day: "numeric" })}</span><div style="text-align:right"><p>${fmt(d, { month: "long" })}, ${wd}</p><button class="pl" id="pl" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p>${clock(d)} ${part(d)}</p></div></div><h2 style="padding-top:14px">${line}</h2><p class="ud">Up ${clock(s.rise)}. Down ${clock(s.set)}.</p></header>${dayScene(d, s, k)}${ask}`,
+        html: `<header><div class="top"><span class="num">${fmt(d, { day: "numeric" })}</span><div style="text-align:right"><p>${wd}, ${fmt(d, { month: "long" })}</p><button class="pl" id="pl" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p>${clock(d)} ${part(d)}</p></div></div><h2 style="padding-top:14px">${line}</h2><p class="ud">Up ${clock(s.rise)}. Down ${clock(s.set)}.</p></header>${dayScene(d, s, k)}${ask}`,
       };
     },
     look() {
@@ -389,7 +389,7 @@ export function mountSky(root, host = {}) {
           )
           .join(
             "",
-          )}<p class="cnt" role="status">${m.length ? `${NUM[m.length]} place${m.length > 1 ? "s" : ""} marked.` : "Nowhere counts too."}</p><div class="fig" id="fig"><img src="${FIG}" alt="A standing figure" draggable="false">${Object.entries(
+          )}<p class="cnt" role="status">${m.length ? `${NUM[m.length]} place${m.length > 1 ? "s" : ""} marked.` : "Nowhere is an answer too."}</p><div class="fig" id="fig"><img src="${FIG}" alt="A standing figure" draggable="false">${Object.entries(
           SPOTS,
         )
           .map(
@@ -408,7 +408,7 @@ export function mountSky(root, host = {}) {
             const c = marked().length;
             $(".cnt").textContent = c
               ? `${NUM[c]} place${c > 1 ? "s" : ""} marked.`
-              : "Nowhere counts too.";
+              : "Nowhere is an answer too.";
             if (navigator.vibrate) navigator.vibrate(12);
           };
           on("[data-spot]", (e) => flip(e.dataset.spot));
@@ -457,8 +457,8 @@ export function mountSky(root, host = {}) {
         .reverse()
         .find((q) => dkey(new Date(q.t)) !== dkey(d));
       const air = last.k
-        ? `${cap(windOf(last.y))}, ${pressureOf(last.x)}, ${inPlace()} at ${clock(d)} ${part(d)}.`
-        : `Marked ${inPlace()} at ${clock(d)} ${part(d)}.`;
+        ? `${cap(windOf(last.y))}, ${pressureOf(last.x)}, at ${clock(d)} ${part(d)}${inPlace()}.`
+        : `Marked at ${clock(d)} ${part(d)}${inPlace()}.`;
       const why = !last.c
         ? ""
         : last.c === "I can’t say"
@@ -476,7 +476,7 @@ export function mountSky(root, host = {}) {
           const d = new Date(l.t);
           return {
             skin: "book" + l.to,
-            html: `<h1>${day(d)}${d.getFullYear() === now().getFullYear() ? "" : ", " + fmt(d, { year: "numeric" })}</h1><p class="s">The moon was ${moon(d).words}.</p><div class="pg"><p style="font:600 28px/1.1 'Cormorant Garamond',Georgia,serif">${l.old ? "From the Tender" : TO[l.to][1]}</p><p class="txt">${esc(l.x)}</p></div><button class="go" id="new">Answer it today</button><button id="del">Let this letter go</button>`,
+            html: `<h1>${day(d)}${d.getFullYear() === now().getFullYear() ? "" : ", " + fmt(d, { year: "numeric" })}</h1><p class="s">The moon was ${moon(d).words}.</p><div class="pg"><p style="font-size:26px;line-height:1.15">${l.old ? "From the Tender" : TO[l.to][1]}</p><p class="txt">${esc(l.x)}</p></div><button class="go" id="new">Answer it today</button><button id="del">Let this letter go</button>`,
             after() {
               on("#new", () => {
                 S.to = l.to;
@@ -596,7 +596,7 @@ export function mountSky(root, host = {}) {
       };
       return {
         skin: sk,
-        html: `${old ? `<h1>${cap(day(new Date(old.t)))}, you wrote a letter. Read it again?</h1><button class="t" data-l="${old.id}">Open it</button>` : S.letters.length ? `<h1>${NUM[S.letters.length] || S.letters.length} letter${S.letters.length > 1 ? "s" : ""} kept so far</h1>` : `<h1>Your first letter will put a ring on this moon</h1>`}<div class="cal">${days.map(cell).join("")}</div><p class="s">A ring is a letter. A dot is a day you looked in.</p>${until <= 10 ? `<section class="card"><h2>A book can begin on the next one</h2><p>New Moon, ${day(next)}, ${clock(next)} ${part(next)}.</p><a class="b t" href="https://letters.noparade.store/shop/">See the Letters journals</a></section>` : `<p>The next New Moon is ${day(next)}, ${clock(next)} ${part(next)}.</p>`}${
+        html: `${old ? `<h1>On ${day(new Date(old.t))} you wrote a letter. Read it again?</h1><button class="t" data-l="${old.id}">Open it</button>` : S.letters.length ? `<h1>${NUM[S.letters.length] || S.letters.length} letter${S.letters.length > 1 ? "s" : ""} kept so far</h1>` : `<h1>Your first letter will put a ring on this moon</h1>`}<div class="cal">${days.map(cell).join("")}</div><p class="s">A ring is a letter. A dot is a day you looked in.</p>${until <= 10 ? `<section class="card"><h2>A book can begin on the next one</h2><p>New moon, ${day(next)}, ${clock(next)} ${part(next)}.</p><a class="b t" href="https://letters.noparade.store/shop/">See the Letters journals</a></section>` : `<p>The next new moon is ${day(next)}, ${clock(next)} ${part(next)}.</p>`}${
           S.letters.length
             ? `<h2>Every letter</h2><ul>${[...S.letters]
                 .reverse()
@@ -724,12 +724,20 @@ export function mountSky(root, host = {}) {
         },
       };
     },
+    about() {
+      const door = (href, name, line) =>
+        `<a class="door" href="${href}" target="_blank" rel="noopener"><b>${name}</b><span>${line}</span></a>`;
+      return {
+        skin: skin(),
+        html: `<h1><i>The emotional climate of modern life.</i></h1><p>One question, asked in more than one place. What is your weather right now?</p><section><h2>Where it lives</h2><div class="doors"><button class="door" data-go="rooms"><b>The app</b><span>You are here. The sky, the map, letters and the rooms.</span></button>${door("https://www.humanweather.press/", "The Press", "The essays, in seven series")}${door("https://www.humanweather.press/gospels", "Gospels Live", "The commands of Jesus, spoken aloud")}${door("https://letters.noparade.store/", "Letters", "Paper journals, one for each kind of letter")}</div></section><section class="who"><h2>Who writes it</h2><img src="${host.portrait || "/sky/jp-bobo.jpg"}" alt="JP Bobo" width="640" height="640"><h3>JP Bobo</h3><p class="s">Bayonne, New Jersey. Crown Heights, Brooklyn.</p><p>JP comes from sales operations, a world of pipelines and forecasts. He asks the inner life the same questions business asks of its relationships. How close are we, actually? How direct? How sustained?</p><p>He is a daily Catholic practitioner, and a writer who believes the wellness industry has left out the very people who need it most. Human Weather is built for them.</p></section><a class="b go" href="https://www.humanweather.press/journal" target="_blank" rel="noopener">Read his essays</a><a class="t lk" href="https://www.instagram.com/pbwyworldwide" target="_blank" rel="noopener">@pbwyworldwide on Instagram</a><p class="s">© JP Bobo 2026. PBWY™</p>`,
+      };
+    },
     essay() {
       if (!essay) return V.sky();
       const e = essay;
       return {
         skin: skin(),
-        html: `<p class="s">${esc(e.series)}</p><h1>${esc(e.title)}</h1>${e.about ? `<p>${esc(e.about)}</p>` : ""}<p class="s">JP Bobo. ${esc(e.date)}.${e.minutes ? ` ${e.minutes} minutes.` : ""}</p>${e.opening.length ? `<div class="vs">${e.opening.map((p) => `<p style="margin-bottom:12px">${esc(p)}</p>`).join("")}</div>` : ""}<a class="b go" href="${esc(e.url)}" target="_blank" rel="noopener">${e.free ? "Read the rest" : "Read it at the Press"}</a><p class="s">${e.free ? "Free at Human Weather Press." : "For members of Human Weather Press."}</p>`,
+        html: `<p class="s lb">${esc(e.series)}</p><h1>${esc(e.title)}</h1>${e.about ? `<p>${esc(e.about)}</p>` : ""}<p class="s">JP Bobo. ${esc(e.date)}.${e.minutes ? ` ${e.minutes} minutes.` : ""}</p>${e.opening.length ? `<div class="vs">${e.opening.map((p) => `<p style="margin-bottom:12px">${esc(p)}</p>`).join("")}</div>` : ""}<a class="b go" href="${esc(e.url)}" target="_blank" rel="noopener">${e.free ? "Read the rest" : "Read it at the Press"}</a><p class="s">${e.free ? "Free at Human Weather Press." : "For members of Human Weather Press."}</p>`,
       };
     },
     member() {
@@ -817,7 +825,7 @@ export function mountSky(root, host = {}) {
         ? H - 12 - Math.max(0, s.alt) * q + 64 * Math.min(1, Math.max(0, (4 - s.alt) / 5))
         : H - 12 - s.alt * q,
       bay = Math.hypot(P()[1] - 40.6687, P()[2] + 74.1143) < 0.08;
-    return `<svg class="scene" viewBox="0 232 390 322" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The sun’s path today: up at ${clock(s.rise)}, highest at ${clock(s.noon)}, down at ${clock(s.set)}"><clipPath id="hz"><rect x="-400" y="0" width="1200" height="${H}"/></clipPath><polyline points="${a.join(" ")}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" clip-path="url(#hz)"/><circle cx="${sx}" cy="${sy}" r="${dusk ? 52 : 40}" fill="${dusk ? "#ffd98a" : "#e2401c"}" clip-path="url(#hz)"/><g fill="none" stroke="currentColor" stroke-width="${dusk ? 2.6 : 1.8}" stroke-linecap="round" stroke-linejoin="round">${bay ? `<path d="${SCENE.bridge}"/>` : ""}<path d="M-400 ${H}H800"/></g><path d="${SCENE.sea}" fill="none" stroke="${dusk ? "#7a1f3a" : "#2f55d4"}" stroke-width="2" stroke-linecap="round"/>${dusk ? "" : `<text class="lab" x="${X(+s.noon)}" y="${H - 24 - top * q}" text-anchor="middle">Noon, ${clock(s.noon)}</text><text class="lab" x="8" y="438">Up</text><text class="lab" x="8" y="455">${clock(s.rise)}</text>${sx < 285 || sy < 380 ? `<text class="lab" x="382" y="438" text-anchor="end">Down</text><text class="lab" x="382" y="455" text-anchor="end">${clock(s.set)}</text>` : ""}`}</svg>`;
+    return `<svg class="scene" viewBox="0 232 390 322" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The sun’s path today: up at ${clock(s.rise)}, highest at ${clock(s.noon)}, down at ${clock(s.set)}"><clipPath id="hz"><rect x="-400" y="0" width="1200" height="${H}"/></clipPath><polyline points="${a.join(" ")}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" clip-path="url(#hz)"/><circle cx="${sx}" cy="${sy}" r="${dusk ? 52 : 40}" fill="${dusk ? "#ffd98a" : "#e2401c"}" clip-path="url(#hz)"/><g fill="none" stroke="currentColor" stroke-width="${dusk ? 2.6 : 1.8}" stroke-linecap="round" stroke-linejoin="round">${bay ? `<path d="${SCENE.bridge}"/>` : ""}<path d="M-400 ${H}H800"/></g><path d="${SCENE.sea}" fill="none" stroke="${dusk ? "#7a1f3a" : "#2f55d4"}" stroke-width="2" stroke-linecap="round"/>${dusk ? "" : `${Math.abs(sx - X(+s.noon)) > 92 ? `<text class="lab" x="${X(+s.noon)}" y="${H - 24 - top * q}" text-anchor="middle">Noon, ${clock(s.noon)}</text>` : ""}<text class="lab" x="8" y="438">Up</text><text class="lab" x="8" y="455">${clock(s.rise)}</text>${sx < 285 || sy < 380 ? `<text class="lab" x="382" y="438" text-anchor="end">Down</text><text class="lab" x="382" y="455" text-anchor="end">${clock(s.set)}</text>` : ""}`}</svg>`;
   }
 
   function stars(d, m) {
@@ -845,9 +853,13 @@ export function mountSky(root, host = {}) {
       .map((n) => [n, ...altaz(n, d).map((x) => x * D)])
       .filter((x) => x[2] > 0.05);
     const mo = altaz("Moon", d).map((x) => x * D),
-      up = mo[1] > 0.02;
+      up = mo[1] > 0.02,
+      // a short phone has less sky, so the moon starts nearer the middle of it
+      low = root.clientHeight < 720;
     let a0 = up ? mo[0] : Math.PI,
-      l0 = up ? Math.max(15 * D, Math.min(48 * D, mo[1] - 22 * D)) : 40 * D,
+      l0 = up
+        ? Math.max(15 * D, Math.min((low ? 57 : 48) * D, mo[1] - (low ? 13 : 22) * D))
+        : 40 * D,
       t0 = performance.now(),
       w,
       h,
@@ -1073,6 +1085,7 @@ export function mountSky(root, host = {}) {
         scripture: "sky",
         essay: "sky",
         rooms: "sky",
+        about: "sky",
         breathe: "sky",
         pause: "sky",
         tones: "sky",
@@ -1083,6 +1096,10 @@ export function mountSky(root, host = {}) {
         daymark: "sky",
         member: "almanac",
       }[v] || v;
+    // the index line, as on the Press: where you are, then the hour you are in
+    const NAME = { where: "Look", daymark: "Daymarks", member: "Membership", breathe: "Breathe" };
+    $("#reg").innerHTML =
+      `<b>HW</b><i aria-hidden="true">·</i><b>${NAME[v] || cap(v)}</b><span>${HOURS[hour()].room}</span><span>${fmt(now(), { year: "numeric" })}</span>`;
     $("#nav").innerHTML = ["sky", "look", "write", "almanac"]
       .map(
         (n) => `<button data-n="${n}" ${tab === n ? 'aria-current="page"' : ""}>${cap(n)}</button>`,
@@ -1096,6 +1113,7 @@ export function mountSky(root, host = {}) {
       } catch (e) {}
     }
   }
+  $("#brand").onclick = () => go("about");
   const tint = () => {
     const t = document.querySelector("meta[name=theme-color]");
     if (t) t.content = getComputedStyle(root).getPropertyValue("--bg").trim();

@@ -82,6 +82,7 @@ function shellHtml({ indexScript, cssHref }) {
 #hw-boot{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#faf8f5;color:#2c2824;font-family:Georgia,"Times New Roman",serif}
 #hw-boot-inner{text-align:center;padding:1.5rem;max-width:20rem}
 #hw-boot-logo{width:5.5rem;height:5.5rem;border-radius:1.25rem;margin:0 auto 1rem;display:block;box-shadow:0 4px 24px rgba(0,0,0,0.12)}
+#hw-boot-name{margin:0;font-size:1.6rem}#hw-boot-name b{font:500 1rem Archivo,Arial,sans-serif;letter-spacing:0.2em}#hw-boot-name i{margin-left:2px}#hw-boot-name i+b{letter-spacing:0}
 #hw-boot-sub{font-size:0.95rem;font-style:italic;opacity:0.65;margin:1rem 0 0}
 #hw-boot-bar{height:3px;width:min(12rem,60vw);margin:1.25rem auto 0;border-radius:999px;background:rgba(44,40,36,0.12);overflow:hidden}
 #hw-boot-bar>i{display:block;height:100%;width:35%;background:#c4a044;border-radius:999px;animation:hw-boot-slide 1.4s ease-in-out infinite}
@@ -116,7 +117,8 @@ ${cssLink}
 <div id="hw-boot" aria-live="polite" aria-busy="true">
   <div id="hw-boot-inner">
     <img id="hw-boot-logo" src="/apple-touch-icon.png" alt="" width="88" height="88" decoding="async">
-    <p id="hw-boot-sub">Opening your field station…</p>
+    <p id="hw-boot-name"><b>HUMAN</b><i>Weather</i><b>.</b></p>
+    <p id="hw-boot-sub">Opening the sky…</p>
     <div id="hw-boot-bar" aria-hidden="true"><i></i></div>
   </div>
 </div>

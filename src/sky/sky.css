@@ -1,3 +1,23 @@
+/* our own copies, so the type is there at once and offline. Both under the SIL Open Font License. */
+@font-face {
+  font-family: Newsreader;
+  src: url("/fonts/newsreader.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url("/fonts/newsreader-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Archivo;
+  src: url("/fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
 .sky-app *,
 .sky-app *::before,
 .sky-app *::after {
@@ -12,9 +32,9 @@
   --acc: #2347c9;
   --on: #fff;
   --r: 0px;
-  --hf: Archivo, system-ui, sans-serif;
-  --hw: 600;
-  --hs: 1;
+  --hf: Newsreader, Georgia, serif;
+  --hw: 400;
+  --hs: 1.04;
   --ht: -0.02em;
 }
 .sky-app[data-skin="dusk"] {
@@ -33,10 +53,10 @@
   --acc: #f4e6bd;
   --on: #10192e;
   --r: 27px;
-  --hf: "Cormorant Garamond", Georgia, serif;
-  --hw: 500;
-  --hs: 1.12;
-  --ht: 0;
+  --hf: Newsreader, Georgia, serif;
+  --hw: 400;
+  --hs: 1.04;
+  --ht: -0.02em;
 }
 .sky-app[data-skin="heat"] {
   --bg: #5d1226;
@@ -58,10 +78,10 @@
   --acc: #f4e6bd;
   --on: #10192e;
   --r: 27px;
-  --hf: "Cormorant Garamond", Georgia, serif;
-  --hw: 500;
-  --hs: 1.12;
-  --ht: 0;
+  --hf: Newsreader, Georgia, serif;
+  --hw: 400;
+  --hs: 1.04;
+  --ht: -0.02em;
 }
 .sky-app[data-skin="book0"] {
   --bg: #26374a;
@@ -224,10 +244,10 @@
 }
 .sky-app .num {
   font:
-    700 96px/0.78 Archivo,
-    system-ui,
-    sans-serif;
-  letter-spacing: -0.05em;
+    400 100px/0.76 Newsreader,
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
 }
 .sky-app .pl {
   border: 0;
@@ -292,7 +312,7 @@
 }
 .sky-app[data-skin="night"] .pl {
   font:
-    600 46px/1 "Cormorant Garamond",
+    400 42px/1 Newsreader,
     Georgia,
     serif;
   text-decoration-thickness: 1px;
@@ -392,7 +412,7 @@
 }
 .sky-app .pg label {
   font:
-    600 28px/1.1 "Cormorant Garamond",
+    400 26px/1.15 Newsreader,
     Georgia,
     serif;
 }
@@ -404,7 +424,7 @@
   width: 100%;
   color: inherit;
   font:
-    500 23px/36px "Cormorant Garamond",
+    400 20px/36px Newsreader,
     Georgia,
     serif;
   background: repeating-linear-gradient(#fff 0 35px, #d5dae6 35px 36px) local;
@@ -412,7 +432,7 @@
 }
 .sky-app .pg .txt {
   font:
-    500 23px/1.45 "Cormorant Garamond",
+    400 20px/1.5 Newsreader,
     Georgia,
     serif;
   white-space: pre-wrap;
@@ -473,13 +493,7 @@
   color: var(--ink);
 }
 .sky-app .vs {
-  font: var(--hw) calc(23px * var(--hs))/1.42 var(--hf);
-}
-.sky-app[data-skin="day"] .vs,
-.sky-app[data-skin="dusk"] .vs {
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  font-size: 21px;
+  font: var(--hw) calc(20px * var(--hs))/1.5 var(--hf);
 }
 .sky-app .vs sup {
   font:
@@ -566,14 +580,14 @@
 }
 
 .sky-app main {
-  padding-top: calc(28px + env(safe-area-inset-top));
+  padding-top: calc(28px + 0px);
 }
 .sky-app main.sky,
 .sky-app main.look {
   padding-top: 0;
 }
 .sky-app .sky header {
-  padding-top: calc(26px + env(safe-area-inset-top));
+  padding-top: calc(26px + 0px);
 }
 .sky-app nav {
   padding-bottom: calc(10px + env(safe-area-inset-bottom));
@@ -605,7 +619,7 @@
   position: absolute;
   inset: 0 0 auto;
   z-index: 1;
-  padding: calc(20px + env(safe-area-inset-top)) 22px 34px;
+  padding: calc(20px + 0px) 22px 34px;
   font-size: 29px;
   pointer-events: none;
   background: linear-gradient(#4a0c1c, #4a0c1ce6 62%, #4a0c1c00);
@@ -623,7 +637,7 @@
 .sky-app .ax.up {
   left: 50%;
   transform: translateX(-50%);
-  top: calc(98px + env(safe-area-inset-top));
+  top: calc(98px + 0px);
 }
 .sky-app .ax.dn {
   left: 50%;
@@ -726,13 +740,13 @@
 }
 @media (max-height: 720px) {
   .sky-app .sky header {
-    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-top: calc(16px + 0px);
   }
   .sky-app .air h1 {
     font-size: 25px;
   }
   .sky-app .ax.up {
-    top: calc(86px + env(safe-area-inset-top));
+    top: calc(86px + 0px);
   }
   .sky-app .said {
     gap: 8px;
@@ -754,18 +768,18 @@
   transition: opacity 0.2s;
 }
 .sky-app .ax.up {
-  top: calc(64px + env(safe-area-inset-top));
+  top: calc(64px + 0px);
 }
 .sky-app .air h1 {
   padding-bottom: 26px;
 }
 .sky-app #say {
-  top: calc(12px + env(safe-area-inset-top));
+  top: calc(12px + 0px);
   bottom: auto;
 }
 @media (max-height: 720px) {
   .sky-app .ax.up {
-    top: calc(56px + env(safe-area-inset-top));
+    top: calc(56px + 0px);
   }
 }
 
@@ -1011,4 +1025,204 @@
 }
 .sky-app main:focus-visible {
   outline: 0;
+}
+
+/* the wordmark, as it stands at the Press */
+.sky-app .wm {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.sky-app .wm b {
+  font:
+    500 12px/1 Archivo,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.2em;
+}
+.sky-app .wm b + i + b {
+  letter-spacing: 0;
+}
+.sky-app .wm i {
+  font:
+    italic 400 18px/1 Newsreader,
+    Georgia,
+    serif;
+}
+.sky-app[data-skin="night"] .wm i {
+  color: #d9bd5c;
+}
+.sky-app .brand {
+  width: 100%;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: auto;
+}
+.sky-app .brand > span:last-child {
+  font-weight: 500;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sky-app .sky header {
+  padding-top: calc(8px + 0px);
+}
+.sky-app a.door {
+  display: flex;
+  text-decoration: none;
+}
+.sky-app section > h2 {
+  margin-bottom: 12px;
+}
+.sky-app .who {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sky-app .who img {
+  width: 100%;
+  height: auto;
+  border-radius: min(var(--r), 14px);
+}
+.sky-app .who h3 {
+  margin: 4px 0 -8px;
+  font: var(--hw) calc(26px * var(--hs))/1.1 var(--hf);
+}
+.sky-app a.lk {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+@media (max-height: 720px) {
+  .sky-app .sky header {
+    padding-top: calc(2px + 0px);
+  }
+}
+
+/* the Press type on every screen: Newsreader to read, Archivo in small capitals to find your way */
+.sky-app .mast {
+  flex: none;
+  position: relative;
+  z-index: 3;
+  padding-top: env(safe-area-inset-top);
+}
+.sky-app .mast .brand {
+  padding: 0 22px;
+  min-height: 46px;
+}
+.sky-app .reg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 27px;
+  padding: 0 22px;
+  border-block: 1px solid var(--line);
+  font:
+    600 11.5px/1 Archivo,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.sky-app .reg b {
+  font-weight: 700;
+}
+.sky-app .reg i {
+  font-style: normal;
+}
+.sky-app .reg span {
+  color: var(--soft);
+}
+.sky-app .reg span:first-of-type {
+  margin-left: 5px;
+}
+.sky-app .reg span:last-child {
+  margin-left: auto;
+}
+.sky-app main {
+  padding-top: 22px;
+}
+.sky-app main p:not(.s, .lb, .ud, .top p),
+.sky-app dialog p:not(.s) {
+  font-family: Newsreader, Georgia, serif;
+  font-size: 18.5px;
+  line-height: 1.5;
+}
+.sky-app .lb,
+.sky-app .r .s:first-child {
+  font:
+    600 12px/1.4 Archivo,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.sky-app nav button {
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.sky-app nav [aria-current="page"] {
+  font-weight: 700;
+}
+.sky-app .orb b,
+.sky-app .door b {
+  font-weight: 400;
+}
+@media (max-height: 720px) {
+  .sky-app .mast .brand {
+    min-height: 44px;
+  }
+  .sky-app .reg {
+    height: 23px;
+  }
+}
+.sky-app .r p + p.s {
+  font:
+    400 15px/1.4 Archivo,
+    Arial,
+    sans-serif;
+}
+.sky-app .tile b {
+  font-weight: 600;
+}
+/* Newsreader's large numerals lean, so the date is set in Archivo and stands straight */
+.sky-app .num {
+  font:
+    500 92px/0.78 Archivo,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.05em;
+}
+.sky-app .sw b {
+  font-weight: 600;
+}
+.sky-app .sky header {
+  padding-top: 16px;
+}
+.sky-app .door span {
+  line-height: 1.35;
+}
+.sky-app .bib .again {
+  margin-top: 16px;
+}
+@media (max-height: 720px) {
+  .sky-app .num {
+    font-size: 56px;
+  }
+  .sky-app .sky header {
+    padding-top: 4px;
+  }
+  .sky-app .sky .top {
+    padding-bottom: 4px;
+  }
+  .sky-app .sky h2 {
+    padding-top: 8px !important;
+  }
 }
