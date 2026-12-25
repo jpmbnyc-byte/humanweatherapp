@@ -49,4 +49,12 @@ describe("the newest essay", () => {
   it("gives the date as written", () => {
     expect(toEssay(essay()).date).toBe("December 14, 2026");
   });
+
+  it("offers the recording only with a free essay that has one", () => {
+    expect(toEssay(essay({ slug: "slow-sacrifice" })).audio?.seconds).toBe(64);
+    expect(
+      toEssay(essay({ slug: "slow-sacrifice", access_level: "members" })).audio,
+    ).toBeUndefined();
+    expect(toEssay(essay({ slug: "something-else" })).audio).toBeUndefined();
+  });
 });

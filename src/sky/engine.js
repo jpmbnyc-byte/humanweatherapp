@@ -737,7 +737,48 @@ export function mountSky(root, host = {}) {
       const e = essay;
       return {
         skin: skin(),
-        html: `<p class="s lb">${esc(e.series)}</p><h1>${esc(e.title)}</h1>${e.about ? `<p>${esc(e.about)}</p>` : ""}<p class="s">JP Bobo. ${esc(e.date)}.${e.minutes ? ` ${e.minutes} minutes.` : ""}</p>${e.opening.length ? `<div class="vs">${e.opening.map((p) => `<p style="margin-bottom:12px">${esc(p)}</p>`).join("")}</div>` : ""}<a class="b go" href="${esc(e.url)}" target="_blank" rel="noopener">${e.free ? "Read the rest" : "Read it at the Press"}</a><p class="s">${e.free ? "Free at Human Weather Press." : "For members of Human Weather Press."}</p>`,
+        html: `<p class="s lb">${esc(e.series)}</p><h1>${esc(e.title)}</h1>${e.about ? `<p>${esc(e.about)}</p>` : ""}<p class="s">JP Bobo. ${esc(e.date)}.${e.minutes ? ` ${e.minutes} minutes.` : ""}</p>${e.audio ? `<section class="hear" aria-label="${esc(e.audio.label)}"><button id="ep"></button><div><div class="hl"><b>${esc(e.audio.label)}</b><span id="et"></span></div><input type="range" id="es" min="0" max="${e.audio.seconds}" step="1" value="0" aria-label="Place in the recording"></div></section>` : ""}${e.opening.length ? `<div class="vs">${e.opening.map((p) => `<p style="margin-bottom:12px">${esc(p)}</p>`).join("")}</div>` : ""}<a class="b go" href="${esc(e.url)}" target="_blank" rel="noopener">${e.free ? "Read the rest" : "Read it at the Press"}</a><p class="s">${e.free ? "Free at Human Weather Press." : "For members of Human Weather Press."}</p>`,
+        after() {
+          V.essay.st = null;
+          if (!e.audio) return;
+          const b = $("#ep"),
+            bar = $("#es"),
+            mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`,
+            mine = () => SOUND.kind() === "essay",
+            on = () => mine() && SOUND.on();
+          let was = null,
+            held = false;
+          V.essay.st = () => {
+            if (!b.isConnected) return;
+            const s = SOUND.place();
+            if (was !== on()) {
+              was = on();
+              b.setAttribute("aria-label", was ? "Pause" : "Play");
+              b.innerHTML = `<svg aria-hidden="true" width="26" height="26" viewBox="0 0 44 44" fill="currentColor"><path d="${was ? "M11 7h8v30h-8zM25 7h8v30h-8z" : "M13 6l25 16-25 16z"}"/></svg>`;
+            }
+            if (!held) bar.value = s;
+            $("#et").textContent =
+              on() && SOUND.waiting()
+                ? "One moment"
+                : `${mmss(held ? +bar.value : s)} of ${mmss(e.audio.seconds)}`;
+          };
+          V.essay.st();
+          b.onclick = () => {
+            on() ? SOUND.pause() : SOUND.essay(e.audio.src, e.title).catch(R.failed);
+            V.essay.st();
+          };
+          bar.oninput = () => {
+            held = true;
+            V.essay.st();
+          };
+          bar.onchange = () => {
+            held = false;
+            const to = +bar.value;
+            if (!mine()) SOUND.essay(e.audio.src, e.title).catch(R.failed);
+            SOUND.seek(to);
+            V.essay.st();
+          };
+        },
       };
     },
     member() {
@@ -807,7 +848,10 @@ export function mountSky(root, host = {}) {
   });
   Object.assign(V, R.views);
   SOUND.listen(() => {
-    if (!gone && (view === "listen" || view === "tones")) go(view);
+    if (gone) return;
+    if (view === "listen" || view === "tones") go(view);
+    // in place, so the slider is not taken from under a finger
+    if (view === "essay" && V.essay.st) V.essay.st();
   });
 
   function dayScene(d, s, k) {

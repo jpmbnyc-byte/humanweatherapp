@@ -8,6 +8,23 @@ const LIST =
 const HOUR = 3_600_000;
 const PREVIEW_WORDS = 110;
 
+/**
+ * Recordings offered at the Press, by essay. The Press keeps this list in its own code
+ * (src/lib/essayAudio.js), so a new recording has to be added in both places.
+ */
+const RECORDINGS: Record<string, NonNullable<SkyEssay["audio"]>> = {
+  "slow-sacrifice": {
+    src: "https://media.base44.com/files/public/6a57ce138c2f29923fec6bc4/84572e41be3f7dcd1a0c2f4717e86621_slow-sacrifice-extended-preview.mp3",
+    seconds: 64,
+    label: "Listen to a preview",
+  },
+  "yoked-to-one": {
+    src: `${PRESS}/audio/yoked-to-one.mp3`,
+    seconds: 613,
+    label: "Listen to the essay",
+  },
+};
+
 export type PressArticle = {
   title?: string | null;
   subtitle?: string | null;
@@ -65,6 +82,7 @@ export function toEssay(a: PressArticle): SkyEssay {
     minutes: a.reading_time_mins || null,
     url: `${PRESS}/journal/${encodeURIComponent(a.slug!)}`,
     free,
+    audio: free ? RECORDINGS[a.slug!] : undefined,
     opening: free ? openingOf(a.body_md ?? "") : [],
   };
 }
