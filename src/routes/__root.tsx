@@ -11,7 +11,6 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { scheduleDeferredFonts } from "../lib/deferredFonts";
 
 const BOOT_SPLASH_CSS = `
 #hw-boot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#faf8f5;color:#2c2824;font-family:Georgia,"Times New Roman",serif}
@@ -168,10 +167,6 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  useEffect(() => {
-    scheduleDeferredFonts();
-  }, []);
-
   // Mount above every route so touch behavior remains consistent site-wide.
   return (
     <SiteTouchGestures>

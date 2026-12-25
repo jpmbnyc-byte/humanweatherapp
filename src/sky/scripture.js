@@ -26,8 +26,8 @@ export const SCRIPTURE = {
     {
       ref: "Psalm 19:1–4",
       v: [
-        [1, "The heavens declare the glory of God; and the firmament sheweth his handywork."],
-        [2, "Day unto day uttereth speech, and night unto night sheweth knowledge."],
+        [1, "The heavens declare the glory of God; and the firmament showeth his handiwork."],
+        [2, "Day unto day uttereth speech, and night unto night showeth knowledge."],
         [3, "There is no speech nor language, where their voice is not heard."],
         [
           4,
@@ -54,7 +54,7 @@ export const SCRIPTURE = {
     {
       ref: "Matthew 11:28–30",
       v: [
-        [28, "Come unto me, all ye that labour and are heavy laden, and I will give you rest."],
+        [28, "Come unto me, all ye that labor and are heavy laden, and I will give you rest."],
         [
           29,
           "Take my yoke upon you, and learn of me; for I am meek and lowly in heart: and ye shall find rest unto your souls.",
@@ -154,7 +154,7 @@ export const SCRIPTURE = {
         [5, "Offer the sacrifices of righteousness, and put your trust in the LORD."],
         [
           6,
-          "There be many that say, Who will shew us any good? LORD, lift thou up the light of thy countenance upon us.",
+          "There be many that say, Who will show us any good? LORD, lift thou up the light of thy countenance upon us.",
         ],
         [
           7,
@@ -198,7 +198,7 @@ export const SCRIPTURE = {
         ],
         [
           5,
-          "For thou hast made him a little lower than the angels, and hast crowned him with glory and honour.",
+          "For thou hast made him a little lower than the angels, and hast crowned him with glory and honor.",
         ],
         [
           6,

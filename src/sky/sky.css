@@ -1,3 +1,23 @@
+/* our own copies, so the type is there at once and offline. Both under the SIL Open Font License. */
+@font-face {
+  font-family: Newsreader;
+  src: url("/fonts/newsreader.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url("/fonts/newsreader-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Archivo;
+  src: url("/fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
 .sky-app *,
 .sky-app *::before,
 .sky-app *::after {
@@ -1171,4 +1191,38 @@
 }
 .sky-app .tile b {
   font-weight: 600;
+}
+/* Newsreader's large numerals lean, so the date is set in Archivo and stands straight */
+.sky-app .num {
+  font:
+    500 92px/0.78 Archivo,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.05em;
+}
+.sky-app .sw b {
+  font-weight: 600;
+}
+.sky-app .sky header {
+  padding-top: 16px;
+}
+.sky-app .door span {
+  line-height: 1.35;
+}
+.sky-app .bib .again {
+  margin-top: 16px;
+}
+@media (max-height: 720px) {
+  .sky-app .num {
+    font-size: 56px;
+  }
+  .sky-app .sky header {
+    padding-top: 4px;
+  }
+  .sky-app .sky .top {
+    padding-bottom: 4px;
+  }
+  .sky-app .sky h2 {
+    padding-top: 8px !important;
+  }
 }

@@ -51,7 +51,7 @@ const HOURS = {
 };
 const FAITH = {
   heavy: [
-    "Come unto me, all ye that labour and are heavy laden, and I will give you rest.",
+    "Come unto me, all ye that labor and are heavy laden, and I will give you rest.",
     "Matthew 11:28",
   ],
   restless: ["You do not have to cool down by force. The heat moves when it is witnessed."],
@@ -210,7 +210,7 @@ export function mountSky(root, host = {}) {
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
   const list = (a) =>
     a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
-  const inPlace = () => (P()[0] === "Here" ? "where you are" : "in " + P()[0]);
+  const inPlace = () => (P()[0] === "Here" ? "" : " in " + P()[0]);
   const marked = () => Object.keys(SPOTS).filter((k) => S.marks[k]);
   function moonPath(p, r) {
     const k = Math.cos(p * D),
@@ -282,7 +282,7 @@ export function mountSky(root, host = {}) {
       return {
         skin: k,
         cls: "sky",
-        html: `<header><div class="top"><span class="num">${fmt(d, { day: "numeric" })}</span><div style="text-align:right"><p>${fmt(d, { month: "long" })}, ${wd}</p><button class="pl" id="pl" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p>${clock(d)} ${part(d)}</p></div></div><h2 style="padding-top:14px">${line}</h2><p class="ud">Up ${clock(s.rise)}. Down ${clock(s.set)}.</p></header>${dayScene(d, s, k)}${ask}`,
+        html: `<header><div class="top"><span class="num">${fmt(d, { day: "numeric" })}</span><div style="text-align:right"><p>${wd}, ${fmt(d, { month: "long" })}</p><button class="pl" id="pl" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p>${clock(d)} ${part(d)}</p></div></div><h2 style="padding-top:14px">${line}</h2><p class="ud">Up ${clock(s.rise)}. Down ${clock(s.set)}.</p></header>${dayScene(d, s, k)}${ask}`,
       };
     },
     look() {
@@ -389,7 +389,7 @@ export function mountSky(root, host = {}) {
           )
           .join(
             "",
-          )}<p class="cnt" role="status">${m.length ? `${NUM[m.length]} place${m.length > 1 ? "s" : ""} marked.` : "Nowhere counts too."}</p><div class="fig" id="fig"><img src="${FIG}" alt="A standing figure" draggable="false">${Object.entries(
+          )}<p class="cnt" role="status">${m.length ? `${NUM[m.length]} place${m.length > 1 ? "s" : ""} marked.` : "Nowhere is an answer too."}</p><div class="fig" id="fig"><img src="${FIG}" alt="A standing figure" draggable="false">${Object.entries(
           SPOTS,
         )
           .map(
@@ -408,7 +408,7 @@ export function mountSky(root, host = {}) {
             const c = marked().length;
             $(".cnt").textContent = c
               ? `${NUM[c]} place${c > 1 ? "s" : ""} marked.`
-              : "Nowhere counts too.";
+              : "Nowhere is an answer too.";
             if (navigator.vibrate) navigator.vibrate(12);
           };
           on("[data-spot]", (e) => flip(e.dataset.spot));
@@ -457,8 +457,8 @@ export function mountSky(root, host = {}) {
         .reverse()
         .find((q) => dkey(new Date(q.t)) !== dkey(d));
       const air = last.k
-        ? `${cap(windOf(last.y))}, ${pressureOf(last.x)}, ${inPlace()} at ${clock(d)} ${part(d)}.`
-        : `Marked ${inPlace()} at ${clock(d)} ${part(d)}.`;
+        ? `${cap(windOf(last.y))}, ${pressureOf(last.x)}, at ${clock(d)} ${part(d)}${inPlace()}.`
+        : `Marked at ${clock(d)} ${part(d)}${inPlace()}.`;
       const why = !last.c
         ? ""
         : last.c === "I can’t say"
@@ -596,7 +596,7 @@ export function mountSky(root, host = {}) {
       };
       return {
         skin: sk,
-        html: `${old ? `<h1>${cap(day(new Date(old.t)))}, you wrote a letter. Read it again?</h1><button class="t" data-l="${old.id}">Open it</button>` : S.letters.length ? `<h1>${NUM[S.letters.length] || S.letters.length} letter${S.letters.length > 1 ? "s" : ""} kept so far</h1>` : `<h1>Your first letter will put a ring on this moon</h1>`}<div class="cal">${days.map(cell).join("")}</div><p class="s">A ring is a letter. A dot is a day you looked in.</p>${until <= 10 ? `<section class="card"><h2>A book can begin on the next one</h2><p>New Moon, ${day(next)}, ${clock(next)} ${part(next)}.</p><a class="b t" href="https://letters.noparade.store/shop/">See the Letters journals</a></section>` : `<p>The next New Moon is ${day(next)}, ${clock(next)} ${part(next)}.</p>`}${
+        html: `${old ? `<h1>On ${day(new Date(old.t))} you wrote a letter. Read it again?</h1><button class="t" data-l="${old.id}">Open it</button>` : S.letters.length ? `<h1>${NUM[S.letters.length] || S.letters.length} letter${S.letters.length > 1 ? "s" : ""} kept so far</h1>` : `<h1>Your first letter will put a ring on this moon</h1>`}<div class="cal">${days.map(cell).join("")}</div><p class="s">A ring is a letter. A dot is a day you looked in.</p>${until <= 10 ? `<section class="card"><h2>A book can begin on the next one</h2><p>New moon, ${day(next)}, ${clock(next)} ${part(next)}.</p><a class="b t" href="https://letters.noparade.store/shop/">See the Letters journals</a></section>` : `<p>The next new moon is ${day(next)}, ${clock(next)} ${part(next)}.</p>`}${
           S.letters.length
             ? `<h2>Every letter</h2><ul>${[...S.letters]
                 .reverse()
@@ -737,7 +737,7 @@ export function mountSky(root, host = {}) {
       const e = essay;
       return {
         skin: skin(),
-        html: `<p class="s">${esc(e.series)}</p><h1>${esc(e.title)}</h1>${e.about ? `<p>${esc(e.about)}</p>` : ""}<p class="s">JP Bobo. ${esc(e.date)}.${e.minutes ? ` ${e.minutes} minutes.` : ""}</p>${e.opening.length ? `<div class="vs">${e.opening.map((p) => `<p style="margin-bottom:12px">${esc(p)}</p>`).join("")}</div>` : ""}<a class="b go" href="${esc(e.url)}" target="_blank" rel="noopener">${e.free ? "Read the rest" : "Read it at the Press"}</a><p class="s">${e.free ? "Free at Human Weather Press." : "For members of Human Weather Press."}</p>`,
+        html: `<p class="s lb">${esc(e.series)}</p><h1>${esc(e.title)}</h1>${e.about ? `<p>${esc(e.about)}</p>` : ""}<p class="s">JP Bobo. ${esc(e.date)}.${e.minutes ? ` ${e.minutes} minutes.` : ""}</p>${e.opening.length ? `<div class="vs">${e.opening.map((p) => `<p style="margin-bottom:12px">${esc(p)}</p>`).join("")}</div>` : ""}<a class="b go" href="${esc(e.url)}" target="_blank" rel="noopener">${e.free ? "Read the rest" : "Read it at the Press"}</a><p class="s">${e.free ? "Free at Human Weather Press." : "For members of Human Weather Press."}</p>`,
       };
     },
     member() {

@@ -271,7 +271,7 @@ export function rooms(ctx) {
         `<div class="g4">${list.map((x) => `<button data-tone="${x[0]}" aria-pressed="${x[0] === id}">${x[1]}</button>`).join("")}</div>`;
       return {
         skin: skin(),
-        html: `${back}<h1>Tones</h1><p>${T[4]}</p>${player(playing, "tone")}<p class="s ctr" id="ts"></p><div><p class="s lb">One note</p>${chips(TONES.slice(0, 4))}</div><div><p class="s lb">Two notes, one in each ear. Needs headphones.</p>${chips(TONES.slice(4))}</div>${set(
+        html: `${back}<h1>Tones</h1><p>${T[4]}</p>${player(playing, "tone")}<p class="s ctr" id="ts"></p><div><p class="s lb">One note</p>${chips(TONES.slice(0, 4))}</div><div><p class="s lb">Two notes, for headphones</p>${chips(TONES.slice(4))}</div>${set(
           "Length",
           "tm",
           [2, 5, 10].map((n) => [n, n + " min"]),
@@ -479,7 +479,7 @@ export function rooms(ctx) {
               if (!here()) return;
               bible = null;
               box.innerHTML =
-                '<p>It did not open. Check your connection.</p><button class="go" id="ag">Try again</button>';
+                '<p>It did not open. Check your connection.</p><button class="go again" id="ag">Try again</button>';
               $("#ag").onclick = show;
             }
           };

@@ -242,7 +242,7 @@ export function accountSheet(
         }
         if (pass.length < 12)
           return void bad(
-            "Make it twelve characters or more. A few words you will remember works well.",
+            "Make it twelve characters or more. A few words you will remember work well.",
           );
         if (pass !== field("#p2").value) return void bad("The two do not match.");
         await holdKey({ ...(await makeKey(pass)), email: m.email! });
