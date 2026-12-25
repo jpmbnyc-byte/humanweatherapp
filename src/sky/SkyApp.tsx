@@ -66,6 +66,10 @@ function Sky() {
       trialLine: () => live.current.ent.footline,
       checkout: () => live.current.ent.startPurchase(),
       redeem: (code) => live.current.ent.redeemPromo(code),
+      there: (at: string) =>
+        fetch(`/api/there?at=${at}`, { signal: AbortSignal.timeout(8000) })
+          .then((r) => r.json())
+          .then((r) => r.now),
       oldMarks: () => import("./oldMarks").then((m) => m.oldMarks()),
       bible: () => import("./bible").then((m) => m.openBible()),
       locate: () => void live.current.locate(),
