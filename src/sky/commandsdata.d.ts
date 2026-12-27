@@ -8,5 +8,7 @@ export const COMMANDS: {
   when: string;
   do: string;
   at: string;
-  t: [string, number, number][];
+  verse: string;
+  w: number[];
+  end: number;
 }[];

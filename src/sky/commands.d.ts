@@ -9,3 +9,4 @@ export function way(
   lo2: number,
 ): { miles: number; turn: number };
 export function ofDay(y: number, m: number, d: number): { n: number; name: string };
+export const READERS: Record<string, string>;

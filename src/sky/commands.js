@@ -29,6 +29,12 @@ export const SPOTS = {
   olives: ["on the Mount of Olives", "Mount of Olives", 31.779, 35.245, "trees", 176, 326, 1],
   upper: ["in an upper room in Jerusalem", "The upper room", 31.7717, 35.229, "city", 146, 352, 0],
 };
+/** Who reads each Gospel. */
+export const READERS = {
+  mat: "Michael Packard",
+  luk: "Fr. Richard Zeile",
+  jhn: "Simon Wainwright",
+};
 const TZ = "Asia/Jerusalem";
 const WAY = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
 const mod = (a) => (((a % 360) + 540) % 360) - 180;
@@ -125,7 +131,14 @@ export function commands(ctx) {
           by === "place"
             ? `${map()}<div id="ls">${spot ? `<h2>${SPOTS[spot][1]}</h2><div class="doors">${listed.map((c) => row(c, c.name, c.ref)).join("")}</div>` : '<p class="s ctr">Tap a name to see what was said there.</p>'}</div>`
             : `<div class="doors">${COMMANDS.map((c) => row(c, c.hint, c.name)).join("")}</div>`
-        }<p class="s" style="font-size:14px">The places are the ones tradition names. Read by a computer voice. Weather from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>`,
+        }<p class="s" style="font-size:14px">The places are the ones tradition names. The readings are by ${Object.values(
+          READERS,
+        )
+          .join(", ")
+          .replace(
+            /, (?=[^,]*$)/,
+            " and ",
+          )}, who gave them freely to <a href="https://librivox.org" target="_blank" rel="noopener">LibriVox</a>. Weather from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>`,
         after() {
           $("#one").onclick = receive;
           on("[data-by]", (e) => ((by = e.dataset.by), go("commands")));
@@ -151,24 +164,15 @@ export function commands(ctx) {
       const from = P()[0] === "Here" ? "" : ` from ${P()[0]}`;
       // the Temple itself is gone
       const nowAt = c.at === "temple" ? "in Jerusalem, where the Temple stood" : s[0];
-      let at = 0;
-      const words = c.t.map(([text, a, b], i) => {
-        // a comma takes a breath, so it counts for more than its letter
-        const bits = text.split(" "),
-          size = (x) => x.length + (/[,;:]$/.test(x) ? 6 : 1),
-          len = bits.reduce((q, x) => q + size(x), 0);
-        let k = 0;
-        const out = bits.map((x) => {
-          const time = a + ((b - a) * k) / len;
-          k += size(x);
-          return `<span data-w="${time.toFixed(2)}">${esc(i ? x : x.replace(/\.$/, ""))}</span>`;
-        });
-        at = b;
-        return out.join(" ");
-      });
+      // each word lights as the reader says it
+      const at = c.end;
+      const verse = c.verse
+        .split(" ")
+        .map((x, i) => `<span data-w="${c.w[i]}">${esc(x)}</span>`)
+        .join(" ");
       return {
         skin: "night",
-        html: `<div class="cmdv" data-step="turn"><button class="t back" data-go="commands">The commands</button><canvas id="hz" tabindex="0" role="img" aria-label="The horizon around you, with a light toward the place"></canvas><div id="turn"><h1>${near ? "You are there" : `${Number(miles).toLocaleString("en-US")} miles ${WAY[Math.round(w.turn / 45) % 8]}`}</h1><p>Jesus said this ${s[0]}${near ? "" : `. The light on the horizon is the way there${from}`}.</p><div class="${compass ? "g2" : ""}" style="margin-top:16px">${compass ? '<button class="go" id="cp">Turn to face it</button>' : ""}<button class="${compass ? "" : "go"}" id="gt">Go there now</button></div><p class="s ctr" id="hn">${compass ? "" : "Or drag the horizon until the light is in front of you."}</p></div><div id="word" hidden><p class="s" id="wx">${there(now(), { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/, "")} ${partThere()} ${nowAt}.</p><h1 class="cw" tabindex="-1" id="cw">${words[0]}</h1><p class="vs">${words.slice(1).join(" ")}</p><p class="s" id="rf">${c.ref}, King James Version</p><div class="g2" id="pl2"><button class="go" id="hr">Hear it</button><button id="rd">Read it</button></div></div><div id="rest" hidden><p>${esc(c.when)}</p><p>${esc(c.do)}</p>${breath.orb("orb", "Begin three breaths")}<p class="s ctr">Three breaths, if you want them.</p><div class="g2"><button id="ch">Read the chapter</button><button id="ag">Hear it again</button></div><button class="go" id="nx">Receive another</button></div></div>`,
+        html: `<div class="cmdv" data-step="turn"><button class="t back" data-go="commands">The commands</button><canvas id="hz" tabindex="0" role="img" aria-label="The horizon around you, with a light toward the place"></canvas><div id="turn"><h1>${near ? "You are there" : `${Number(miles).toLocaleString("en-US")} miles ${WAY[Math.round(w.turn / 45) % 8]}`}</h1><p>Jesus said this ${s[0]}${near ? "" : `. The light on the horizon is the way there${from}`}.</p><div class="${compass ? "g2" : ""}" style="margin-top:16px">${compass ? '<button class="go" id="cp">Turn to face it</button>' : ""}<button class="${compass ? "" : "go"}" id="gt">Go there now</button></div><p class="s ctr" id="hn">${compass ? "" : "Or drag the horizon until the light is in front of you."}</p></div><div id="word" hidden><p class="s" id="wx">${there(now(), { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/, "")} ${partThere()} ${nowAt}.</p><h1 class="cw" tabindex="-1" id="cw"><span data-w="0">${esc(c.name)}</span></h1><p class="vs">${verse}</p><p class="s" id="rf">${c.ref}, King James Version. Read by ${READERS[c.book]}.</p><div class="g2" id="pl2"><button class="go" id="hr">Hear it</button><button id="rd">Read it</button></div></div><div id="rest" hidden><p>${esc(c.when)}</p><p>${esc(c.do)}</p>${breath.orb("orb", "Begin three breaths")}<p class="s ctr">Three breaths, if you want them.</p><div class="g2"><button id="ch">Read the chapter</button><button id="ag">Hear it again</button></div><button class="go" id="nx">Receive another</button></div></div>`,
         after() {
           const box = $(".cmdv"),
             hz = scene($("#hz"), c, w.turn, () => arrive());
@@ -198,6 +202,22 @@ export function commands(ctx) {
           };
           const spans = all(".cmdv [data-w]");
           const show = (t) => spans.forEach((x) => x.classList.toggle("lit", +x.dataset.w <= t));
+          // a long verse moves up, so the line being read is never under the edge
+          const keep = () => {
+            const line = [...spans].filter((x) => x.classList.contains("lit")).pop(),
+              main = $("#main"),
+              under =
+                line.getBoundingClientRect().bottom + 44 - main.getBoundingClientRect().bottom;
+            if (line !== kept && under > 0) {
+              const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+              main.scrollTo({
+                top: main.scrollTop + under + 60,
+                behavior: calm ? "auto" : "smooth",
+              });
+            }
+            kept = line;
+          };
+          let kept = null;
           const finish = () => {
             if (heard || !box.isConnected) return;
             heard = true;
@@ -208,7 +228,7 @@ export function commands(ctx) {
             got()[c.n] ||= +now();
             save();
           };
-          const src = `${host.commands || "/commands/"}${String(c.n).padStart(2, "0")}.mp3?v=2`;
+          const src = `${host.commands || "/commands/"}${String(c.n).padStart(2, "0")}.mp3?v=3`;
           SOUND.ready(src);
           const play = () => {
             heard = false;
@@ -222,6 +242,7 @@ export function commands(ctx) {
               if (!box.isConnected) return void (SOUND.kind() === "read" && SOUND.stop());
               if (SOUND.kind() !== "read") return finish();
               show(SOUND.place());
+              keep();
               // the last word is out, the sound may take its time to fade
               if (SOUND.place() > at + 1.2) return (finish(), void watch());
               requestAnimationFrame(follow);
