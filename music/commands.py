@@ -14,10 +14,10 @@ def say(t):
     return a[max(0, on[0]-900):on[-1]+2200]
 def make(c, out):
     parts = [c['name'] + '.'] + [p.strip() for p in re.split(r'(?<=[;:.?!…])\s*', c['verse'].replace('…', '… ')) if p.strip()]
-    t, marks, bits = 1.8, [], []
+    t, marks, bits = .3, [], []  # the voice answers the tap
     for i, p in enumerate(parts):
         a = say(p.replace('…', '.')); bits.append((t, a)); marks.append([p, round(t, 2), round(t + len(a)/SR, 2)])
-        t += len(a)/SR + (1.7 if i == 0 else .75 if p[-1] in '.?!…' else .42)
+        t += len(a)/SR + (1.15 if i == 0 else .75 if p[-1] in '.?!…' else .42)
     n = int((t + 6) * SR); v = np.zeros(n, np.float32)
     for s, a in bits: i = int(s*SR); v[i:i+len(a)] += a
     rng = np.random.default_rng(c['n']); r = M.ir(rng, 2.2, 3000).mean(1); v = v/np.sqrt(np.mean(v[np.abs(v) > .02]**2))*.13

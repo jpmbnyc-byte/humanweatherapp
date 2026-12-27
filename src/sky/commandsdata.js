@@ -15,9 +15,9 @@ export const COMMANDS = [
     do: "Name one small turn available today. Soften the face. Breathe out longer than in. Turning begins in the body before the calendar.",
     at: "shore",
     t: [
-      ["Repent.", 1.8, 2.79],
-      ["From that time Jesus began to preach, and to say, Repent:", 4.49, 9.25],
-      ["for the kingdom of heaven is at hand.", 9.67, 12.42],
+      ["Repent.", 0.3, 1.29],
+      ["From that time Jesus began to preach, and to say, Repent:", 2.44, 7.2],
+      ["for the kingdom of heaven is at hand.", 7.62, 10.37],
     ],
   },
   {
@@ -31,8 +31,8 @@ export const COMMANDS = [
     do: "Feel both feet. Take one literal step forward. Say the command once. Following is motion, not a mood.",
     at: "shore",
     t: [
-      ["Follow me.", 1.8, 2.91],
-      ["And he saith unto them, Follow me, and I will make you fishers of men.", 4.61, 9.61],
+      ["Follow me.", 0.3, 1.41],
+      ["And he saith unto them, Follow me, and I will make you fishers of men.", 2.56, 7.56],
     ],
   },
   {
@@ -46,10 +46,10 @@ export const COMMANDS = [
     do: "Lift the sternum slightly. Soften the eyes. Let one honest smile land without explaining it.",
     at: "hill",
     t: [
-      ["Rejoice.", 1.8, 2.96],
-      ["Rejoice, and be exceeding glad:", 4.66, 7.46],
-      ["for great is your reward in heaven:", 7.88, 10.93],
-      ["for so persecuted they the prophets which were before you.", 11.35, 15.59],
+      ["Rejoice.", 0.3, 1.46],
+      ["Rejoice, and be exceeding glad:", 2.61, 5.41],
+      ["for great is your reward in heaven:", 5.83, 8.88],
+      ["for so persecuted they the prophets which were before you.", 9.3, 13.54],
     ],
   },
   {
@@ -63,11 +63,11 @@ export const COMMANDS = [
     do: "Name one quiet good you have been hiding. Place a hand on the chest. Exhale as if making room for light, not performance.",
     at: "hill",
     t: [
-      ["Let your light shine.", 1.8, 3.4],
+      ["Let your light shine.", 0.3, 1.9],
       [
         "Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven.",
-        5.1,
-        13.15,
+        3.05,
+        11.1,
       ],
     ],
   },
@@ -82,9 +82,9 @@ export const COMMANDS = [
     do: "Sit. Feel the weight of the seat. Ask what continuity wants from you today, not perfection, fidelity.",
     at: "hill",
     t: [
-      ["Honor God’s law.", 1.8, 3.37],
-      ["Think not that I am come to destroy the law, or the prophets:", 5.07, 9.3],
-      ["I am not come to destroy, but to fulfill.", 9.72, 12.99],
+      ["Honor God’s law.", 0.3, 1.87],
+      ["Think not that I am come to destroy the law, or the prophets:", 3.02, 7.25],
+      ["I am not come to destroy, but to fulfill.", 7.67, 10.94],
     ],
   },
   {
@@ -98,9 +98,9 @@ export const COMMANDS = [
     do: "Name the person. Soften the jaw. Imagine one repair sentence, even if you do not send it yet.",
     at: "hill",
     t: [
-      ["Be reconciled.", 1.8, 3.4],
-      ["Leave there thy gift before the altar, and go thy way;", 5.1, 9.12],
-      ["first be reconciled to thy brother, and then come and offer thy gift.", 9.54, 14.74],
+      ["Be reconciled.", 0.3, 1.9],
+      ["Leave there thy gift before the altar, and go thy way;", 3.05, 7.07],
+      ["first be reconciled to thy brother, and then come and offer thy gift.", 7.49, 12.69],
     ],
   },
   {
@@ -114,11 +114,11 @@ export const COMMANDS = [
     do: "Lower the eyes for three breaths. Return attention to the soles of the feet. Desire can be noticed without being fed.",
     at: "hill",
     t: [
-      ["Guard the gaze.", 1.8, 3.26],
+      ["Guard the gaze.", 0.3, 1.76],
       [
         "But I say unto you, That whosoever looketh on a woman to lust after her hath committed adultery with her already in his heart.",
-        4.96,
-        14.26,
+        2.91,
+        12.21,
       ],
     ],
   },
@@ -133,10 +133,10 @@ export const COMMANDS = [
     do: "Speak one true yes or no aloud. Feel whether the body agrees. Let silence hold what is not ready.",
     at: "hill",
     t: [
-      ["Keep your word.", 1.8, 3.16],
-      ["But let your communication be, Yea, yea;", 4.86, 8.07],
-      ["Nay, nay:", 8.49, 9.63],
-      ["for whatsoever is more than these cometh of evil.", 10.05, 13.87],
+      ["Keep your word.", 0.3, 1.66],
+      ["But let your communication be, Yea, yea;", 2.81, 6.02],
+      ["Nay, nay:", 6.44, 7.58],
+      ["for whatsoever is more than these cometh of evil.", 8, 11.82],
     ],
   },
   {
@@ -150,12 +150,12 @@ export const COMMANDS = [
     do: "Choose one second-mile act that is free, not forced. Do it once. Notice if generosity or martyrdom shows up.",
     at: "hill",
     t: [
-      ["Go the second mile.", 1.8, 3.43],
-      ["And whosoever shall compel thee to go a mile, go with him twain.", 5.13, 10.25],
+      ["Go the second mile.", 0.3, 1.93],
+      ["And whosoever shall compel thee to go a mile, go with him twain.", 3.08, 8.2],
       [
         "Give to him that asketh thee, and from him that would borrow of thee turn not thou away.",
-        11.0,
-        17.66,
+        8.95,
+        15.61,
       ],
     ],
   },
@@ -170,11 +170,11 @@ export const COMMANDS = [
     do: "Do not force warmth. Soften the jaw. Bless once under the breath. You are not surrendering the truth. You are refusing to let contempt run the day.",
     at: "hill",
     t: [
-      ["Love your enemies.", 1.8, 3.48],
+      ["Love your enemies.", 0.3, 1.98],
       [
         "But I say unto you, Love your enemies, bless them that curse you, do good to them that hate you, and pray for them which despitefully use you, and persecute you.",
-        5.18,
-        16.08,
+        3.13,
+        14.03,
       ],
     ],
   },
@@ -189,8 +189,8 @@ export const COMMANDS = [
     do: "Place both hands open on the thighs. Breathe until the split softens. Wholeness is direction, not a finished product.",
     at: "hill",
     t: [
-      ["Be whole.", 1.8, 2.9],
-      ["Be ye therefore perfect, even as your Father which is in heaven is perfect.", 4.6, 10.44],
+      ["Be whole.", 0.3, 1.4],
+      ["Be ye therefore perfect, even as your Father which is in heaven is perfect.", 2.55, 8.39],
     ],
   },
   {
@@ -204,13 +204,13 @@ export const COMMANDS = [
     do: "Do one unseen kindness or prayer. Tell no one. Let the body learn that privacy can be holy.",
     at: "hill",
     t: [
-      ["Practice in secret.", 1.8, 3.7],
+      ["Practice in secret.", 0.3, 2.2],
       [
         "But thou, when thou prayest, enter into thy closet, and when thou hast shut thy door, pray to thy Father which is in secret;",
-        5.4,
-        14.59,
+        3.35,
+        12.54,
       ],
-      ["and thy Father which seeth in secret shall reward thee openly.", 15.01, 19.56],
+      ["and thy Father which seeth in secret shall reward thee openly.", 12.96, 17.51],
     ],
   },
   {
@@ -224,13 +224,13 @@ export const COMMANDS = [
     do: "Open both hands. Name one thing you are gripping. Exhale as if releasing moth and rust from the chest.",
     at: "hill",
     t: [
-      ["Lay up treasure in heaven.", 1.8, 4.13],
+      ["Lay up treasure in heaven.", 0.3, 2.63],
       [
         "But lay up for yourselves treasures in heaven, where neither moth nor rust doth corrupt, and where thieves do not break through nor steal:",
-        5.83,
-        15.0,
+        3.78,
+        12.95,
       ],
-      ["For where your treasure is, there will your heart be also.", 15.42, 19.17],
+      ["For where your treasure is, there will your heart be also.", 13.37, 17.12],
     ],
   },
   {
@@ -244,9 +244,9 @@ export const COMMANDS = [
     do: "Ask: what is first today? Write one line. Breathe. Let secondary things wait one full breath cycle.",
     at: "hill",
     t: [
-      ["Seek God’s kingdom.", 1.8, 3.59],
-      ["But seek ye first the kingdom of God, and his righteousness;", 5.29, 9.59],
-      ["and all these things shall be added unto you.", 10.01, 13.37],
+      ["Seek God’s kingdom.", 0.3, 2.09],
+      ["But seek ye first the kingdom of God, and his righteousness;", 3.24, 7.54],
+      ["and all these things shall be added unto you.", 7.96, 11.32],
     ],
   },
   {
@@ -260,10 +260,10 @@ export const COMMANDS = [
     do: "Unclench the hands. Soften the brow. Replace the verdict with one curious question about their weather.",
     at: "hill",
     t: [
-      ["Judge not.", 1.8, 2.97],
-      ["Judge not, that ye be not judged.", 4.67, 7.45],
-      ["For with what judgment ye judge, ye shall be judged:", 8.2, 12.0],
-      ["and with what measure ye mete, it shall be measured to you again.", 12.42, 16.49],
+      ["Judge not.", 0.3, 1.47],
+      ["Judge not, that ye be not judged.", 2.62, 5.4],
+      ["For with what judgment ye judge, ye shall be judged:", 6.15, 9.95],
+      ["and with what measure ye mete, it shall be measured to you again.", 10.37, 14.44],
     ],
   },
   {
@@ -277,11 +277,11 @@ export const COMMANDS = [
     do: "Name one pearl you have been casting. Bring it back to the chest. Discernment is love with a boundary.",
     at: "hill",
     t: [
-      ["Guard what is holy.", 1.8, 3.63],
+      ["Guard what is holy.", 0.3, 2.13],
       [
         "Give not that which is holy unto the dogs, neither cast ye your pearls before swine, lest they trample them under their feet, and turn again and rend you.",
-        5.33,
-        16.09,
+        3.28,
+        14.04,
       ],
     ],
   },
@@ -296,13 +296,13 @@ export const COMMANDS = [
     do: "Name one true ask in a single sentence. Breathe once. Seek the next honest step only, not the whole answer. Knock by acting once, then wait.",
     at: "hill",
     t: [
-      ["Ask, seek, knock.", 1.8, 3.53],
-      ["Ask, and it shall be given you;", 5.23, 7.45],
-      ["seek, and ye shall find;", 7.87, 9.78],
-      ["knock, and it shall be opened unto you:", 10.2, 12.72],
-      ["For every one that asketh receiveth;", 13.14, 16.16],
-      ["and he that seeketh findeth;", 16.58, 18.88],
-      ["and to him that knocketh it shall be opened.", 19.3, 22.57],
+      ["Ask, seek, knock.", 0.3, 2.03],
+      ["Ask, and it shall be given you;", 3.18, 5.4],
+      ["seek, and ye shall find;", 5.82, 7.73],
+      ["knock, and it shall be opened unto you:", 8.15, 10.67],
+      ["For every one that asketh receiveth;", 11.09, 14.11],
+      ["and he that seeketh findeth;", 14.53, 16.83],
+      ["and to him that knocketh it shall be opened.", 17.25, 20.52],
     ],
   },
   {
@@ -316,13 +316,13 @@ export const COMMANDS = [
     do: "Imagine one person in your day. Ask what you would want if the roles reversed. Do that one thing if you can.",
     at: "hill",
     t: [
-      ["Do unto others.", 1.8, 3.16],
+      ["Do unto others.", 0.3, 1.66],
       [
         "Therefore all things whatsoever ye would that men should do to you, do ye even so to them:",
-        4.86,
-        10.83,
+        2.81,
+        8.78,
       ],
-      ["for this is the law and the prophets.", 11.25, 14.09],
+      ["for this is the law and the prophets.", 9.2, 12.04],
     ],
   },
   {
@@ -336,17 +336,17 @@ export const COMMANDS = [
     do: "Feel the constriction of a harder, truer choice. Breathe into it. Narrowness can be precision, not punishment.",
     at: "hill",
     t: [
-      ["Choose the narrow way.", 1.8, 3.65],
-      ["Enter ye in at the strait gate:", 5.35, 8.1],
+      ["Choose the narrow way.", 0.3, 2.15],
+      ["Enter ye in at the strait gate:", 3.3, 6.05],
       [
         "for wide is the gate, and broad is the way, that leadeth to destruction, and many there be which go in thereat:",
-        8.52,
-        16.43,
+        6.47,
+        14.38,
       ],
       [
         "Because strait is the gate, and narrow is the way, which leadeth unto life, and few there be that find it.",
-        16.85,
-        24.33,
+        14.8,
+        22.28,
       ],
     ],
   },
@@ -361,11 +361,11 @@ export const COMMANDS = [
     do: "Ask: what fruit has this voice produced in my body? Stay with the answer for three breaths before believing more.",
     at: "hill",
     t: [
-      ["Beware of false prophets.", 1.8, 3.94],
+      ["Beware of false prophets.", 0.3, 2.44],
       [
         "Beware of false prophets, which come to you in sheep’s clothing, but inwardly they are ravening wolves.",
-        5.64,
-        12.64,
+        3.59,
+        10.59,
       ],
     ],
   },
@@ -380,11 +380,11 @@ export const COMMANDS = [
     do: "Open the palms. Pray once for help without scripting who it must be. Notice if isolation softens.",
     at: "towns",
     t: [
-      ["Pray for laborers.", 1.8, 3.32],
+      ["Pray for laborers.", 0.3, 1.82],
       [
         "Pray ye therefore the Lord of the harvest, that he will send forth laborers into his harvest.",
-        5.02,
-        11.61,
+        2.97,
+        9.56,
       ],
     ],
   },
@@ -399,9 +399,9 @@ export const COMMANDS = [
     do: "Lengthen the spine. Soften the eyes. Practice wisdom without venom, alert, not attacking.",
     at: "towns",
     t: [
-      ["Be wise as serpents.", 1.8, 3.91],
-      ["Behold, I send you forth as sheep in the midst of wolves:", 5.61, 9.86],
-      ["be ye therefore wise as serpents, and harmless as doves.", 10.28, 14.75],
+      ["Be wise as serpents.", 0.3, 2.41],
+      ["Behold, I send you forth as sheep in the midst of wolves:", 3.56, 7.81],
+      ["be ye therefore wise as serpents, and harmless as doves.", 8.23, 12.7],
     ],
   },
   {
@@ -415,9 +415,9 @@ export const COMMANDS = [
     do: "Place one hand on the sternum. Lengthen the exhale until it outlasts the inhale. Say the command once out loud, once under the breath.",
     at: "towns",
     t: [
-      ["Be not afraid.", 1.8, 3.24],
-      ["And fear not them which kill the body, but are not able to kill the soul:", 4.94, 9.94],
-      ["but rather fear him which is able to destroy both soul and body in hell.", 10.36, 15.88],
+      ["Be not afraid.", 0.3, 1.74],
+      ["And fear not them which kill the body, but are not able to kill the soul:", 2.89, 7.89],
+      ["but rather fear him which is able to destroy both soul and body in hell.", 8.31, 13.83],
     ],
   },
   {
@@ -431,8 +431,8 @@ export const COMMANDS = [
     do: "Close the eyes. Hear the farthest sound, then the nearest. Stay until a quieter signal can arrive.",
     at: "towns",
     t: [
-      ["Hear God’s voice.", 1.8, 3.38],
-      ["He that hath ears to hear, let him hear.", 5.08, 8.07],
+      ["Hear God’s voice.", 0.3, 1.88],
+      ["He that hath ears to hear, let him hear.", 3.03, 6.02],
     ],
   },
   {
@@ -446,10 +446,10 @@ export const COMMANDS = [
     do: "Name one weight you are holding that is not yours to finish today. Set the shoulders down on the exhale. Let the yoke be shared, not performed.",
     at: "towns",
     t: [
-      ["Take my yoke.", 1.8, 3.19],
-      ["Take my yoke upon you, and learn of me;", 4.89, 7.9],
-      ["for I am meek and lowly in heart:", 8.32, 11.17],
-      ["and ye shall find rest unto your souls.", 11.59, 14.6],
+      ["Take my yoke.", 0.3, 1.69],
+      ["Take my yoke upon you, and learn of me;", 2.84, 5.85],
+      ["for I am meek and lowly in heart:", 6.27, 9.12],
+      ["and ye shall find rest unto your souls.", 9.54, 12.55],
     ],
   },
   {
@@ -463,9 +463,9 @@ export const COMMANDS = [
     do: "Breathe into the belly. Honor what can be honored without rewriting the truth. Boundaries can be part of honor.",
     at: "towns",
     t: [
-      ["Honor your parents.", 1.8, 3.47],
-      ["For God commanded, saying, Honor thy father and mother:", 5.17, 8.91],
-      ["and, He that curseth father or mother, let him die the death.", 9.33, 13.49],
+      ["Honor your parents.", 0.3, 1.97],
+      ["For God commanded, saying, Honor thy father and mother:", 3.12, 6.86],
+      ["and, He that curseth father or mother, let him die the death.", 7.28, 11.44],
     ],
   },
   {
@@ -479,11 +479,11 @@ export const COMMANDS = [
     do: "Name the leaven. Smell for it in speech and scroll. Choose one clean ingredient for the next hour.",
     at: "lake",
     t: [
-      ["Beware of leaven.", 1.8, 3.57],
+      ["Beware of leaven.", 0.3, 2.07],
       [
         "Then Jesus said unto them, Take heed and beware of the leaven of the Pharisees and of the Sadducees.",
-        5.27,
-        13.05,
+        3.22,
+        11,
       ],
     ],
   },
@@ -498,11 +498,11 @@ export const COMMANDS = [
     do: "Ask what love requires that ego resists. Make that smaller move. Denial here is redirection, not erasure.",
     at: "north",
     t: [
-      ["Deny yourself.", 1.8, 3.43],
+      ["Deny yourself.", 0.3, 1.93],
       [
         "Then said Jesus unto his disciples, If any man will come after me, let him deny himself, and take up his cross, and follow me.",
-        5.13,
-        14.55,
+        3.08,
+        12.5,
       ],
     ],
   },
@@ -517,12 +517,12 @@ export const COMMANDS = [
     do: "Lower your voice. Soften the gaze. Treat the next vulnerable person, including yourself, as seen.",
     at: "shore",
     t: [
-      ["Do not despise little ones.", 1.8, 4.23],
-      ["Take heed that ye despise not one of these little ones;", 5.93, 10.11],
+      ["Do not despise little ones.", 0.3, 2.73],
+      ["Take heed that ye despise not one of these little ones;", 3.88, 8.06],
       [
         "for I say unto you, That in heaven their angels do always behold the face of my Father which is in heaven.",
-        10.53,
-        18.51,
+        8.48,
+        16.46,
       ],
     ],
   },
@@ -537,13 +537,13 @@ export const COMMANDS = [
     do: "Write the private truth in one sentence. Decide whether today is the day to speak it alone with them.",
     at: "shore",
     t: [
-      ["Go to offenders.", 1.8, 3.36],
+      ["Go to offenders.", 0.3, 1.86],
       [
         "Moreover if thy brother shall trespass against thee, go and tell him his fault between thee and him alone:",
-        5.06,
-        12.38,
+        3.01,
+        10.33,
       ],
-      ["if he shall hear thee, thou hast gained thy brother.", 12.8, 16.59],
+      ["if he shall hear thee, thou hast gained thy brother.", 10.75, 14.54],
     ],
   },
   {
@@ -557,12 +557,12 @@ export const COMMANDS = [
     do: "Look at one desired thing. Ask what weather it is promising to change. Breathe until wanting loosens its grip.",
     at: "road",
     t: [
-      ["Beware of covetousness.", 1.8, 3.93],
-      ["And he said unto them, Take heed, and beware of covetousness:", 5.63, 10.13],
+      ["Beware of covetousness.", 0.3, 2.43],
+      ["And he said unto them, Take heed, and beware of covetousness:", 3.58, 8.08],
       [
         "for a man’s life consisteth not in the abundance of the things which he possesseth.",
-        10.55,
-        16.5,
+        8.5,
+        14.45,
       ],
     ],
   },
@@ -577,9 +577,9 @@ export const COMMANDS = [
     do: "Place a hand on the heart. Say: I release the need to collect today. Forgiveness can come a little at a time.",
     at: "shore",
     t: [
-      ["Forgive.", 1.8, 2.81],
-      ["Jesus saith unto him, I say not unto thee, Until seven times:", 4.51, 9.87],
-      ["but, Until seventy times seven.", 10.29, 12.88],
+      ["Forgive.", 0.3, 1.31],
+      ["Jesus saith unto him, I say not unto thee, Until seven times:", 2.46, 7.82],
+      ["but, Until seventy times seven.", 8.24, 10.83],
     ],
   },
   {
@@ -593,9 +593,9 @@ export const COMMANDS = [
     do: "If paired: one minute of undivided attention. If not: honor the covenant of integrity in your closest bond.",
     at: "road",
     t: [
-      ["Honor marriage.", 1.8, 3.04],
-      ["Wherefore they are no more twain, but one flesh.", 4.74, 8.34],
-      ["What therefore God hath joined together, let not man put asunder.", 9.09, 13.81],
+      ["Honor marriage.", 0.3, 1.54],
+      ["Wherefore they are no more twain, but one flesh.", 2.69, 6.29],
+      ["What therefore God hath joined together, let not man put asunder.", 7.04, 11.76],
     ],
   },
   {
@@ -609,10 +609,10 @@ export const COMMANDS = [
     do: "Do one unnoticed service in the next hour. Let being useful be enough.",
     at: "road",
     t: [
-      ["Be a servant.", 1.8, 3.09],
-      ["But it shall not be so among you:", 4.79, 7.27],
-      ["but whosoever will be great among you, let him be your minister;", 7.69, 12.38],
-      ["And whosoever will be chief among you, let him be your servant.", 12.8, 17.39],
+      ["Be a servant.", 0.3, 1.59],
+      ["But it shall not be so among you:", 2.74, 5.22],
+      ["but whosoever will be great among you, let him be your minister;", 5.64, 10.33],
+      ["And whosoever will be chief among you, let him be your servant.", 10.75, 15.34],
     ],
   },
   {
@@ -626,13 +626,13 @@ export const COMMANDS = [
     do: "Clear one minute. No inputs. Let the body become a quieter room. Prayer can start as atmosphere.",
     at: "temple",
     t: [
-      ["Be a house of prayer.", 1.8, 3.56],
+      ["Be a house of prayer.", 0.3, 2.06],
       [
         "And said unto them, It is written, My house shall be called the house of prayer;",
-        5.26,
-        10.57,
+        3.21,
+        8.52,
       ],
-      ["but ye have made it a den of thieves.", 10.99, 13.44],
+      ["but ye have made it a den of thieves.", 8.94, 11.39],
     ],
   },
   {
@@ -646,11 +646,11 @@ export const COMMANDS = [
     do: "Ask once without apology. Then breathe out, as if the asking itself is an act of trust.",
     at: "olives",
     t: [
-      ["Ask in faith.", 1.8, 3.33],
+      ["Ask in faith.", 0.3, 1.83],
       [
         "And all things, whatsoever ye shall ask in prayer, believing, ye shall receive.",
-        5.03,
-        10.66,
+        2.98,
+        8.61,
       ],
     ],
   },
@@ -665,15 +665,11 @@ export const COMMANDS = [
     do: "Widen the circle in one concrete way today, a message, a meal, a seat, a gift without return.",
     at: "road",
     t: [
-      ["Bring in the poor.", 1.8, 3.42],
-      [
-        "But when thou makest a feast, call the poor, the maimed, the lame, the blind:",
-        5.12,
-        10.75,
-      ],
-      ["And thou shalt be blessed;", 11.17, 13.09],
-      ["for they cannot recompense thee:", 13.51, 16.11],
-      ["for thou shalt be recompensed at the resurrection of the just.", 16.53, 21.16],
+      ["Bring in the poor.", 0.3, 1.92],
+      ["But when thou makest a feast, call the poor, the maimed, the lame, the blind:", 3.07, 8.7],
+      ["And thou shalt be blessed;", 9.12, 11.04],
+      ["for they cannot recompense thee:", 11.46, 14.06],
+      ["for thou shalt be recompensed at the resurrection of the just.", 14.48, 19.11],
     ],
   },
   {
@@ -687,9 +683,9 @@ export const COMMANDS = [
     do: "Sort one obligation into its proper realm. Pay what is owed without giving the soul to it.",
     at: "temple",
     t: [
-      ["Render to Caesar.", 1.8, 3.63],
-      ["Render therefore unto Caesar the things which are Caesar’s;", 5.33, 9.61],
-      ["and unto God the things that are God’s.", 10.03, 12.92],
+      ["Render to Caesar.", 0.3, 2.13],
+      ["Render therefore unto Caesar the things which are Caesar’s;", 3.28, 7.56],
+      ["and unto God the things that are God’s.", 7.98, 10.87],
     ],
   },
   {
@@ -703,11 +699,11 @@ export const COMMANDS = [
     do: "Gather attention to one point: breath, light, or silence. Stay ninety seconds as an act of undivided love.",
     at: "temple",
     t: [
-      ["Love the Lord.", 1.8, 3.21],
+      ["Love the Lord.", 0.3, 1.71],
       [
         "Jesus said unto him, Thou shalt love the Lord thy God with all thy heart, and with all thy soul, and with all thy mind.",
-        4.91,
-        13.77,
+        2.86,
+        11.72,
       ],
     ],
   },
@@ -722,8 +718,8 @@ export const COMMANDS = [
     do: "Choose one concrete nearness: a message, a meal, a minute of undivided attention.",
     at: "temple",
     t: [
-      ["Love your neighbor.", 1.8, 3.31],
-      ["And the second is like unto it, Thou shalt love thy neighbor as thyself.", 5.01, 10.27],
+      ["Love your neighbor.", 0.3, 1.81],
+      ["And the second is like unto it, Thou shalt love thy neighbor as thyself.", 2.96, 8.22],
     ],
   },
   {
@@ -737,11 +733,11 @@ export const COMMANDS = [
     do: "Sit upright. Soften the eyes. Stay present for one full minute without forecasting the hour.",
     at: "olives",
     t: [
-      ["Await my return.", 1.8, 3.62],
-      ["Watch therefore:", 5.32, 6.82],
-      ["for ye know not what hour your Lord doth come.", 7.24, 10.76],
-      ["Therefore be ye also ready:", 11.51, 14.15],
-      ["for in such an hour as ye think not the Son of man cometh.", 14.57, 19.07],
+      ["Await my return.", 0.3, 2.12],
+      ["Watch therefore:", 3.27, 4.77],
+      ["for ye know not what hour your Lord doth come.", 5.19, 8.71],
+      ["Therefore be ye also ready:", 9.46, 12.1],
+      ["for in such an hour as ye think not the Son of man cometh.", 12.52, 17.02],
     ],
   },
   {
@@ -755,13 +751,13 @@ export const COMMANDS = [
     do: "Touch something ordinary, bread, water, a cup. Receive it slowly. Memory can live in the mouth and hands.",
     at: "upper",
     t: [
-      ["Remember me.", 1.8, 2.98],
+      ["Remember me.", 0.3, 1.48],
       [
         "And as they were eating, Jesus took bread, and blessed it, and brake it, and gave it to the disciples, and said, Take, eat;",
-        4.68,
-        13.28,
+        2.63,
+        11.23,
       ],
-      ["this is my body.", 13.7, 15.37],
+      ["this is my body.", 11.65, 13.32],
     ],
   },
   {
@@ -775,9 +771,9 @@ export const COMMANDS = [
     do: "Sit upright. Soften the eyes. Match the breath to a slow count. Watch without scanning for threat, pray without performing certainty.",
     at: "olives",
     t: [
-      ["Watch and pray.", 1.8, 3.29],
-      ["Watch and pray, that ye enter not into temptation:", 4.99, 8.81],
-      ["the spirit indeed is willing, but the flesh is weak.", 9.23, 13.33],
+      ["Watch and pray.", 0.3, 1.79],
+      ["Watch and pray, that ye enter not into temptation:", 2.94, 6.76],
+      ["the spirit indeed is willing, but the flesh is weak.", 7.18, 11.28],
     ],
   },
   {
@@ -791,9 +787,9 @@ export const COMMANDS = [
     do: "Name one person who needs feeding, attention, food, advocacy. Do the smallest nourishing act now.",
     at: "shore",
     t: [
-      ["Feed my sheep.", 1.8, 3.35],
-      ["He saith unto him, Feed my lambs…", 5.05, 7.99],
-      ["He saith unto him, Feed my sheep.", 8.74, 11.49],
+      ["Feed my sheep.", 0.3, 1.85],
+      ["He saith unto him, Feed my lambs…", 3, 5.94],
+      ["He saith unto him, Feed my sheep.", 6.69, 9.44],
     ],
   },
   {
@@ -807,11 +803,11 @@ export const COMMANDS = [
     do: "Touch cool water if you can. Mark a beginning with breath. Initiation can be a private yes before a public rite.",
     at: "mountain",
     t: [
-      ["Baptize my disciples.", 1.8, 4.02],
+      ["Baptize my disciples.", 0.3, 2.52],
       [
         "Go ye therefore, and teach all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Ghost.",
-        5.72,
-        14.48,
+        3.67,
+        12.43,
       ],
     ],
   },
@@ -826,10 +822,10 @@ export const COMMANDS = [
     do: "Choose one command you already know. Practice it for ninety seconds. Teaching starts as living.",
     at: "mountain",
     t: [
-      ["Teach them to obey.", 1.8, 3.78],
-      ["Teaching them to observe all things whatsoever I have commanded you:", 5.48, 10.7],
-      ["and, lo, I am with you alway, even unto the end of the world.", 11.12, 15.86],
-      ["Amen.", 16.61, 17.61],
+      ["Teach them to obey.", 0.3, 2.28],
+      ["Teaching them to observe all things whatsoever I have commanded you:", 3.43, 8.65],
+      ["and, lo, I am with you alway, even unto the end of the world.", 9.07, 13.81],
+      ["Amen.", 14.56, 15.56],
     ],
   },
   {
@@ -843,12 +839,12 @@ export const COMMANDS = [
     do: "Stay seated. Hands open. Do not force energy. Reception is different from striving.",
     at: "upper",
     t: [
-      ["Receive God’s power.", 1.8, 3.75],
-      ["And, behold, I send the promise of my Father upon you:", 5.45, 9.49],
+      ["Receive God’s power.", 0.3, 2.25],
+      ["And, behold, I send the promise of my Father upon you:", 3.4, 7.44],
       [
         "but tarry ye in the city of Jerusalem, until ye be endued with power from on high.",
-        9.91,
-        16.13,
+        7.86,
+        14.08,
       ],
     ],
   },
@@ -863,11 +859,11 @@ export const COMMANDS = [
     do: "Name one person you can walk with, not impress. Send one honest invitation into the world.",
     at: "mountain",
     t: [
-      ["Make disciples.", 1.8, 3.33],
-      ["Go ye therefore, and teach all nations…", 5.03, 8.27],
-      ["Teaching them to observe all things whatsoever I have commanded you:", 9.02, 14.24],
-      ["and, lo, I am with you alway, even unto the end of the world.", 14.66, 19.4],
-      ["Amen.", 20.15, 21.15],
+      ["Make disciples.", 0.3, 1.83],
+      ["Go ye therefore, and teach all nations…", 2.98, 6.22],
+      ["Teaching them to observe all things whatsoever I have commanded you:", 6.97, 12.19],
+      ["and, lo, I am with you alway, even unto the end of the world.", 12.61, 17.35],
+      ["Amen.", 18.1, 19.1],
     ],
   },
 ];

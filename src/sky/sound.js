@@ -15,6 +15,7 @@ export const SOUND = (() => {
     key = "",
     kind = "",
     made = "",
+    near = { src: "", url: "" },
     endAt = 0,
     waiting = false,
     tell = () => {};
@@ -131,8 +132,21 @@ export const SOUND = (() => {
     },
     /** An essay read aloud. It keeps its place when paused. */
     essay: (src, title) => start("essay", src, [{ src, title }]),
+    /** Fetch a reading before it is asked for, so it starts with the tap. */
+    ready(src) {
+      if (near.src === src) return;
+      if (near.url && kind !== "read") URL.revokeObjectURL(near.url);
+      const mine = (near = { src, url: "" });
+      fetch(src)
+        .then((r) => (r.ok ? r.blob() : null))
+        .then((b) => {
+          if (b && near === mine) mine.url = URL.createObjectURL(b);
+        })
+        .catch(() => {});
+    },
     /** One command, read aloud. */
-    read: (src, title) => start("read", src, [{ src, title }]),
+    read: (src, title) =>
+      start("read", src, [{ src: (near.src === src && near.url) || src, title }]),
     pause: () => el && el.pause(),
     /** Where the reading is, in seconds. Zero when something else is playing. */
     place: () => ((kind === "essay" || kind === "read") && queue.length ? el.currentTime || 0 : 0),

@@ -153,12 +153,14 @@ export function commands(ctx) {
       const nowAt = c.at === "temple" ? "in Jerusalem, where the Temple stood" : s[0];
       let at = 0;
       const words = c.t.map(([text, a, b], i) => {
+        // a comma takes a breath, so it counts for more than its letter
         const bits = text.split(" "),
-          len = bits.reduce((q, x) => q + x.length + 1, 0);
+          size = (x) => x.length + (/[,;:]$/.test(x) ? 6 : 1),
+          len = bits.reduce((q, x) => q + size(x), 0);
         let k = 0;
         const out = bits.map((x) => {
           const time = a + ((b - a) * k) / len;
-          k += x.length + 1;
+          k += size(x);
           return `<span data-w="${time.toFixed(2)}">${esc(i ? x : x.replace(/\.$/, ""))}</span>`;
         });
         at = b;
@@ -206,7 +208,8 @@ export function commands(ctx) {
             got()[c.n] ||= +now();
             save();
           };
-          const src = `${host.commands || "/commands/"}${String(c.n).padStart(2, "0")}.mp3`;
+          const src = `${host.commands || "/commands/"}${String(c.n).padStart(2, "0")}.mp3?v=2`;
+          SOUND.ready(src);
           const play = () => {
             heard = false;
             show(0);
