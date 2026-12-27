@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { inWords, readForecast, weatherThere } from "../lib/there.server";
-import { SPOTS, way } from "./commands.js";
+import { ofDay, SPOTS, way } from "./commands.js";
 import { COMMANDS } from "./commandsdata.js";
 
 describe("the commands", () => {
@@ -17,6 +17,10 @@ describe("the commands", () => {
   it("keeps to the house words", () => {
     const all = COMMANDS.map((c) => [c.name, c.hint, c.when, c.do].join(" ")).join(" ");
     expect(all).not.toMatch(/nervous|regulat|somatic|embod|heal|trauma|—|\bhold the breath/i);
+  });
+  it("gives a different one each day until all have come round", () => {
+    const seen = Array.from({ length: 48 }, (_, i) => ofDay(2026, 12, 27 + i).n);
+    expect(new Set(seen).size).toBe(48);
   });
   it("points the right way", () => {
     const w = way(40.6687, -74.1143, 31.778, 35.2354);

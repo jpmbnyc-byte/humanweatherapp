@@ -208,9 +208,10 @@
 }
 .sky-app nav {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, auto);
+  justify-content: space-between;
   border-top: 1px solid var(--line);
-  padding: 4px 10px 10px;
+  padding: 4px 16px 10px;
 }
 .sky-app nav button {
   border: 0;
@@ -1411,4 +1412,29 @@
   .sky-app #hz {
     height: 34vh;
   }
+}
+
+/* today's command, on the home screen */
+.sky-app .today {
+  flex: none;
+  min-height: 58px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 16px;
+  text-align: left;
+  color: inherit;
+  border-color: currentcolor;
+  background: none;
+}
+.sky-app .today span {
+  font-size: 13px;
+  font-weight: 500;
+}
+.sky-app .today b {
+  font:
+    400 23px/1.1 Newsreader,
+    Georgia,
+    serif;
 }

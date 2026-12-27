@@ -8,3 +8,4 @@ export function way(
   la2: number,
   lo2: number,
 ): { miles: number; turn: number };
+export function ofDay(y: number, m: number, d: number): { n: number; name: string };

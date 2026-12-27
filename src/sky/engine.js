@@ -253,7 +253,7 @@ export function mountSky(root, host = {}) {
         h = HOURS[hour(d)],
         m = moon(d);
       const wd = fmt(d, { weekday: "long" });
-      const ask = `<section class="ask"><h1>What is your weather right now?</h1><button class="go" data-go="look">Look in</button><div class="three"><button class="t" data-go="listen">Listen</button>${essay ? '<button class="t" data-go="essay">Essay</button>' : ""}<button class="t" data-go="scripture">Scripture</button><button class="t" data-go="rooms">Rooms</button></div>${soon()}</section>`;
+      const ask = `<section class="ask"><h1>What is your weather right now?</h1><button class="go" data-go="look">Look in</button><button class="today" id="td"><span>Today, from Jesus</span><b>${esc(K.today().name)}</b></button><div class="three"><button class="t" data-go="listen">Listen</button>${essay ? '<button class="t" data-go="essay">Essay</button>' : ""}<button class="t" data-go="scripture">Scripture</button><button class="t" data-go="rooms">Rooms</button></div>${soon()}</section>`;
       if (k === "night") {
         const up = altaz("Moon", d)[1] > 0,
           r = up ? null : rs("Moon", 1, d, 1);
@@ -730,7 +730,7 @@ export function mountSky(root, host = {}) {
         `<a class="door" href="${href}" target="_blank" rel="noopener"><b>${name}</b><span>${line}</span></a>`;
       return {
         skin: skin(),
-        html: `<h1><i>The emotional climate of modern life.</i></h1><p>One question, asked in more than one place. What is your weather right now?</p><section><h2>Where it lives</h2><div class="doors"><button class="door" data-go="rooms"><b>The app</b><span>You are here. The sky, the map, letters and the rooms.</span></button>${door("https://www.humanweather.press/", "The Press", "The essays, in seven series")}${door("https://www.humanweather.press/gospels", "Gospels Live", "The commands of Jesus, spoken aloud")}${door("https://letters.noparade.store/", "Letters", "Paper journals, one for each kind of letter")}</div></section><section class="who"><h2>Who writes it</h2><img src="${host.portrait || "/sky/jean-bobo.jpg"}" alt="Jean Bobo" width="640" height="640"><h3>Jean Bobo</h3><p class="s">Bayonne, New Jersey. Crown Heights, Brooklyn.</p><p>Jean comes from sales operations, a world of pipelines and forecasts. He asks the inner life the same questions business asks of its relationships. How close are we, actually? How direct? How sustained?</p><p>He is a daily Catholic practitioner, and a writer who believes the wellness industry has left out the very people who need it most. Human Weather is built for them.</p></section><a class="b go" href="https://www.humanweather.press/journal" target="_blank" rel="noopener">Read his essays</a><a class="t lk" href="https://www.instagram.com/pbwyworldwide" target="_blank" rel="noopener">@pbwyworldwide on Instagram</a><p class="s">© Jean Bobo 2026. PBWY™</p>`,
+        html: `<h1><i>The emotional climate of modern life.</i></h1><p>One question, asked in more than one place. What is your weather right now?</p><section><h2>Where it lives</h2><div class="doors"><button class="door" data-go="rooms"><b>The app</b><span>You are here. The sky, the map, letters and the rooms.</span></button>${door("https://www.humanweather.press/", "The Press", "The essays, in seven series")}<button class="door" data-go="commands"><b>The commands</b><span>Forty-eight things Jesus told people to do, read aloud</span></button>${door("https://letters.noparade.store/", "Letters", "Paper journals, one for each kind of letter")}</div></section><section class="who"><h2>Who writes it</h2><img src="${host.portrait || "/sky/jean-bobo.jpg"}" alt="Jean Bobo" width="640" height="640"><h3>Jean Bobo</h3><p class="s">Bayonne, New Jersey. Crown Heights, Brooklyn.</p><p>Jean comes from sales operations, a world of pipelines and forecasts. He asks the inner life the same questions business asks of its relationships. How close are we, actually? How direct? How sustained?</p><p>He is a daily Catholic practitioner, and a writer who believes the wellness industry has left out the very people who need it most. Human Weather is built for them.</p></section><a class="b go" href="https://www.humanweather.press/journal" target="_blank" rel="noopener">Read his essays</a><a class="t lk" href="https://www.instagram.com/pbwyworldwide" target="_blank" rel="noopener">@pbwyworldwide on Instagram</a><p class="s">© Jean Bobo 2026. PBWY™</p>`,
       };
     },
     essay() {
@@ -859,6 +859,7 @@ export function mountSky(root, host = {}) {
     part,
     host,
     now,
+    dkey,
     P,
     breath: { orb: R.orb, run: R.breathe },
     state: () => S,
@@ -959,7 +960,7 @@ export function mountSky(root, host = {}) {
       c.fillRect(0, 0, w, h);
       const M = up && pr(...mo),
         R = 32,
-        lim = h - 300,
+        lim = h - 372,
         tags = [];
       c.save();
       c.beginPath();
@@ -1137,6 +1138,7 @@ export function mountSky(root, host = {}) {
       go(e.dataset.go);
     });
     on("#pl", sheet);
+    on("#td", () => K.open(K.today()));
     if (o.after) o.after();
     const tab =
       {
@@ -1146,8 +1148,7 @@ export function mountSky(root, host = {}) {
         scripture: "sky",
         essay: "sky",
         rooms: "sky",
-        commands: "sky",
-        command: "sky",
+        command: "commands",
         about: "sky",
         breathe: "sky",
         pause: "sky",
@@ -1169,7 +1170,7 @@ export function mountSky(root, host = {}) {
     };
     $("#reg").innerHTML =
       `<b>HW</b><i aria-hidden="true">·</i><b>${NAME[v] || cap(v)}</b><span>${HOURS[hour()].room}</span><span>${fmt(now(), { year: "numeric" })}</span>`;
-    $("#nav").innerHTML = ["sky", "look", "write", "almanac"]
+    $("#nav").innerHTML = ["sky", "look", "commands", "write", "almanac"]
       .map(
         (n) => `<button data-n="${n}" ${tab === n ? 'aria-current="page"' : ""}>${cap(n)}</button>`,
       )

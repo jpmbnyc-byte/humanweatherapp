@@ -47,8 +47,11 @@ export function way(la1, lo1, la2, lo2) {
   return { miles: Math.acos(Math.min(1, Math.max(-1, c))) * 3958.8, turn: (turn + 360) % 360 };
 }
 
+/** The command for a calendar day. */
+export const ofDay = (y, m, d) => COMMANDS[((Date.UTC(y, m - 1, d) / 864e5) * 29) % 48];
+
 export function commands(ctx) {
-  const { $, all, on, go, say, save, esc, skin, part, host, now, P, breath } = ctx;
+  const { $, all, on, go, say, save, esc, skin, part, host, now, dkey, P, breath } = ctx;
   const S = () => ctx.state();
   const got = () => (S().cmd ||= {});
   let cur = null,
@@ -60,6 +63,11 @@ export function commands(ctx) {
       e = A.Equator(n, d, o, true, true),
       h = A.Horizon(d, o, e.ra, e.dec, "normal");
     return { az: h.azimuth, alt: h.altitude };
+  };
+  /** One a day, a different one each day for forty-eight days, then round again. */
+  const today = () => {
+    const [m, d, y] = dkey(now()).split("/").map(Number);
+    return ofDay(y, m, d);
   };
   const receive = () => {
     const rest = COMMANDS.filter((c) => !got()[c.n] && c !== cur);
@@ -113,7 +121,7 @@ export function commands(ctx) {
       const listed = COMMANDS.filter((c) => c.at === spot);
       return {
         skin: skin(),
-        html: `<button class="t back" data-go="rooms">All rooms</button><div><h1>The commands</h1><p>Forty-eight things Jesus told people to do, each kept at the place where he said it.</p></div><button class="go" id="one">Receive one</button>${n ? `<p class="s ctr">${n === 48 ? "You have received all forty-eight." : `${n} of 48 received`}</p>` : ""}<div class="row" role="group" aria-label="Show them"><button data-by="place" aria-pressed="${by === "place"}">By place</button><button data-by="now" aria-pressed="${by === "now"}">By the moment</button></div>${
+        html: `<div><h1>The commands</h1><p>Forty-eight things Jesus told people to do, each kept at the place where he said it.</p></div><button class="today" id="td"><span>Today</span><b>${esc(today().name)}</b></button><button class="go" id="one">Receive one</button>${n ? `<p class="s ctr">${n === 48 ? "You have received all forty-eight." : `${n} of 48 received`}</p>` : ""}<div class="row" role="group" aria-label="Show them"><button data-by="place" aria-pressed="${by === "place"}">By place</button><button data-by="now" aria-pressed="${by === "now"}">By the moment</button></div>${
           by === "place"
             ? `${map()}<div id="ls">${spot ? `<h2>${SPOTS[spot][1]}</h2><div class="doors">${listed.map((c) => row(c, c.name, c.ref)).join("")}</div>` : '<p class="s ctr">Tap a name to see what was said there.</p>'}</div>`
             : `<div class="doors">${COMMANDS.map((c) => row(c, c.hint, c.name)).join("")}</div>`
@@ -664,5 +672,5 @@ export function commands(ctx) {
       },
     };
   }
-  return { views: V, forget: () => ((cur = null), (spot = "")) };
+  return { views: V, today, open, forget: () => ((cur = null), (spot = "")) };
 }
