@@ -891,13 +891,86 @@ export function mountSky(root, host = {}) {
     return `<svg class="scene" viewBox="0 232 390 322" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The sun’s path today: up at ${clock(s.rise)}, highest at ${clock(s.noon)}, down at ${clock(s.set)}"><clipPath id="hz"><rect x="-400" y="0" width="1200" height="${H}"/></clipPath><polyline points="${a.join(" ")}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" clip-path="url(#hz)"/><circle cx="${sx}" cy="${sy}" r="${dusk ? 52 : 40}" fill="${dusk ? "#ffd98a" : "#e2401c"}" clip-path="url(#hz)"/><g fill="none" stroke="currentColor" stroke-width="${dusk ? 2.6 : 1.8}" stroke-linecap="round" stroke-linejoin="round">${bay ? `<path d="${SCENE.bridge}"/>` : ""}<path d="M-400 ${H}H800"/></g><path d="${SCENE.sea}" fill="none" stroke="${dusk ? "#7a1f3a" : "#2f55d4"}" stroke-width="2" stroke-linecap="round"/>${dusk ? "" : `${Math.abs(sx - X(+s.noon)) > 92 ? `<text class="lab" x="${X(+s.noon)}" y="${H - 24 - top * q}" text-anchor="middle">Noon, ${clock(s.noon)}</text>` : ""}<text class="lab" x="8" y="438">Up</text><text class="lab" x="8" y="455">${clock(s.rise)}</text>${sx < 285 || sy < 380 ? `<text class="lab" x="382" y="438" text-anchor="end">Down</text><text class="lab" x="382" y="455" text-anchor="end">${clock(s.set)}</text>` : ""}`}</svg>`;
   }
 
+  // A separate modal keeps the underlying sky and its scroll/pan state intact.
+  let panorama = null;
+  function immerse(start, target, camera) {
+    if (panorama) return;
+    const panel = document.createElement("dialog");
+    panorama = panel;
+    panel.className = "sky-window";
+    panel.setAttribute("aria-label", "Immersive sky");
+    panel.innerHTML = `<div class="sky-stage"></div>
+      <div class="sky-tools"><strong></strong><button type="button">Done</button></div>
+      <div class="sky-time"><output></output>
+      <input type="range" min="-720" max="720" step="5" value="0" aria-label="Explore the sky by time">
+      <div><button type="button">Reset</button><button type="button">Details</button></div></div>`;
+    root.append(panel);
+    const lens = { zoom: 1 };
+    const stage = panel.querySelector(".sky-stage");
+    const range = panel.querySelector("input");
+    const [done, reset, details] = panel.querySelectorAll("button");
+    panel.querySelector("strong").textContent = P()[0];
+    let current = start, release, frame;
+    const original = $("#dlg");
+    function inspect(name) {
+      if (original.open) {
+        panel.close();
+        const picker = original.querySelector("select");
+        if (picker) {
+          picker.value = name;
+          picker.dispatchEvent(new Event("change"));
+        }
+        return;
+      }
+      openSky(name, current);
+    }
+    function render() {
+      release?.();
+      release = null;
+      current = new Date(+start + Number(range.value) * 60000);
+      const k = skin(current);
+      panel.dataset.phase = k;
+      const label = fmt(current, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      panel.querySelector("output").textContent = label;
+      range.setAttribute("aria-valuetext", label);
+      if (k === "night") {
+        stage.innerHTML = '<canvas aria-label="Drag to look around the sky"></canvas>';
+        release = stars(current, moon(current), stage.firstChild, inspect, lens.camera || camera, target, lens);
+      } else {
+        const s = sun(current);
+        stage.innerHTML = s.rise && s.set
+          ? dayScene(current, s, k).replaceAll("hz", "wideHorizon")
+          : '<p>Sun altitude ' + Math.round(s.alt) + '°</p>';
+      }
+    }
+    function dispose() {
+      cancelAnimationFrame(frame);
+      release?.();
+      panel.remove();
+      panorama = null;
+    }
+    panel.addEventListener("close", dispose, { once: true });
+    done.onclick = () => panel.close();
+    details.onclick = () => inspect(target || (panel.dataset.phase === "night" ? "Moon" : "Sun"));
+    range.oninput = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(render);
+    };
+    reset.onclick = () => { lens.zoom = 1; lens.camera = null; range.value = "0"; range.oninput(); };
+    panel.showModal();
+    render();
+  }
+
   function openSky(name, d) {
     const id = Object.hasOwn(PLACES, S.place) ? S.place :
       (P()[1] === 40.7128 && P()[2] === -74.006 ? "nyc" : "");
-    explore($("#dlg"), name, d, obs(), P()[0], fmt, id);
+    explore($("#dlg"), name, d, obs(), P()[0], fmt, id, (t, n) => {
+      if (panorama) { $("#dlg").close(); return; }
+      immerse(t, n);
+    });
   }
-  function stars(d, m) {
-    const cv = $("#cv"),
+  function stars(d, m, wide, inspect, camera, target, lens = { zoom: 1 }) {
+    const cv = wide || $("#cv"),
       c = cv.getContext("2d"),
       still = matchMedia("(prefers-reduced-motion: reduce)"),
       lat = P()[1] * D;
@@ -935,6 +1008,11 @@ export function mountSky(root, host = {}) {
       h,
       drag = null,
       touched = false;
+    if (wide) {
+      const focus = target ? altaz(target, d).map(x => x * D) : null;
+      [a0, l0] = camera || (focus && focus[1] > 0 ? focus : up ? mo : [Math.PI, 40 * D]);
+      touched = true;
+    }
     const size = () => {
       const b = cv.getBoundingClientRect(),
         r = Math.min(2, devicePixelRatio || 1);
@@ -947,7 +1025,7 @@ export function mountSky(root, host = {}) {
     const draw = () => {
       const az =
           a0 + (touched || still.matches ? 0 : 9 * D * Math.sin((performance.now() - t0) / 26000)),
-        k = Math.max(w, 340) * 1.02,
+        k = (wide ? Math.max(280, Math.min(w, h)) : Math.max(w, 340)) * 1.02 * lens.zoom,
         sl = Math.sin(l0),
         cl = Math.cos(l0);
       const pr = (z, l) => {
@@ -968,8 +1046,8 @@ export function mountSky(root, host = {}) {
       c.fillRect(0, 0, w, h);
       targets.length = 0;
       const M = up && pr(...mo),
-        R = 32,
-        lim = h - 372,
+        R = 32 * Math.sqrt(lens.zoom),
+        lim = wide ? h - 43 : h - 372,
         tags = [];
       c.save();
       c.beginPath();
@@ -1025,7 +1103,7 @@ export function mountSky(root, host = {}) {
       const free = (x, y, wd) =>
         x > 12 &&
         x + wd < w - 12 &&
-        y > 128 &&
+        y > (wide ? 45 : 128) &&
         y < lim &&
         !used.some((u) => Math.abs(u[1] - y) < 20 && x < u[0] + u[2] + 8 && u[0] < x + wd + 8);
       const tag = (t, x, y, col) => {
@@ -1082,50 +1160,75 @@ export function mountSky(root, host = {}) {
         "northwest",
       ][Math.round(((((az / D) % 360) + 360) % 360) / 45) % 8];
       c.fillStyle = "#c9d2e2";
-      const s = `Facing ${dir}. Tap or drag.`;
+      const s = wide ? `${dir} · ${lens.zoom.toFixed(1)}× · Drag or pinch` : `Facing ${dir} · Tap to expand`;
       c.fillText(s, 22, lim + 22);
     };
     size();
-    addEventListener(
-      "resize",
-      (stars.rs = () => {
-        if (cv.isConnected) {
-          size();
-          draw();
-        }
-      }),
-    );
+    const resize = () => {
+      if (cv.isConnected) { size(); draw(); }
+    };
+    if (!wide) stars.rs = resize;
+    addEventListener("resize", resize);
+    const pointers = new Map();
+    const spread = () => {
+      const [a, b] = pointers.values();
+      return Math.max(1, Math.hypot(a[0]-b[0], a[1]-b[1]));
+    };
+    const magnify = (ratio) => {
+      lens.zoom = Math.max(0.75, Math.min(3, lens.zoom * ratio));
+      draw();
+    };
+    if (wide) cv.onwheel = (event) => {
+      event.preventDefault();
+      magnify(Math.exp(-event.deltaY * 0.002));
+    };
     cv.onpointerdown = (e) => {
       a0 += touched || still.matches ? 0 : 9 * D * Math.sin((performance.now() - t0) / 26000);
       touched = true;
       drag = [e.clientX, e.clientY];
-      tap = drag;
+      pointers.set(e.pointerId, drag);
+      tap = pointers.size === 1 ? drag : null;
       cv.setPointerCapture(e.pointerId);
     };
     cv.onpointermove = (e) => {
-      if (!drag) return;
+      if (!drag || !pointers.has(e.pointerId)) return;
+      const previous = pointers.size === 2 ? spread() : 0;
+      pointers.set(e.pointerId, [e.clientX,e.clientY]);
+      if (pointers.size > 1) {
+        if (wide && previous) magnify(spread()/previous);
+        return;
+      }
       if (tap && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 8) tap = null;
-      a0 -= ((e.clientX - drag[0]) / w) * 1.1;
-      l0 = Math.max(12 * D, Math.min(78 * D, l0 + ((e.clientY - drag[1]) / w) * 1.1));
+      a0 -= ((e.clientX - drag[0]) / w) * 1.1 / lens.zoom;
+      l0 = Math.max(12 * D, Math.min(78 * D, l0 + ((e.clientY - drag[1]) / w) * 1.1 / lens.zoom));
+      if (wide) lens.camera = [a0,l0];
       drag = [e.clientX, e.clientY];
       draw();
     };
-    cv.onpointercancel = () => { drag = tap = null; };
+    cv.onpointercancel = () => { pointers.clear(); drag = tap = null; };
     cv.onpointerup = (e) => {
-      drag = null;
+      pointers.delete(e.pointerId);
+      drag = pointers.values().next().value || null;
       if (!tap) return;
       tap = null;
       const box = cv.getBoundingClientRect();
       const distance = ([, x, y]) => Math.hypot(e.clientX - box.left - x, e.clientY - box.top - y);
       const hit = targets.slice().sort((a, b) => distance(a) - distance(b))[0];
-      if (hit && distance(hit) <= (hit[0] === "Moon" ? 32 : 23)) openSky(hit[0], d);
+      if (hit && distance(hit) <= (hit[0] === "Moon" ? 32 * Math.sqrt(lens.zoom) : 23)) {
+        if (wide) inspect(hit[0]);
+        else openSky(hit[0], d);
+      } else if (!wide) immerse(d, null, up && Math.abs(mo[0]-a0) < 0.18 && Math.abs(mo[1]-l0) < 0.45 ? mo : [a0, l0]);
     };
+    if (wide) {
+      draw();
+      return () => removeEventListener("resize", resize);
+    }
     let lastT = 0;
     const loop = (t) => {
       if (!cv.isConnected) return removeEventListener("resize", stars.rs);
       if (t - lastT > 60) {
         lastT = t;
-        if (!drag) draw();
+        if (!drag && !panorama) draw();
       }
       raf = requestAnimationFrame(loop);
     };
@@ -1135,6 +1238,7 @@ export function mountSky(root, host = {}) {
 
   function go(v, keepOpen) {
     if (gone) return;
+    if (panorama) panorama.close();
     if (v === "reading") v = "conditions";
     if (!V[v]) v = "sky";
     if (v === "conditions" && !S.readings.length) v = "look";
@@ -1147,6 +1251,7 @@ export function mountSky(root, host = {}) {
     if (!same) $("#say").hidden = true;
     view = v;
     cancelAnimationFrame(raf);
+    if (stars.rs) removeEventListener("resize", stars.rs);
     const o = V[v](),
       m = $("#main"),
       y = m.scrollTop;
@@ -1163,6 +1268,18 @@ export function mountSky(root, host = {}) {
     on("#exploreSky", () => openSky(root.dataset.skin === "night" ? "Moon" : "Sun", now()));
     on("#td", () => K.open(K.today()));
     if (o.after) o.after();
+    if (v === "sky") {
+      const image = $("#cv") || $("svg.scene");
+      if (image) {
+        image.setAttribute("role", "button");
+        image.setAttribute("tabindex", "0");
+        image.setAttribute("aria-label", "Expand sky. " + image.getAttribute("aria-label"));
+        if (image.id !== "cv") image.onclick = () => immerse(now());
+        image.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); immerse(now()); }
+        };
+      }
+    }
     const tab =
       {
         conditions: "look",
@@ -1284,13 +1401,13 @@ export function mountSky(root, host = {}) {
       const k = clock(now());
       if (k === mark) return;
       mark = k;
-      if (view === "sky" && !$("#dlg").open && (skin() !== "night" || root.dataset.skin !== skin()))
+      if (view === "sky" && !panorama && !$("#dlg").open && (skin() !== "night" || root.dataset.skin !== skin()))
         go("sky");
     }, 5000),
   ];
   // never redraw under someone who is typing or listening
   const busy = () =>
-    SOUND.on() ||
+    panorama || SOUND.on() ||
     $("#dlg").open ||
     (root.contains(document.activeElement) &&
       /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName));
@@ -1309,11 +1426,11 @@ export function mountSky(root, host = {}) {
         lon,
         zone || (lat === 40.7128 && lon === -74.006 ? "America/New_York" : deviceZone),
       ];
-      if (S.place === "here" && view === "sky" && !$("#dlg").open) go("sky");
+      if (S.place === "here" && view === "sky" && !panorama && !$("#dlg").open) go("sky");
     },
     setEssay(e) {
       essay = e;
-      if (view === "sky" && !$("#dlg").open) go("sky");
+      if (view === "sky" && !panorama && !$("#dlg").open) go("sky");
       else if (wanted === "essay") go("essay");
       wanted = "";
     },
@@ -1327,6 +1444,7 @@ export function mountSky(root, host = {}) {
     dialog: $("#dlg"),
     destroy() {
       gone = true;
+      panorama?.close();
       removeEventListener("hashchange", onHash);
       if (stars.rs) removeEventListener("resize", stars.rs);
       timers.forEach(clearInterval);
