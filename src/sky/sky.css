@@ -1452,7 +1452,57 @@
 .sky-app .observatory input { width: 100%; accent-color: var(--acc); }
 .sky-app .observatory summary { cursor: pointer; }
 .sky-app .observatory .row { display: flex; align-items: center; justify-content: space-between; }
-.sky-app #exploreSky { min-height: 44px; }
+.sky-app #exploreSky {
+  align-self: stretch;
+  justify-content: center;
+  gap: 12px;
+  min-height: 46px;
+  margin-bottom: 6px;
+  color: #fff;
+  background: #ffffff0d;
+  border: 1px solid #ffffff65;
+  border-radius: var(--r);
+  text-decoration: none;
+}
+.sky-app #exploreSky::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+  transform: rotate(45deg);
+}
+.sky-app #exploreSky:focus-visible { outline-color: white; }
+.sky-app #exploreSky:active { background: #ffffff22; }
+.sky-app .ask .three { gap: 6px; }
+.sky-app .ask .three button { min-width: 44px; justify-content: center; }
+@media (max-width: 359px) {
+  .sky-app .ask .three button { font-size: 14px; }
+  .sky-app nav { padding-inline: 10px; }
+  .sky-app nav button { font-size: 11px; letter-spacing: .055em; }
+}
+@media (max-height: 720px) {
+  .sky-app main.sky .ask { gap: 4px; }
+  .sky-app #exploreSky { margin-bottom: 2px; }
+}
+@media (min-height: 501px) {
+  .sky-app .sky-window .sky-time div { gap: 12px; }
+  .sky-app .sky-window .sky-time button {
+    flex: 1;
+    min-height: 46px;
+    text-decoration: none;
+    border-color: currentColor;
+  }
+  .sky-app .sky-window .sky-time button:last-child {
+    background: #14204a;
+    color: white;
+    border-color: transparent;
+  }
+  .sky-app .sky-window[data-phase="night"] .sky-time button:last-child {
+    background: #f4e6bd;
+    color: #10192e;
+  }
+}
 .sky-app #skyReports {
   border-block: 1px solid var(--line);
   display: grid;
