@@ -1085,15 +1085,23 @@
   flex-direction: column;
   gap: 10px;
 }
+.sky-app .who .author {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 8px;
+}
 .sky-app .who img {
-  width: 100%;
+  width: clamp(80px, 25vw, 104px);
   height: auto;
-  border-radius: min(var(--r), 14px);
+  flex: none;
+  border-radius: 50%;
 }
 .sky-app .who h3 {
-  margin: 4px 0 -8px;
+  margin: 0 0 5px;
   font: var(--hw) calc(26px * var(--hs))/1.1 var(--hf);
 }
+.sky-app .who .author .s { font-size: 14px; }
 .sky-app a.lk {
   display: flex;
   align-items: center;
@@ -1453,29 +1461,30 @@
 .sky-app .observatory summary { cursor: pointer; }
 .sky-app .observatory .row { display: flex; align-items: center; justify-content: space-between; }
 .sky-app #exploreSky {
-  align-self: stretch;
+  position: absolute;
+  right: 14px;
+  bottom: calc(100% + 6px);
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.sky-app[data-skin="night"] #exploreSky { bottom: calc(100% - 22px); }
+.sky-app #exploreSky:active { transform: scale(.94); }
+.sky-app main.sky .ask { gap: 8px; padding-bottom: 4px; }
+.sky-app main.sky .ask h1 { font-size: clamp(25px, 7.25vw, 30px); }
+.sky-app .ask .three { gap: 4px; justify-content: space-between; }
+.sky-app .ask .three button {
+  font-size: 15px;
+  font-weight: 500;
+  min-width: 44px;
   justify-content: center;
-  gap: 12px;
-  min-height: 46px;
-  margin-bottom: 6px;
-  color: #fff;
-  background: #ffffff0d;
-  border: 1px solid #ffffff65;
-  border-radius: var(--r);
   text-decoration: none;
 }
-.sky-app #exploreSky::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-top: 1.5px solid;
-  border-right: 1.5px solid;
-  transform: rotate(45deg);
-}
-.sky-app #exploreSky:focus-visible { outline-color: white; }
-.sky-app #exploreSky:active { background: #ffffff22; }
-.sky-app .ask .three { gap: 6px; }
-.sky-app .ask .three button { min-width: 44px; justify-content: center; }
+.sky-app .ask .three button:active { text-decoration: underline; }
 @media (max-width: 359px) {
   .sky-app .ask .three button { font-size: 14px; }
   .sky-app nav { padding-inline: 10px; }
@@ -1483,7 +1492,7 @@
 }
 @media (max-height: 720px) {
   .sky-app main.sky .ask { gap: 4px; }
-  .sky-app #exploreSky { margin-bottom: 2px; }
+  .sky-app main.sky .ask h1 { font-size: 24px; }
 }
 @media (min-height: 501px) {
   .sky-app .sky-window .sky-time div { gap: 12px; }
@@ -1590,4 +1599,11 @@
 .sky-app:is([data-skin="day"],[data-skin="dusk"]) .sky .ask .go {
   background: #f7f9ff;
   color: #14204a;
+}
+
+@media (orientation: landscape) {
+  .sky-app .shell {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
 }

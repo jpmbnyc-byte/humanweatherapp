@@ -18,7 +18,7 @@ const BOOT_SPLASH_CSS = `
 #hw-boot-logo{width:5.5rem;height:5.5rem;border-radius:1.25rem;margin:0 auto 1rem;display:block;box-shadow:0 4px 24px rgba(0,0,0,0.12)}
 #hw-boot-name{margin:0;font-size:1.6rem}#hw-boot-name b{font:500 1rem Archivo,Arial,sans-serif;letter-spacing:0.2em}#hw-boot-name i{margin-left:2px}#hw-boot-name i+b{letter-spacing:0}
 #hw-boot-sub{font-size:1rem;font-style:italic;opacity:0.65;margin:1rem 0 0}
-@media (prefers-color-scheme:dark){#hw-boot{background:#141210;color:#f5f0e8}}
+@media (prefers-color-scheme:dark){#hw-boot{background:#10192e;color:#f5f0e8}}
 `;
 
 function NotFoundComponent() {
@@ -88,9 +88,9 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       {
         name: "viewport",
-        content: "width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes",
+        content: "width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover",
       },
-      { name: "theme-color", content: "#141210" },
+      { name: "theme-color", content: "#10192e" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "Human Weather" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
