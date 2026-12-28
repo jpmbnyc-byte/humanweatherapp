@@ -32,7 +32,7 @@ async function get(url: string) {
   if (!res.ok) throw Error("Feed unavailable");
   return res.json();
 }
-type Sample = { time: number; cloud: number };
+type Sample = { time: number; cloud: number; symbol?: string };
 function forecast(source: string, samples: Sample[]) {
   const hours = samples.filter(
     (s) =>
@@ -78,10 +78,14 @@ async function clouds(id: string) {
       data.properties.timeseries.map(
         (x: {
           time: string;
-          data: { instant: { details: { cloud_area_fraction: number } } };
+          data: {
+            instant: { details: { cloud_area_fraction: number } };
+            next_1_hours?: { summary?: { symbol_code?: string } };
+          };
         }) => ({
           time: Date.parse(x.time),
           cloud: x.data.instant.details.cloud_area_fraction,
+          symbol: x.data.next_1_hours?.summary?.symbol_code,
         }),
       ),
     );

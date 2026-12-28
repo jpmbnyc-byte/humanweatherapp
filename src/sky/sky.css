@@ -38,12 +38,12 @@
   --ht: -0.02em;
 }
 .sky-app[data-skin="dusk"] {
-  --bg: #f06a35;
-  --ink: #2a0d2e;
-  --soft: #43152f;
-  --line: #b8411d;
-  --acc: #2a0d3a;
-  --on: #ffe6c4;
+  --bg: #e4e9f5;
+  --ink: #14204a;
+  --soft: #334465;
+  --line: #9eaec6;
+  --acc: #20365d;
+  --on: #f6f8ff;
 }
 .sky-app[data-skin="night"] {
   --bg: #10192e;
@@ -1487,8 +1487,8 @@
   color: #14204a;
 }
 .sky-app .sky-window[data-phase="dusk"] {
-  background: linear-gradient(#b63b52, #f06a35 42%, #ffd88b);
-  color: #290f29;
+  background: var(--air);
+  color: #14204a;
 }
 .sky-app dialog.sky-window[open] {
   display: grid;
@@ -1523,4 +1523,21 @@
 @media (max-height: 500px) {
   .sky-app .sky-window .sky-time { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
   .sky-app .sky-window output { font-size: 16px; }
+}
+
+/* The palette follows the date being viewed, including the time slider. */
+.sky-app:is([data-skin="day"],[data-skin="dusk"]):has(main.sky),
+.sky-app .sky-window:is([data-phase="day"],[data-phase="dusk"]) {
+  background:
+    radial-gradient(ellipse 92% 35% at 14% 31%, #ffffff20, transparent),
+    linear-gradient(178deg, var(--zenith), var(--air) 43%, var(--water) 78%, var(--air));
+  color: #14204a;
+}
+.sky-app:is([data-skin="day"],[data-skin="dusk"]) main.sky .ask {
+  background: linear-gradient(165deg, #20365d, #17294b);
+  color: #f7f9ff;
+}
+.sky-app:is([data-skin="day"],[data-skin="dusk"]) .sky .ask .go {
+  background: #f7f9ff;
+  color: #14204a;
 }
