@@ -1,3 +1,4 @@
+import { explore } from "./explorer.js";
 import * as A from "astronomy-engine";
 import { SKY } from "./skydata.js";
 import { SCRIPTURE } from "./scripture.js";
@@ -253,7 +254,7 @@ export function mountSky(root, host = {}) {
         h = HOURS[hour(d)],
         m = moon(d);
       const wd = fmt(d, { weekday: "long" });
-      const ask = `<section class="ask"><h1>What is your weather right now?</h1><button class="go" data-go="look">Look in</button><button class="today" id="td"><span>Today, from Jesus</span><b>${esc(K.today().name)}</b></button><div class="three"><button class="t" data-go="listen">Listen</button>${essay ? '<button class="t" data-go="essay">Essay</button>' : ""}<button class="t" data-go="scripture">Scripture</button><button class="t" data-go="rooms">Rooms</button></div>${soon()}</section>`;
+      const ask = `<section class="ask"><h1>What is your weather right now?</h1><button class="go" data-go="look">Look in</button><button class="today" id="td"><span>Today, from Jesus</span><b>${esc(K.today().name)}</b></button><div class="three"><button class="t" data-go="listen">Listen</button>${essay ? '<button class="t" data-go="essay">Essay</button>' : ""}<button class="t" data-go="scripture">Scripture</button><button class="t" data-go="rooms">Rooms</button></div><button class="t" id="exploreSky">Explore the sky →</button>${soon()}</section>`;
       if (k === "night") {
         const up = altaz("Moon", d)[1] > 0,
           r = up ? null : rs("Moon", 1, d, 1);
@@ -890,6 +891,11 @@ export function mountSky(root, host = {}) {
     return `<svg class="scene" viewBox="0 232 390 322" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The sun’s path today: up at ${clock(s.rise)}, highest at ${clock(s.noon)}, down at ${clock(s.set)}"><clipPath id="hz"><rect x="-400" y="0" width="1200" height="${H}"/></clipPath><polyline points="${a.join(" ")}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" clip-path="url(#hz)"/><circle cx="${sx}" cy="${sy}" r="${dusk ? 52 : 40}" fill="${dusk ? "#ffd98a" : "#e2401c"}" clip-path="url(#hz)"/><g fill="none" stroke="currentColor" stroke-width="${dusk ? 2.6 : 1.8}" stroke-linecap="round" stroke-linejoin="round">${bay ? `<path d="${SCENE.bridge}"/>` : ""}<path d="M-400 ${H}H800"/></g><path d="${SCENE.sea}" fill="none" stroke="${dusk ? "#7a1f3a" : "#2f55d4"}" stroke-width="2" stroke-linecap="round"/>${dusk ? "" : `${Math.abs(sx - X(+s.noon)) > 92 ? `<text class="lab" x="${X(+s.noon)}" y="${H - 24 - top * q}" text-anchor="middle">Noon, ${clock(s.noon)}</text>` : ""}<text class="lab" x="8" y="438">Up</text><text class="lab" x="8" y="455">${clock(s.rise)}</text>${sx < 285 || sy < 380 ? `<text class="lab" x="382" y="438" text-anchor="end">Down</text><text class="lab" x="382" y="455" text-anchor="end">${clock(s.set)}</text>` : ""}`}</svg>`;
   }
 
+  function openSky(name, d) {
+    const id = Object.hasOwn(PLACES, S.place) ? S.place :
+      (P()[1] === 40.7128 && P()[2] === -74.006 ? "nyc" : "");
+    explore($("#dlg"), name, d, obs(), P()[0], fmt, id);
+  }
   function stars(d, m) {
     const cv = $("#cv"),
       c = cv.getContext("2d"),
@@ -906,6 +912,8 @@ export function mountSky(root, host = {}) {
         );
       return [az, al];
     };
+    const targets = [];
+    let tap;
     const st = SKY.stars.map(([r, e, g]) => [...hor(r, e), g]).filter((x) => x[1] > 0);
     const ln = SKY.lines.map(([id, q]) => [
       SKY.names[id],
@@ -958,6 +966,7 @@ export function mountSky(root, host = {}) {
       g.addColorStop(1, "#10192e");
       c.fillStyle = g;
       c.fillRect(0, 0, w, h);
+      targets.length = 0;
       const M = up && pr(...mo),
         R = 32,
         lim = h - 372,
@@ -1050,9 +1059,11 @@ export function mountSky(root, host = {}) {
           "#f4e6bd",
         );
       }
+      if (M) targets.push(["Moon", ...M]);
       for (const [n, z, l] of pl) {
         const q = pr(z, l);
         if (!q) continue;
+        targets.push([n, ...q]);
         c.fillStyle = "#ffd9a0";
         c.beginPath();
         c.arc(q[0], q[1], 3.6, 0, 7);
@@ -1071,7 +1082,7 @@ export function mountSky(root, host = {}) {
         "northwest",
       ][Math.round(((((az / D) % 360) + 360) % 360) / 45) % 8];
       c.fillStyle = "#c9d2e2";
-      const s = `Facing ${dir}. Drag to look around.`;
+      const s = `Facing ${dir}. Tap or drag.`;
       c.fillText(s, 22, lim + 22);
     };
     size();
@@ -1088,16 +1099,27 @@ export function mountSky(root, host = {}) {
       a0 += touched || still.matches ? 0 : 9 * D * Math.sin((performance.now() - t0) / 26000);
       touched = true;
       drag = [e.clientX, e.clientY];
+      tap = drag;
       cv.setPointerCapture(e.pointerId);
     };
     cv.onpointermove = (e) => {
       if (!drag) return;
+      if (tap && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 8) tap = null;
       a0 -= ((e.clientX - drag[0]) / w) * 1.1;
       l0 = Math.max(12 * D, Math.min(78 * D, l0 + ((e.clientY - drag[1]) / w) * 1.1));
       drag = [e.clientX, e.clientY];
       draw();
     };
-    cv.onpointerup = cv.onpointercancel = () => (drag = null);
+    cv.onpointercancel = () => { drag = tap = null; };
+    cv.onpointerup = (e) => {
+      drag = null;
+      if (!tap) return;
+      tap = null;
+      const box = cv.getBoundingClientRect();
+      const distance = ([, x, y]) => Math.hypot(e.clientX - box.left - x, e.clientY - box.top - y);
+      const hit = targets.slice().sort((a, b) => distance(a) - distance(b))[0];
+      if (hit && distance(hit) <= (hit[0] === "Moon" ? 32 : 23)) openSky(hit[0], d);
+    };
     let lastT = 0;
     const loop = (t) => {
       if (!cv.isConnected) return removeEventListener("resize", stars.rs);
@@ -1138,6 +1160,7 @@ export function mountSky(root, host = {}) {
       go(e.dataset.go);
     });
     on("#pl", sheet);
+    on("#exploreSky", () => openSky(root.dataset.skin === "night" ? "Moon" : "Sun", now()));
     on("#td", () => K.open(K.today()));
     if (o.after) o.after();
     const tab =
