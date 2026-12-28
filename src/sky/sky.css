@@ -1453,3 +1453,18 @@
 .sky-app .observatory summary { cursor: pointer; }
 .sky-app .observatory .row { display: flex; align-items: center; justify-content: space-between; }
 .sky-app #exploreSky { min-height: 44px; }
+.sky-app #skyReports {
+  border-block: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+  padding: 16px 0;
+}
+.sky-app .observatory a { color: var(--acc); text-decoration: underline; }
+.sky-app #skyReports .s { font-size: 14px; }
+.sky-app .observatory .row:first-child {
+  background: var(--bg);
+  position: sticky;
+  top: -24px;
+  z-index: 2;
+}
+.sky-app .observatory button[hidden] { display: none; }
