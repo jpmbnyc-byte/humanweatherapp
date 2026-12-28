@@ -1,3 +1,4 @@
+import { palette, weatherFor, forecastAt } from "./atmosphere.js";
 import { explore } from "./explorer.js";
 import * as A from "astronomy-engine";
 import { SKY } from "./skydata.js";
@@ -888,7 +889,24 @@ export function mountSky(root, host = {}) {
         ? H - 12 - Math.max(0, s.alt) * q + 64 * Math.min(1, Math.max(0, (4 - s.alt) / 5))
         : H - 12 - s.alt * q,
       bay = Math.hypot(P()[1] - 40.6687, P()[2] + 74.1143) < 0.08;
-    return `<svg class="scene" viewBox="0 232 390 322" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The sun’s path today: up at ${clock(s.rise)}, highest at ${clock(s.noon)}, down at ${clock(s.set)}"><clipPath id="hz"><rect x="-400" y="0" width="1200" height="${H}"/></clipPath><polyline points="${a.join(" ")}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" clip-path="url(#hz)"/><circle cx="${sx}" cy="${sy}" r="${dusk ? 52 : 40}" fill="${dusk ? "#ffd98a" : "#e2401c"}" clip-path="url(#hz)"/><g fill="none" stroke="currentColor" stroke-width="${dusk ? 2.6 : 1.8}" stroke-linecap="round" stroke-linejoin="round">${bay ? `<path d="${SCENE.bridge}"/>` : ""}<path d="M-400 ${H}H800"/></g><path d="${SCENE.sea}" fill="none" stroke="${dusk ? "#7a1f3a" : "#2f55d4"}" stroke-width="2" stroke-linecap="round"/>${dusk ? "" : `${Math.abs(sx - X(+s.noon)) > 92 ? `<text class="lab" x="${X(+s.noon)}" y="${H - 24 - top * q}" text-anchor="middle">Noon, ${clock(s.noon)}</text>` : ""}<text class="lab" x="8" y="438">Up</text><text class="lab" x="8" y="455">${clock(s.rise)}</text>${sx < 285 || sy < 380 ? `<text class="lab" x="382" y="438" text-anchor="end">Down</text><text class="lab" x="382" y="455" text-anchor="end">${clock(s.set)}</text>` : ""}`}</svg>`;
+    return `<svg class="scene" viewBox="0 232 390 322" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The sun’s path today: up at ${clock(s.rise)}, highest at ${clock(s.noon)}, down at ${clock(s.set)}"><defs>
+      <linearGradient id="hzMist" x1="0" y1="0" x2="0" y2="1">
+        <stop stop-color="var(--air)" stop-opacity="0"/>
+        <stop offset=".52" stop-color="var(--air)" stop-opacity=".3"/>
+        <stop offset=".77" stop-color="var(--rim)" stop-opacity=".54"/>
+        <stop offset=".84" stop-color="var(--rim)" stop-opacity=".32"/>
+        <stop offset="1" stop-color="var(--water)" stop-opacity="0"/>
+      </linearGradient>
+      <radialGradient id="hzLight">
+        <stop stop-color="var(--disc)" stop-opacity=".50"/>
+        <stop offset=".4" stop-color="var(--rim)" stop-opacity=".67"/>
+        <stop offset="1" stop-color="var(--rim)" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect x="-2000" y="225" width="4400" height="340" fill="url(#hzMist)"/>
+    <ellipse cx="${sx}" cy="${Math.min(H,sy)}" rx="208" ry="102" fill="url(#hzLight)" opacity="var(--veil)"/>
+    <ellipse cx="${sx}" cy="${H+24}" rx="142" ry="22" fill="url(#hzLight)" opacity="calc(var(--veil) * .44)"/>
+    <clipPath id="hz"><rect x="-400" y="0" width="1200" height="${H}"/></clipPath><polyline points="${a.join(" ")}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" clip-path="url(#hz)"/><circle cx="${sx}" cy="${sy}" r="${40 + 12 * Math.max(0, Math.min(1, (4 - s.alt) / 4))}" fill="var(--disc)" opacity="var(--veil)" clip-path="url(#hz)"/><g fill="none" stroke="currentColor" stroke-width="${dusk ? 2.6 : 1.8}" stroke-linecap="round" stroke-linejoin="round">${bay ? `<path d="${SCENE.bridge}"/>` : ""}<path d="M-400 ${H}H800"/></g><path d="${SCENE.sea}" fill="none" stroke="#456796" stroke-width="2" stroke-linecap="round"/>${dusk ? "" : `${Math.abs(sx - X(+s.noon)) > 92 ? `<text class="lab" x="${X(+s.noon)}" y="${H - 24 - top * q}" text-anchor="middle">Noon, ${clock(s.noon)}</text>` : ""}<text class="lab" x="8" y="438">Up</text><text class="lab" x="8" y="455">${clock(s.rise)}</text>${sx < 285 || sy < 380 ? `<text class="lab" x="382" y="438" text-anchor="end">Down</text><text class="lab" x="382" y="455" text-anchor="end">${clock(s.set)}</text>` : ""}`}</svg>`;
   }
 
   // A separate modal keeps the underlying sky and its scroll/pan state intact.
@@ -930,6 +948,8 @@ export function mountSky(root, host = {}) {
       current = new Date(+start + Number(range.value) * 60000);
       const k = skin(current);
       panel.dataset.phase = k;
+      panel.dataset.instant = +current;
+      tone(panel,current);
       const label = fmt(current, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
       panel.querySelector("output").textContent = label;
       range.setAttribute("aria-valuetext", label);
@@ -961,9 +981,38 @@ export function mountSky(root, host = {}) {
     render();
   }
 
+  function forecastId() {
+    if (Object.hasOwn(PLACES, S.place)) return S.place;
+    const [,lat,lon] = P();
+    const nearby = Object.keys(PLACES).find(k => Math.hypot(PLACES[k][1]-lat,PLACES[k][2]-lon)<0.035);
+    return nearby || (Math.hypot(lat-40.7128,lon+74.006)<0.035?"nyc":"");
+  }
+  let skyWeather = null, weatherPlace = null, skyDate;
+  function tone(node,d) {
+    const s = sun(d);
+    // Blend across local solar noon rather than switching by wall-clock hour.
+    const weight = Math.max(0, Math.min(1, 0.5 + (d-s.noon)/7200000));
+    const {colors,veil,night} = palette(s.alt,weight,forecastAt(skyWeather,d));
+    ["zenith","air","rim","water","disc"].forEach((key,i)=>node.style.setProperty("--"+key,colors[i]));
+    node.style.setProperty("--veil",veil);
+    node.style.setProperty("--night-air",night);
+
+  }
+  function updateAtmosphere(d) {
+    skyDate=d;
+    const id=forecastId();
+    if(weatherPlace!==id){skyWeather=null;weatherPlace=id;}
+    tone(root,d);
+    weatherFor(id).then(f=>{
+      if(gone||weatherPlace!==id||skyDate!==d||f===skyWeather)return;
+      skyWeather=f;
+      tone(root,d);
+      tint();
+      if(panorama)tone(panorama,new Date(Number(panorama.dataset.instant)));
+    });
+  }
   function openSky(name, d) {
-    const id = Object.hasOwn(PLACES, S.place) ? S.place :
-      (P()[1] === 40.7128 && P()[2] === -74.006 ? "nyc" : "");
+    const id = forecastId();
     explore($("#dlg"), name, d, obs(), P()[0], fmt, id, (t, n) => {
       if (panorama) { $("#dlg").close(); return; }
       immerse(t, n);
@@ -1040,7 +1089,7 @@ export function mountSky(root, host = {}) {
       };
       const g = c.createLinearGradient(0, 0, 0, h);
       g.addColorStop(0, "#0a101f");
-      g.addColorStop(0.6, "#13203a");
+      g.addColorStop(0.55, (wide ? panorama : root)?.style.getPropertyValue("--night-air") || "#13203a");
       g.addColorStop(1, "#10192e");
       c.fillStyle = g;
       c.fillRect(0, 0, w, h);
@@ -1257,6 +1306,7 @@ export function mountSky(root, host = {}) {
       y = m.scrollTop;
     m.className = o.cls || "";
     root.dataset.skin = o.skin;
+    if (v === "sky") updateAtmosphere(now());
     tint();
     m.innerHTML = o.html;
     m.scrollTop = same ? y : 0;
@@ -1326,7 +1376,10 @@ export function mountSky(root, host = {}) {
   $("#brand").onclick = () => go("about");
   const tint = () => {
     const t = document.querySelector("meta[name=theme-color]");
-    if (t) t.content = getComputedStyle(root).getPropertyValue("--bg").trim();
+    if (t) {
+      const key = view === "sky" && root.dataset.skin !== "night" ? "--zenith" : "--bg";
+      t.content = getComputedStyle(root).getPropertyValue(key).trim();
+    }
   };
   function sheet() {
     const g = $("#dlg");
@@ -1401,6 +1454,7 @@ export function mountSky(root, host = {}) {
       const k = clock(now());
       if (k === mark) return;
       mark = k;
+      if(view==="sky" && !panorama && root.dataset.skin==="night")updateAtmosphere(now());
       if (view === "sky" && !panorama && !$("#dlg").open && (skin() !== "night" || root.dataset.skin !== skin()))
         go("sky");
     }, 5000),
