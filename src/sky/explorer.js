@@ -34,6 +34,7 @@ export function explore(
   place,
   fmt,
   placeId = "",
+  expand,
 ) {
   const q = (s) => dialog.querySelector(s);
   const stamp = (d) =>
@@ -209,6 +210,16 @@ export function explore(
     q("#trail").setAttribute("d", path);
     q("#daylight").innerHTML = stops;
     paint();
+  }
+  if (expand) {
+    const graphic = q("svg");
+    graphic.setAttribute("role", "button");
+    graphic.setAttribute("tabindex", "0");
+    graphic.setAttribute("aria-label", "Open the sky at this time. " + graphic.getAttribute("aria-label"));
+    graphic.onclick = () => { stop(); expand(when(+slider.value), select.value); };
+    graphic.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); graphic.onclick(); }
+    };
   }
   select.onchange = chart;
   slider.oninput = () => {
