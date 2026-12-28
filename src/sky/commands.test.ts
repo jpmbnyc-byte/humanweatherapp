@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { inWords, readForecast, weatherThere } from "../lib/there.server";
-import { ofDay, SPOTS, way } from "./commands.js";
+import { ofDay, READERS, SPOTS, way } from "./commands.js";
 import { COMMANDS } from "./commandsdata.js";
 
 describe("the commands", () => {
@@ -10,8 +10,11 @@ describe("the commands", () => {
     for (const c of COMMANDS) {
       expect(SPOTS[c.at], c.name).toBeTruthy();
       expect(existsSync(`public/commands/${String(c.n).padStart(2, "0")}.mp3`)).toBe(true);
-      const ends = c.t.flatMap((x) => [x[1], x[2]] as number[]);
-      expect(ends).toEqual([...ends].sort((a, b) => a - b));
+      // a time for every word, in order, starting right after the tap
+      expect(c.w, c.name).toHaveLength(c.verse.split(" ").length);
+      expect([...c.w, c.end]).toEqual([...c.w, c.end].sort((a, b) => a - b));
+      expect(c.w[0]).toBeLessThan(0.6);
+      expect(READERS[c.book], c.name).toBeTruthy();
     }
   });
   it("keeps to the house words", () => {
