@@ -1095,7 +1095,7 @@
   width: clamp(80px, 25vw, 104px);
   height: auto;
   flex: none;
-  border-radius: 50%;
+  filter: url("#author-paper");
 }
 .sky-app .who h3 {
   margin: 0 0 5px;
