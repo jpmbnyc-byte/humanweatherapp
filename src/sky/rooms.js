@@ -172,6 +172,7 @@ export function rooms(ctx) {
         skin: skin(),
         html: `<h1>Rooms</h1><div class="doors">${[
           row("listen", h.room, "Music for the hour you are in"),
+          row("commands", "The commands", "Forty-eight, each where Jesus said it"),
           row("breathe", "Breathe", "One, three or five minutes"),
           row("pause", h.prayer + " pause", "Three breaths and a verse"),
           row("tones", "Tones", "One steady note, or two close together"),
@@ -525,6 +526,8 @@ export function rooms(ctx) {
 
   return {
     views: V,
+    orb,
+    breathe,
     player,
     left,
     failed,

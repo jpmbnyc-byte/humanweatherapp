@@ -15,7 +15,7 @@ export const Route = createFileRoute("/")({
         content:
           "What is your weather right now? Mark what you notice, read it back, and find somewhere quiet to go with it.",
       },
-      { property: "og:title", content: "Human Weather" },
+      { property: "og:title", content: "Introducing HW Social v2" },
       {
         property: "og:description",
         content:

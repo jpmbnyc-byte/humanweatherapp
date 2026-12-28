@@ -100,20 +100,23 @@ export const Route = createRootRoute({
         content: "What is your weather right now?",
       },
       { name: "author", content: "Human Weather" },
-      { property: "og:title", content: "Human Weather" },
+      { property: "og:title", content: "Introducing HW Social v2" },
       {
         property: "og:description",
         content: "What is your weather right now?",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: "Human Weather" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Introducing HW Social v2" },
       {
         name: "twitter:description",
         content: "What is your weather right now?",
       },
-      { property: "og:image", content: "/icon-512.png" },
-      { name: "twitter:image", content: "/icon-512.png" },
+      { property: "og:image", content: "https://humanweather.social/hw-social-v2.png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Introducing HW Social Version 2. What is your weather right now?" },
+      { name: "twitter:image", content: "https://humanweather.social/hw-social-v2.png" },
     ],
     links: [
       {

@@ -5,6 +5,7 @@ import { SOUND } from "./sound.js";
 import { find, groupOf, LEAN, nearest, pressureOf, windOf } from "./words.js";
 import { pressureMap } from "./pressure.js";
 import { rooms } from "./rooms.js";
+import { commands } from "./commands.js";
 
 const D = Math.PI / 180;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
@@ -252,7 +253,7 @@ export function mountSky(root, host = {}) {
         h = HOURS[hour(d)],
         m = moon(d);
       const wd = fmt(d, { weekday: "long" });
-      const ask = `<section class="ask"><h1>What is your weather right now?</h1><button class="go" data-go="look">Look in</button><div class="three"><button class="t" data-go="listen">Listen</button>${essay ? '<button class="t" data-go="essay">Essay</button>' : ""}<button class="t" data-go="scripture">Scripture</button><button class="t" data-go="rooms">Rooms</button></div>${soon()}</section>`;
+      const ask = `<section class="ask"><h1>What is your weather right now?</h1><button class="go" data-go="look">Look in</button><button class="today" id="td"><span>Today, from Jesus</span><b>${esc(K.today().name)}</b></button><div class="three"><button class="t" data-go="listen">Listen</button>${essay ? '<button class="t" data-go="essay">Essay</button>' : ""}<button class="t" data-go="scripture">Scripture</button><button class="t" data-go="rooms">Rooms</button></div>${soon()}</section>`;
       if (k === "night") {
         const up = altaz("Moon", d)[1] > 0,
           r = up ? null : rs("Moon", 1, d, 1);
@@ -715,7 +716,7 @@ export function mountSky(root, host = {}) {
         p = L[psalm] || L[0];
       return {
         skin: skin(),
-        html: `<h1>Scripture for ${h.key === "midday" ? "midday" : "the " + h.key}</h1><div class="chips">${L.map((x, i) => `<button data-p="${i}" aria-pressed="${x === p}">${x.ref}</button>`).join("")}</div><div class="vs">${p.v.map(([n, t]) => `<p style="margin-bottom:12px"><sup>${n}</sup>${esc(t)}</p>`).join("")}</div><p class="s">King James Version</p><button class="go" data-go="write">Write back</button><button class="t" data-go="bible">Open the whole Bible</button>`,
+        html: `<h1>Scripture for ${h.key === "midday" ? "midday" : "the " + h.key}</h1><div class="chips">${L.map((x, i) => `<button data-p="${i}" aria-pressed="${x === p}">${x.ref}</button>`).join("")}</div><div class="vs">${p.v.map(([n, t]) => `<p style="margin-bottom:12px"><sup>${n}</sup>${esc(t)}</p>`).join("")}</div><p class="s">King James Version</p><button class="go" data-go="write">Write back</button><button class="t" data-go="commands">The commands of Jesus</button><button class="t" data-go="bible">Open the whole Bible</button>`,
         after() {
           on("[data-p]", (e) => {
             psalm = +e.dataset.p;
@@ -729,7 +730,7 @@ export function mountSky(root, host = {}) {
         `<a class="door" href="${href}" target="_blank" rel="noopener"><b>${name}</b><span>${line}</span></a>`;
       return {
         skin: skin(),
-        html: `<h1><i>The emotional climate of modern life.</i></h1><p>One question, asked in more than one place. What is your weather right now?</p><section><h2>Where it lives</h2><div class="doors"><button class="door" data-go="rooms"><b>The app</b><span>You are here. The sky, the map, letters and the rooms.</span></button>${door("https://www.humanweather.press/", "The Press", "The essays, in seven series")}${door("https://www.humanweather.press/gospels", "Gospels Live", "The commands of Jesus, spoken aloud")}${door("https://letters.noparade.store/", "Letters", "Paper journals, one for each kind of letter")}</div></section><section class="who"><h2>Who writes it</h2><img src="${host.portrait || "/sky/jean-bobo.jpg"}" alt="Jean Bobo" width="640" height="640"><h3>Jean Bobo</h3><p class="s">Bayonne, New Jersey. Crown Heights, Brooklyn.</p><p>Jean comes from sales operations, a world of pipelines and forecasts. He asks the inner life the same questions business asks of its relationships. How close are we, actually? How direct? How sustained?</p><p>He is a Christian, a believer in Christ who was raised Catholic. He is also a writer who thinks the wellness industry has left out the very people who need it most. Human Weather is built for them.</p></section><a class="b go" href="https://www.humanweather.press/journal" target="_blank" rel="noopener">Read his essays</a><a class="t lk" href="https://www.instagram.com/pbwyworldwide" target="_blank" rel="noopener">@pbwyworldwide on Instagram</a><p class="s">© Jean Bobo 2026. PBWY™</p>`,
+        html: `<h1><i>The emotional climate of modern life.</i></h1><p>One question, asked in more than one place. What is your weather right now?</p><section><h2>Where it lives</h2><div class="doors"><button class="door" data-go="rooms"><b>The app</b><span>You are here. The sky, the map, letters and the rooms.</span></button>${door("https://www.humanweather.press/", "The Press", "The essays, in seven series")}<button class="door" data-go="commands"><b>The commands</b><span>Forty-eight things Jesus told people to do, read aloud</span></button>${door("https://letters.noparade.store/", "Letters", "Paper journals, one for each kind of letter")}</div></section><section class="who"><h2>Who writes it</h2><img src="${host.portrait || "/sky/jean-bobo.jpg"}" alt="Jean Bobo" width="640" height="640"><h3>Jean Bobo</h3><p class="s">Bayonne, New Jersey. Crown Heights, Brooklyn.</p><p>Jean comes from sales operations, a world of pipelines and forecasts. He asks the inner life the same questions business asks of its relationships. How close are we, actually? How direct? How sustained?</p><p>He is a Christian, a believer in Christ who was raised Catholic. He is also a writer who thinks the wellness industry has left out the very people who need it most. Human Weather is built for them.</p></section><a class="b go" href="https://www.humanweather.press/journal" target="_blank" rel="noopener">Read his essays</a><a class="t lk" href="https://www.instagram.com/pbwyworldwide" target="_blank" rel="noopener">@pbwyworldwide on Instagram</a><p class="s">© Jean Bobo 2026. PBWY™</p>`,
       };
     },
     essay() {
@@ -791,7 +792,7 @@ export function mountSky(root, host = {}) {
       const extra = (host.memberExtra && host.memberExtra()) || "";
       const top = M.active
         ? `<h1>You are a member</h1><p>${M.lifetime ? "For good." : M.until ? `Everything here is open until ${esc(M.until)}.` : "Everything here is open."}</p>`
-        : `${M.trialEnds ? `<h1>Your free week</h1><p>Everything is open until ${esc(M.trialEnds)}. There is no card on file, and nothing is charged when it ends.</p>` : "<h1>Keep every letter</h1>"}<h2>Always free</h2>${list(["The sky where you are", "Looking in, and the conditions", "Scripture for the hour", "Your first letter, and every letter you have already kept", "The whole Bible, the walks and your Daymarks"])}<h2>With membership</h2>${list(["As many letters as you want to keep", "The four music rooms", "Breath, tones and color", "The morning, midday and evening pause", "The Almanac’s reminder to read an old letter again", ...(extra ? [extra] : [])])}<div class="card"><h2>${esc(M.price)} a year</h2><p>One payment. It does not renew by itself.</p></div><button class="go" id="buy">Become a member</button><p class="s">With every essay at <a href="https://humanweather.press/subscribe">Human Weather Press</a>, $96 a year.</p>`;
+        : `${M.trialEnds ? `<h1>Your free week</h1><p>Everything is open until ${esc(M.trialEnds)}. There is no card on file, and nothing is charged when it ends.</p>` : "<h1>Keep every letter</h1>"}<h2>Always free</h2>${list(["The sky where you are", "Looking in, and the conditions", "Scripture for the hour", "Your first letter, and every letter you have already kept", "The commands of Jesus and the whole Bible", "The walks and your Daymarks"])}<h2>With membership</h2>${list(["As many letters as you want to keep", "The four music rooms", "Breath, tones and color", "The morning, midday and evening pause", "The Almanac’s reminder to read an old letter again", ...(extra ? [extra] : [])])}<div class="card"><h2>${esc(M.price)} a year</h2><p>One payment. It does not renew by itself.</p></div><button class="go" id="buy">Become a member</button><p class="s">With every essay at <a href="https://humanweather.press/subscribe">Human Weather Press</a>, $96 a year.</p>`;
       return {
         skin: skin(),
         html: `${top}${acct}${!M.active && host.redeem ? '<form id="code" class="row" style="grid-template-columns:1fr auto;grid-auto-flow:row"><input id="cd" aria-label="Access code" placeholder="Access code" autocomplete="off" autocapitalize="characters" maxlength="24"><button>Use it</button></form>' : ""}<button class="t" data-go="rooms">See the rooms</button><p class="s" style="font-size:14px">The music is ours, played on the <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">FluidR3 instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noopener">CC BY 3.0</a>.</p>`,
@@ -846,7 +847,24 @@ export function mountSky(root, host = {}) {
       go("write", true);
     },
   });
-  Object.assign(V, R.views);
+  const K = commands({
+    $,
+    all,
+    on,
+    go,
+    say,
+    save,
+    esc,
+    skin,
+    part,
+    host,
+    now,
+    dkey,
+    P,
+    breath: { orb: R.orb, run: R.breathe },
+    state: () => S,
+  });
+  Object.assign(V, R.views, K.views);
   SOUND.listen(() => {
     if (gone) return;
     if (view === "listen" || view === "tones") go(view);
@@ -942,7 +960,7 @@ export function mountSky(root, host = {}) {
       c.fillRect(0, 0, w, h);
       const M = up && pr(...mo),
         R = 32,
-        lim = h - 300,
+        lim = h - 372,
         tags = [];
       c.save();
       c.beginPath();
@@ -1120,6 +1138,7 @@ export function mountSky(root, host = {}) {
       go(e.dataset.go);
     });
     on("#pl", sheet);
+    on("#td", () => K.open(K.today()));
     if (o.after) o.after();
     const tab =
       {
@@ -1129,6 +1148,7 @@ export function mountSky(root, host = {}) {
         scripture: "sky",
         essay: "sky",
         rooms: "sky",
+        command: "commands",
         about: "sky",
         breathe: "sky",
         pause: "sky",
@@ -1141,10 +1161,16 @@ export function mountSky(root, host = {}) {
         member: "almanac",
       }[v] || v;
     // the index line, as on the Press: where you are, then the hour you are in
-    const NAME = { where: "Look", daymark: "Daymarks", member: "Membership", breathe: "Breathe" };
+    const NAME = {
+      where: "Look",
+      daymark: "Daymarks",
+      member: "Membership",
+      breathe: "Breathe",
+      command: "Commands",
+    };
     $("#reg").innerHTML =
       `<b>HW</b><i aria-hidden="true">·</i><b>${NAME[v] || cap(v)}</b><span>${HOURS[hour()].room}</span><span>${fmt(now(), { year: "numeric" })}</span>`;
-    $("#nav").innerHTML = ["sky", "look", "write", "almanac"]
+    $("#nav").innerHTML = ["sky", "look", "commands", "write", "almanac"]
       .map(
         (n) => `<button data-n="${n}" ${tab === n ? 'aria-current="page"' : ""}>${cap(n)}</button>`,
       )
@@ -1210,6 +1236,7 @@ export function mountSky(root, host = {}) {
         at = null;
         if (host.wipe) host.wipe();
         R.forget();
+        K.forget();
         save();
         g.close();
         go("sky");

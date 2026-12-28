@@ -57,6 +57,10 @@ export type SkyHost = {
   checkout?: () => void;
   redeem?: (code: string) => Promise<{ ok: boolean; message: string }>;
   /** Daymarks made on the earlier map, still on this phone. */
+  /** The weather now at one of the places the commands were given. */
+  there?: (
+    at: string,
+  ) => Promise<{ f: number; words: string; cloud: number; rain: boolean } | null>;
   oldMarks?: () => Promise<
     { date: Date; name: string; draw: (cv: HTMLCanvasElement, w?: number, h?: number) => void }[]
   >;
