@@ -1,3 +1,4 @@
+import { attachFeeds, clearest } from "./conditions.js";
 import * as A from "astronomy-engine";
 
 const names = [
@@ -25,7 +26,15 @@ export function reading(body, date, observer) {
   return { azimuth, altitude, sun, other, distance };
 }
 
-export function explore(dialog, body, date, observer, place, fmt) {
+export function explore(
+  dialog,
+  body,
+  date,
+  observer,
+  place,
+  fmt,
+  placeId = "",
+) {
   const q = (s) => dialog.querySelector(s);
   const stamp = (d) =>
     fmt(d, {
@@ -43,6 +52,8 @@ export function explore(dialog, body, date, observer, place, fmt) {
  <svg viewBox="0 0 320 180" role="img" aria-label="Altitude over the next twelve hours. Shading shows daylight.">
  <defs><linearGradient id="daylight"></linearGradient></defs>
  <rect width="320" height="146" fill="url(#daylight)"/>
+ <g id="atmosphere"></g>
+ <g id="cloudLayer"></g>
  <g stroke="currentColor" opacity=".24" stroke-dasharray="3 4"><path d="M0 14H320M0 47H320M0 113H320"/></g>
  <path stroke="currentColor" opacity=".6" d="M0 80H320"/>
  <g fill="currentColor" font-size="11"><text x="4" y="11">+90°</text><text x="4" y="76">Horizon</text><text x="4" y="144">−90°</text>
@@ -53,8 +64,16 @@ export function explore(dialog, body, date, observer, place, fmt) {
  <input aria-label="Minutes from selected time" type="range" min="0" max="720" value="0" step="5">
  <div class="row"><button class="t" id="run">Play 12 hours</button><button class="t" id="reset">Reset</button></div>
  <div class="row"><strong id="height"></strong><span id="bearing"></span></div>
- <button class="t" id="peak"></button><p id="guide"></p><p class="s" id="other"></p>
- <details><summary>How this works</summary><p class="s">Calculated on this device with Astronomy Engine. The line follows the selected object. Warm shading marks daylight. Bearings use true north. Highest points use 15-minute samples in this window. After dark starts when the Sun is 6° below the horizon. Terrain, clouds and light pollution are not included.</p></details></div>`;
+ <div class="s"><span id="skyForecast">Checking cloud cover…</span> <a target="_blank" rel="noopener noreferrer" id="cloudSource"></a></div>
+ <button class="t" id="clearTime" hidden></button><button class="t" id="peak"></button><p id="guide"></p><p class="s" id="other"></p>
+ <section id="skyReports">
+ <div class="s">Annual meteor guide</div><strong id="shower"></strong>
+ <p class="s">Typical peak dates vary. <a href="https://www.amsmeteors.org/meteor-showers/meteor-shower-calendar/" target="_blank" rel="noopener noreferrer">Check this year’s calendar ↗</a></p>
+ <div class="s">Latest reports · independent of replay</div>
+ <p id="solar"></p><p class="s">NOAA GOES · Solar activity</p>
+ <p id="fire"></p><p class="s">NASA/JPL · Reports may be delayed</p>
+ </section>
+ <details><summary>How this works</summary><p class="s">Calculated on this device with Astronomy Engine. The line follows the selected object. Warm shading marks daylight. Bearings use true north. Highest points use 15-minute samples in this window. After dark starts when the Sun is 6° below the horizon. Cool shading shows forecast cloud cover where available. Clouds do not change the altitude calculation. Terrain and light pollution are excluded. Clearest sample compares 15-minute steps after dark, at least 10° up with ≤65% cloud. Weather for named places uses meteoblue or MET Norway (CC BY 4.0), rounded to percentages.</p></details></div>`;
   const select = q("select"),
     slider = q("input"),
     play = q("#run");
@@ -62,6 +81,38 @@ export function explore(dialog, body, date, observer, place, fmt) {
   q("#siteName").textContent = place;
   const when = (t) => new Date(+date + t * 60000);
   const y = (h) => 80 - (h * 66) / 90;
+  let forecast;
+  const showWeather = attachFeeds(
+    dialog,
+    placeId,
+    stamp,
+    date,
+    when,
+    (data) => {
+      forecast = data;
+      updateChoice();
+    },
+  );
+  let samples = [];
+  function updateChoice() {
+    const best = clearest(samples, forecast);
+    const link = q("#clearTime");
+    link.hidden = !best;
+    link.textContent = best
+      ? "Clearest · " +
+        stamp(best.date) +
+        " · " +
+        Math.round(best.cloud) +
+        "% cloud"
+      : "";
+    link.onclick = () => {
+      if (best) {
+        stop();
+        slider.value = best.minute;
+        paint();
+      }
+    };
+  }
   let timer;
   function stop() {
     clearInterval(timer);
@@ -73,6 +124,7 @@ export function explore(dialog, body, date, observer, place, fmt) {
       d = when(t),
       n = select.value;
     const { azimuth, altitude, sun, other, distance } = reading(n, d, observer);
+    showWeather(d);
     const x = 6 + (t / 720) * 308;
     q("#cursor").setAttribute("d", "M" + x + " 0V146");
     q("#bodyDot").setAttribute("cx", x);
@@ -107,10 +159,22 @@ export function explore(dialog, body, date, observer, place, fmt) {
   function chart() {
     stop();
     let peak = null;
+    samples = [];
+    let stars = "";
     let path = "",
       stops = "";
     for (let i = 0; i <= 48; i++) {
       const a = reading(select.value, when(i * 15), observer);
+      samples.push({ ...a, date: when(i * 15), minute: i * 15 });
+      if (a.sun < -6)
+        stars +=
+          '<circle cx="' +
+          (6 + (i * 308) / 48) +
+          '" cy="' +
+          (7 + ((i * 37) % 64)) +
+          '" r="' +
+          (i % 5 === 0 ? 1.2 : 0.6) +
+          '" opacity=".48" fill="currentColor"/>';
       if (
         (select.value === "Sun" || a.sun < -6) &&
         a.altitude > 0 &&
@@ -126,6 +190,8 @@ export function explore(dialog, body, date, observer, place, fmt) {
         (a.sun > 0 ? 0.28 : 0) +
         '"/>';
     }
+    q("#atmosphere").innerHTML = stars;
+    updateChoice();
     const jump = q("#peak");
     jump.hidden = !peak;
     jump.textContent = peak
