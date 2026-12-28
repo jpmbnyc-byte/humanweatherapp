@@ -255,7 +255,7 @@ export function mountSky(root, host = {}) {
         h = HOURS[hour(d)],
         m = moon(d);
       const wd = fmt(d, { weekday: "long" });
-      const ask = `<section class="ask"><h1>What is your weather right now?</h1><button class="go" data-go="look">Look in</button><button class="today" id="td"><span>Today, from Jesus</span><b>${esc(K.today().name)}</b></button><div class="three"><button class="t" data-go="listen">Listen</button>${essay ? '<button class="t" data-go="essay">Essay</button>' : ""}<button class="t" data-go="scripture">Scripture</button><button class="t" data-go="rooms">Rooms</button></div>${soon()}<button class="t" id="exploreSky">Explore the sky</button></section>`;
+      const ask = `<section class="ask"><button id="exploreSky" aria-label="Expand sky" title="Expand sky"><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button><h1>What is your weather right now?</h1><button class="go" data-go="look">Look in</button><button class="today" id="td"><span>Today, from Jesus</span><b>${esc(K.today().name)}</b></button><div class="three"><button class="t" data-go="listen">Listen</button>${essay ? '<button class="t" data-go="essay">Essay</button>' : ""}<button class="t" data-go="scripture">Scripture</button><button class="t" data-go="rooms">Rooms</button></div>${soon()}</section>`;
       if (k === "night") {
         const up = altaz("Moon", d)[1] > 0,
           r = up ? null : rs("Moon", 1, d, 1);
@@ -732,7 +732,7 @@ export function mountSky(root, host = {}) {
         `<a class="door" href="${href}" target="_blank" rel="noopener"><b>${name}</b><span>${line}</span></a>`;
       return {
         skin: skin(),
-        html: `<h1><i>The emotional climate of modern life.</i></h1><p>One question, asked in more than one place. What is your weather right now?</p><section><h2>Where it lives</h2><div class="doors"><button class="door" data-go="rooms"><b>The app</b><span>You are here. The sky, the map, letters and the rooms.</span></button>${door("https://www.humanweather.press/", "The Press", "The essays, in seven series")}<button class="door" data-go="commands"><b>The commands</b><span>Forty-eight things Jesus told people to do, read aloud</span></button>${door("https://letters.noparade.store/", "Letters", "Paper journals, one for each kind of letter")}</div></section><section class="who"><h2>Who writes it</h2><img src="${host.portrait || "/sky/jean-bobo.jpg"}" alt="Jean Bobo" width="640" height="640"><h3>Jean Bobo</h3><p class="s">Bayonne, New Jersey. Crown Heights, Brooklyn.</p><p>Jean comes from sales operations, a world of pipelines and forecasts. He asks the inner life the same questions business asks of its relationships. How close are we, actually? How direct? How sustained?</p><p>He is a Christian, a believer in Christ who was raised Catholic. He is also a writer who thinks the wellness industry has left out the very people who need it most. Human Weather is built for them.</p></section><a class="b go" href="https://www.humanweather.press/journal" target="_blank" rel="noopener">Read his essays</a><a class="t lk" href="https://www.instagram.com/pbwyworldwide" target="_blank" rel="noopener">@pbwyworldwide on Instagram</a><p class="s">© Jean Bobo 2026. PBWY™</p>`,
+        html: `<h1><i>The emotional climate of modern life.</i></h1><p>One question, asked in more than one place. What is your weather right now?</p><section><h2>Where it lives</h2><div class="doors"><button class="door" data-go="rooms"><b>The app</b><span>You are here. The sky, the map, letters and the rooms.</span></button>${door("https://www.humanweather.press/", "The Press", "The essays, in seven series")}<button class="door" data-go="commands"><b>The commands</b><span>Forty-eight things Jesus told people to do, read aloud</span></button>${door("https://letters.noparade.store/", "Letters", "Paper journals, one for each kind of letter")}</div></section><section class="who"><h2>Who writes it</h2><div class="author"><img src="/sky/jean-bobo-portrait.jpg" alt="Illustration of Jean Bobo" width="104" height="104"><div><h3>Jean Bobo</h3><p class="s">Bayonne, New Jersey.<br>Crown Heights, Brooklyn.</p></div></div><p>Jean comes from sales operations, a world of pipelines and forecasts. He asks the inner life the same questions business asks of its relationships. How close are we, actually? How direct? How sustained?</p><p>He is a Christian, a believer in Christ who was raised Catholic. He is also a writer who thinks the wellness industry has left out the very people who need it most. Human Weather is built for them.</p></section><a class="b go" href="https://www.humanweather.press/journal" target="_blank" rel="noopener">Read his essays</a><a class="t lk" href="https://www.instagram.com/pbwyworldwide" target="_blank" rel="noopener">@pbwyworldwide on Instagram</a><p class="s">© Jean Bobo 2026. PBWY™</p>`,
       };
     },
     essay() {
@@ -1062,7 +1062,9 @@ export function mountSky(root, host = {}) {
       [a0, l0] = camera || (focus && focus[1] > 0 ? focus : up ? mo : [Math.PI, 40 * D]);
       touched = true;
     }
+    let footerHeight = 0;
     const size = () => {
+      footerHeight = wide ? 0 : $(".ask").offsetHeight;
       const b = cv.getBoundingClientRect(),
         r = Math.min(2, devicePixelRatio || 1);
       w = b.width;
@@ -1096,7 +1098,7 @@ export function mountSky(root, host = {}) {
       targets.length = 0;
       const M = up && pr(...mo),
         R = 32 * Math.sqrt(lens.zoom),
-        lim = wide ? h - 43 : h - 372,
+        lim = wide ? h - 43 : Math.max(0, h - footerHeight - 8),
         tags = [];
       c.save();
       c.beginPath();
@@ -1314,7 +1316,7 @@ export function mountSky(root, host = {}) {
       go(e.dataset.go);
     });
     on("#pl", sheet);
-    on("#exploreSky", () => openSky(root.dataset.skin === "night" ? "Moon" : "Sun", now()));
+    on("#exploreSky", () => immerse(now()));
     on("#td", () => K.open(K.today()));
     if (o.after) o.after();
     if (v === "sky") {
