@@ -892,7 +892,9 @@ export function mountSky(root, host = {}) {
   }
 
   function openSky(name, d) {
-    explore($("#dlg"), name, d, obs(), P()[0], fmt);
+    const id = Object.hasOwn(PLACES, S.place) ? S.place :
+      (P()[1] === 40.7128 && P()[2] === -74.006 ? "nyc" : "");
+    explore($("#dlg"), name, d, obs(), P()[0], fmt, id);
   }
   function stars(d, m) {
     const cv = $("#cv"),
