@@ -1438,3 +1438,18 @@
     Georgia,
     serif;
 }
+
+.sky-app .observatory select {
+  font: 400 32px/1.2 Newsreader, Georgia, serif;
+  width: 100%;
+  color: var(--ink);
+  background: var(--bg);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 5px 0;
+}
+.sky-app .observatory svg { width: 100%; height: auto; flex: none; }
+.sky-app .observatory input { width: 100%; accent-color: var(--acc); }
+.sky-app .observatory summary { cursor: pointer; }
+.sky-app .observatory .row { display: flex; align-items: center; justify-content: space-between; }
+.sky-app #exploreSky { min-height: 44px; }
