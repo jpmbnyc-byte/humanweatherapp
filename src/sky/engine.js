@@ -255,7 +255,7 @@ export function mountSky(root, host = {}) {
         h = HOURS[hour(d)],
         m = moon(d);
       const wd = fmt(d, { weekday: "long" });
-      const ask = `<section class="ask"><h1>What is your weather right now?</h1><button class="go" data-go="look">Look in</button><button class="today" id="td"><span>Today, from Jesus</span><b>${esc(K.today().name)}</b></button><div class="three"><button class="t" data-go="listen">Listen</button>${essay ? '<button class="t" data-go="essay">Essay</button>' : ""}<button class="t" data-go="scripture">Scripture</button><button class="t" data-go="rooms">Rooms</button></div><button class="t" id="exploreSky">Explore the sky →</button>${soon()}</section>`;
+      const ask = `<section class="ask"><h1>What is your weather right now?</h1><button class="go" data-go="look">Look in</button><button class="today" id="td"><span>Today, from Jesus</span><b>${esc(K.today().name)}</b></button><div class="three"><button class="t" data-go="listen">Listen</button>${essay ? '<button class="t" data-go="essay">Essay</button>' : ""}<button class="t" data-go="scripture">Scripture</button><button class="t" data-go="rooms">Rooms</button></div>${soon()}<button class="t" id="exploreSky">Explore the sky</button></section>`;
       if (k === "night") {
         const up = altaz("Moon", d)[1] > 0,
           r = up ? null : rs("Moon", 1, d, 1);
@@ -1209,8 +1209,7 @@ export function mountSky(root, host = {}) {
         "northwest",
       ][Math.round(((((az / D) % 360) + 360) % 360) / 45) % 8];
       c.fillStyle = "#c9d2e2";
-      const s = wide ? `${dir} · ${lens.zoom.toFixed(1)}× · Drag or pinch` : `Facing ${dir} · Tap to expand`;
-      c.fillText(s, 22, lim + 22);
+      if (wide) c.fillText(`${dir} · ${lens.zoom.toFixed(1)}× · Drag or pinch`, 22, lim + 22);
     };
     size();
     const resize = () => {
