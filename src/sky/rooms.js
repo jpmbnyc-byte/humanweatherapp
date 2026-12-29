@@ -348,7 +348,11 @@ export function rooms(ctx) {
         d = ctx.now(),
         m = Math.round((s.set - d) / 6e4);
       const light =
-        d < s.rise
+        s.all === "up"
+          ? "The sun stays up all day and all night here."
+          : s.all === "down"
+          ? "The sun does not rise here today."
+          : d < s.rise
           ? `The sun comes up at ${clock(s.rise)}.`
           : m <= 0
             ? `The sun is down. It comes up again in the morning.`

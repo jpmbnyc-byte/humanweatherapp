@@ -74,7 +74,7 @@ export function explore(
  <p id="solar"></p><p class="s">NOAA GOES · Solar activity</p>
  <p id="fire"></p><p class="s">NASA/JPL · Reports may be delayed</p>
  </section>
- <details><summary>How this works</summary><p class="s">Calculated on this device with Astronomy Engine. The line follows the selected object. Warm shading marks daylight. Bearings use true north. Highest points use 15-minute samples in this window. After dark starts when the Sun is 6° below the horizon. Cool shading shows forecast cloud cover where available. Clouds do not change the altitude calculation. Terrain and light pollution are excluded. Clearest sample compares 15-minute steps after dark, at least 10° up with ≤65% cloud. Weather for named places uses meteoblue or MET Norway (CC BY 4.0), rounded to percentages.</p></details></div>`;
+ <details><summary>How this works</summary><p class="s">Calculated on this device with Astronomy Engine. The line follows the selected object. Warm shading marks daylight. Bearings use true north. Highest points use 15-minute samples in this window. After dark starts when the Sun is 6° below the horizon. Cool shading shows forecast cloud cover where available. Clouds do not change the altitude calculation. Terrain and light pollution are excluded. Clearest sample compares 15-minute steps after dark, at least 10° up with ≤65% cloud. Weather is from meteoblue or MET Norway (CC BY 4.0), asked for by a square about seven miles across, and rounded to percentages.</p></details></div>`;
   const select = q("select"),
     slider = q("input"),
     play = q("#run");

@@ -2,7 +2,7 @@ import { skyFeeds } from "@/lib/skyFeeds.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { weatherThere } from "@/lib/there.server";
 
-/** Only named places are forwarded to weather providers. Nothing about the person is sent. */
+/** Weather services are given a named place, or a square about seven miles across. Nothing about the person is sent. */
 export const Route = createFileRoute("/api/there")({
   server: {
     handlers: {
@@ -14,9 +14,7 @@ export const Route = createFileRoute("/api/there")({
           });
         return Response.json(
           {
-            now: await weatherThere(
-              new URL(request.url).searchParams.get("at") ?? "",
-            ),
+            now: await weatherThere(new URL(request.url).searchParams.get("at") ?? ""),
           },
           { headers: { "cache-control": "public, max-age=900" } },
         );

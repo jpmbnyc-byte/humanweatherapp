@@ -1,3 +1,4 @@
+import type { Found, Located, Place } from "@/lib/place";
 export type SkyLetter = {
   id: string;
   t: number;
@@ -70,7 +71,10 @@ export type SkyHost = {
   /** False once the free week is over and there is no membership. */
   isOpen?: () => boolean;
   trialLine?: () => string | null;
-  locate?: () => void;
+  /** Asks the device where it is, and says why if it could not. */
+  locate?: () => Promise<Located>;
+  choose?: (place: Found) => void;
+  search?: (typed: string, more?: boolean) => Promise<{ places: Found[]; osm: boolean }>;
   /** Lets go of the original copy, and returns a way to bring it back. */
   forget?: (letter: SkyLetter) => (() => void) | void;
   wipe?: () => void;
@@ -81,7 +85,7 @@ export type SkyApi = {
   say: (text: string, action?: string, run?: () => void) => void;
   go: (view: string) => void;
   refresh: () => void;
-  setHere: (name: string, lat: number, lon: number, zone?: string) => void;
+  setHere: (place: Place) => void;
   setEssay: (essay: SkyEssay) => void;
   read: () => SkyState;
   replace: (next: Partial<SkyState>) => boolean;

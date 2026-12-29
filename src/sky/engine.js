@@ -16,12 +16,6 @@ const SCENE = {
     "M39.7 485.4L48.3 470.6L56.1 457.8L63.2 446.1L71.2 435.3L79.2 425.4L87.9 418.7L95.3 411.0L104.2 407.0L112.1 402.0L120.9 398.7L128.6 397.8L135.4 397.5L143.7 400.1L151.4 402.3L160.3 405.9L168.1 410.7L175.2 417.6L184.3 426.0L191.7 435.6L199.9 445.7L208.5 458.4L215.5 471.5L224.0 486.7M46.4 476.2L54.9 464.2L61.9 454.9L69.4 445.0L77.2 437.1L86.5 429.9L94.7 423.5L102.4 419.1L110.1 415.2L118.6 413.5L126.0 411.6L133.2 411.4L142.3 412.8L150.6 413.5L157.8 417.3L165.1 421.2L173.4 425.9L181.2 433.6L189.3 440.4L197.8 450.3L205.2 459.4L214.1 471.3M50.6 468.6L55.6 462.0M61.7 449.6L68.8 446.7M73.4 432.5L79.5 434.9M86.2 419.6L91.1 425.0M97.8 410.1L104.8 418.3M110.0 403.2L116.3 412.5M122.7 399.5L128.7 411.7M133.8 397.9L139.3 411.8M145.2 399.3L151.5 413.9M157.7 404.2L163.1 419.4M169.3 412.8L175.1 428.8M182.2 423.4L187.6 438.5M193.8 437.3L200.6 452.9M205.9 454.9L211.3 467.0M-4.3 463.6L8.7 463.2L19.3 464.4L32.2 462.8L44.3 462.4L56.4 464.0L69.0 463.3L80.0 462.5L91.9 463.0L104.6 462.9L116.3 461.7L129.2 462.9L141.4 462.4L153.4 462.1L164.4 461.5L176.6 460.4L188.1 460.7L200.6 461.3L213.9 460.6L225.9 461.4L238.0 460.1L248.8 459.7L260.8 459.5L273.6 460.5L286.1 459.6L297.8 460.0L308.8 459.6L322.4 459.6L334.1 458.9L345.2 459.2L357.5 459.1L370.7 458.2L381.8 459.0L394.4 457.4M-4.7 468.4L8.8 469.4L19.5 469.2L33.0 468.7L44.0 468.4L55.6 467.2L69.2 468.2L80.5 468.5L92.4 468.2L105.1 466.8L116.2 466.8L128.2 467.2L140.3 466.7L152.1 467.4L164.6 466.4L177.1 467.0L188.8 466.8L201.0 466.0L213.1 464.9L225.0 465.0L236.3 465.9L248.7 465.1L261.7 465.1L273.1 464.9L285.6 465.1L296.8 464.6L309.1 463.9L322.1 464.1L333.8 464.4L346.5 463.6L358.0 463.6L369.9 463.7L381.9 463.2L394.0 463.8M76.4 439.5L76.8 446.4L76.1 455.7L76.6 462.3M89.3 426.5L89.2 438.3L89.2 451.2L90.5 463.7M103.4 418.3L104.3 432.3L104.7 448.8L103.5 463.8M117.8 412.7L118.9 430.1L117.4 446.1L118.0 462.7M131.5 410.7L132.4 427.5L132.1 445.6L131.1 462.7M146.2 412.8L145.2 430.4L146.5 447.1L145.3 462.6M159.2 418.4L159.6 432.3L159.9 448.7L160.6 462.6M173.4 427.4L174.1 439.1L173.3 450.1L174.3 462.9M187.2 439.6L188.2 447.4L187.3 455.6L187.2 463.7M7.9 466.7L8.1 474.1L7.6 479.0L8.0 485.5M21.3 466.4L21.2 472.8L21.7 479.3L22.5 485.6M250.0 466.4L249.7 472.5L249.6 478.8L250.4 486.1M275.4 467.0L276.8 472.6L276.6 479.5L276.0 486.6M303.8 467.0L304.3 474.2L303.7 480.3L304.4 486.2M333.8 466.7L333.2 472.7L333.2 480.1L333.6 485.4M365.3 467.6L366.7 473.6L365.6 479.2L365.6 485.9",
   sea: "M-3.5 486.3L7.7 485.2L20.9 485.3L32.1 485.7L43.9 486.4L57.2 485.6L68.6 485.6L80.5 485.8L91.9 485.4L104.0 486.7L116.6 485.5L129.4 486.9L140.6 485.4L152.2 485.3L164.6 485.3L176.4 485.6L189.1 486.7L201.5 485.8L212.9 486.0L224.9 485.7L236.4 485.6L250.1 485.3L261.3 486.2L274.0 485.5L285.0 485.5L297.3 485.9L310.4 486.6L322.3 485.1L332.9 486.4L346.5 486.0L358.0 485.1L369.7 486.8L382.5 486.6L394.9 485.5M9.4 499.9L21.6 500.8L34.9 500.1L45.5 500.8L57.7 499.7L69.1 499.8M100.0 498.0L112.3 498.0L124.8 497.6L137.8 497.8L150.6 497.1L163.9 497.5L177.3 498.1L190.5 498.3M230.4 501.7L241.8 500.7L254.9 500.4L266.4 501.3L277.2 501.6L290.7 501.2L302.4 501.6L313.4 501.0L326.0 501.6L338.5 501.6L350.2 501.7M44.3 514.3L55.7 513.2L67.8 513.7L80.0 514.6L93.0 514.2L105.3 514.3L117.3 513.1L130.1 514.4L141.8 514.1L154.3 513.2M200.4 515.6L211.2 515.6L224.4 515.5L236.4 516.9L248.0 515.8L260.0 516.3M300.5 515.2L314.3 514.2L327.4 514.6L342.4 514.6L356.1 514.1L369.2 514.6M20.3 530.3L32.8 529.6L45.0 529.9L57.4 529.3L70.7 529.5M120.9 532.8L131.9 531.9L146.0 532.8L158.1 531.6L170.4 532.8L183.1 532.1L195.7 532.0L209.9 531.3L222.4 532.0L235.2 532.4L246.8 532.7L260.0 531.1M309.1 531.0L321.9 530.6L333.4 530.7L345.7 531.6L357.1 531.5L370.6 530.3M70.8 548.4L84.7 547.6L97.8 547.8L112.9 548.2L125.7 547.9L139.6 547.2M209.3 548.6L221.8 548.8L234.0 547.6L246.7 547.4L258.7 548.8L271.8 548.6L283.6 548.7L296.3 548.1L308.2 547.2L320.4 547.9",
 };
-const PLACES = {
-  bayonne: ["Bayonne", 40.6687, -74.1143, "America/New_York"],
-  brooklyn: ["Crown Heights", 40.6694, -73.9422, "America/New_York"],
-  ballito: ["Ballito", -29.539, 31.2144, "Africa/Johannesburg"],
-  atacama: ["Atacama", -22.91, -68.2, "America/Santiago"],
-};
 const CAUSE = ["Someone", "Work", "Money", "My body", "The news", "The season", "I can’t say"];
 const TO = [
   ["God", "Dear God,"],
@@ -78,12 +72,18 @@ export function mountSky(root, host = {}) {
   const $ = (q) => root.querySelector(q),
     all = (q) => root.querySelectorAll(q);
   const FIG = host.figure || "/sky/figure.jpg";
-  const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const places = { ...PLACES };
+  // Until somebody says, or the device does, the clock is the only clue to where this is.
+  let here = {
+    name: "Here",
+    region: "",
+    lat: 40,
+    lon: Math.max(-180, Math.min(180, -new Date().getTimezoneOffset() / 4)),
+    zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    kind: "looking",
+  };
   // what a person keeps lives only in this browser
   const KEY = host.key || "hw-sky-1";
   const FRESH = {
-    place: host.here ? "here" : "bayonne",
     marks: {},
     word: "",
     to: 0,
@@ -97,7 +97,14 @@ export function mountSky(root, host = {}) {
   try {
     S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") };
   } catch (e) {}
-  if (!places[S.place] && !(host.here && S.place === "here")) S.place = FRESH.place;
+  // earlier versions had a few set places. Someone who picked one keeps it as their own.
+  const picked = {
+    brooklyn: ["Crown Heights", "Brooklyn, New York", 40.6694, -73.9422, "America/New_York"],
+    ballito: ["Ballito", "KwaZulu-Natal, South Africa", -29.539, 31.2144, "Africa/Johannesburg"],
+    atacama: ["Atacama", "Chile", -22.91, -68.2, "America/Santiago"],
+    bayonne: ["Bayonne", "New Jersey, United States", 40.6687, -74.1143, "America/New_York"],
+  }[S.place];
+  delete S.place;
   let canSave = true;
   const save = () => {
     try {
@@ -120,11 +127,18 @@ export function mountSky(root, host = {}) {
     gone = false,
     essay = null;
   const now = () => new Date(Date.now() + shift),
-    P = () =>
-      places[S.place] ||
-      (S.place === "here" ? ["New York", 40.7128, -74.006, "America/New_York"] : places.bayonne),
+    P = () => [here.name, here.lat, here.lon, here.zone],
     obs = () => new A.Observer(P()[1], P()[2], 0);
   const fmt = (d, o) => new Intl.DateTimeFormat("en-US", { timeZone: P()[3], ...o }).format(d);
+  // the words on the place button: a guess never passes itself off as an answer
+  const where = () =>
+    here.kind === "looking"
+      ? "Finding you"
+      : here.name === "Here"
+        ? here.kind === "guess"
+          ? "Set your place"
+          : "Here"
+        : (here.kind === "guess" ? "Near " : "") + here.name;
   const clock = (d) => fmt(d, { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/, "");
   const hr = (d) => +fmt(d, { hour: "numeric", hourCycle: "h23" }),
     mod = (d) => hr(d) * 60 + +fmt(d, { minute: "numeric" });
@@ -150,13 +164,19 @@ export function mountSky(root, host = {}) {
     const t = A.SearchRiseSet(body, obs(), dir, from, n);
     return t && t.date;
   };
+  // Rising and setting are found either side of the middle of the day, so they belong to the same
+  // day even where the sun goes down after midnight. Near the poles it may do neither.
   function sun(d = now()) {
-    const m = midnight(d);
+    const noon = A.SearchHourAngle("Sun", obs(), 0, midnight(d)).time.date,
+      rise = rs("Sun", 1, noon, -0.5),
+      set = rs("Sun", -1, noon, 0.5),
+      all = rise && set ? "" : altaz("Sun", noon)[1] > 0 && !rise === !set ? "up" : "down";
     return {
       alt: altaz("Sun", d)[1],
-      rise: rs("Sun", 1, m),
-      set: rs("Sun", -1, m),
-      noon: A.SearchHourAngle("Sun", obs(), 0, m).time.date,
+      rise: rise || new Date(noon - 432e5),
+      set: set || new Date(+noon + 432e5),
+      noon,
+      all,
     };
   }
   function hour(d = now()) {
@@ -262,14 +282,18 @@ export function mountSky(root, host = {}) {
         return {
           skin: k,
           cls: "sky",
-          html: `<canvas id="cv" role="img" aria-label="The real stars over ${P()[0] === "Here" ? "you" : P()[0]} at this hour. ${up ? "The moon is up, " + m.words + "." : "The moon is down."}"></canvas><header style="pointer-events:none"><button class="pl" id="pl" style="pointer-events:auto" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p class="s">${wd}, ${clock(d)} ${part(d)}</p>${up ? "" : `<p class="s">${r ? "The moon rises at " + clock(r) : "No moon tonight"}</p>`}</header><div class="scene" style="pointer-events:none"></div>${ask}`,
+          html: `<canvas id="cv" role="img" aria-label="The real stars over ${P()[0] === "Here" ? "you" : P()[0]} at this hour. ${up ? "The moon is up, " + m.words + "." : "The moon is down."}"></canvas><header style="pointer-events:none"><button class="pl" id="pl" style="pointer-events:auto" aria-label="${where()}, change place or hour">${where()}</button><p class="s">${wd}, ${clock(d)} ${part(d)}</p>${up ? "" : `<p class="s">${r ? "The moon rises at " + clock(r) : "No moon tonight"}</p>`}</header><div class="scene" style="pointer-events:none"></div>${ask}`,
           after: () => stars(d, m),
         };
       }
       const left = (s.set - d) / 36e5,
         half = Math.round(left * 2) / 2;
       const line =
-        d < s.rise
+        s.all === "up"
+          ? "The sun stays up tonight"
+          : s.all === "down"
+            ? "The sun does not rise today"
+            : d < s.rise
           ? "The light is on its way"
           : d > s.set
             ? `The sun is down. The moon is ${m.words}`
@@ -285,7 +309,7 @@ export function mountSky(root, host = {}) {
       return {
         skin: k,
         cls: "sky",
-        html: `<header><div class="top"><span class="num">${fmt(d, { day: "numeric" })}</span><div style="text-align:right"><p>${wd}, ${fmt(d, { month: "long" })}</p><button class="pl" id="pl" aria-label="${P()[0]}, change place or hour">${P()[0]}</button><p>${clock(d)} ${part(d)}</p></div></div><h2 style="padding-top:14px">${line}</h2><p class="ud">Up ${clock(s.rise)}. Down ${clock(s.set)}.</p></header>${dayScene(d, s, k)}${ask}`,
+        html: `<header><div class="top"><span class="num">${fmt(d, { day: "numeric" })}</span><div style="text-align:right"><p>${wd}, ${fmt(d, { month: "long" })}</p><button class="pl" id="pl" aria-label="${where()}, change place or hour">${where()}</button><p>${clock(d)} ${part(d)}</p></div></div><h2 style="padding-top:14px">${line}</h2>${s.all ? "" : `<p class="ud">Up ${clock(s.rise)}. Down ${clock(s.set)}.</p>`}</header>${dayScene(d, s, k)}${ask}`,
       };
     },
     look() {
@@ -892,7 +916,7 @@ export function mountSky(root, host = {}) {
       a = [],
       span = s.set - s.rise,
       top = altaz("Sun", s.noon)[1],
-      q = Math.min(8, 205 / top),
+      q = Math.min(8, 205 / Math.max(top, 1)),
       X = (t) => 40 + ((t - s.rise) / span) * 310;
     for (let t = +s.rise - 12e5; t <= +s.set + 12e5; t += 9e5)
       a.push(`${X(t).toFixed(1)},${(H - 12 - altaz("Sun", new Date(t))[1] * q).toFixed(1)}`);
@@ -902,7 +926,7 @@ export function mountSky(root, host = {}) {
         ? H - 12 - Math.max(0, s.alt) * q + 64 * Math.min(1, Math.max(0, (4 - s.alt) / 5))
         : H - 12 - s.alt * q,
       bay = Math.hypot(P()[1] - 40.6687, P()[2] + 74.1143) < 0.08;
-    return `<svg class="scene" viewBox="0 232 390 322" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The sun’s path today: up at ${clock(s.rise)}, highest at ${clock(s.noon)}, down at ${clock(s.set)}"><defs>
+    return `<svg class="scene" viewBox="0 232 390 322" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The sun’s path today: ${s.all ? "" : `up at ${clock(s.rise)}, `}highest at ${clock(s.noon)}${s.all ? "" : `, down at ${clock(s.set)}`}"><defs>
       <linearGradient id="hzMist" x1="0" y1="0" x2="0" y2="1">
         <stop stop-color="var(--air)" stop-opacity="0"/>
         <stop offset=".52" stop-color="var(--air)" stop-opacity=".3"/>
@@ -919,7 +943,7 @@ export function mountSky(root, host = {}) {
     <rect x="-2000" y="225" width="4400" height="340" fill="url(#hzMist)"/>
     <ellipse cx="${sx}" cy="${Math.min(H,sy)}" rx="208" ry="102" fill="url(#hzLight)" opacity="var(--veil)"/>
     <ellipse cx="${sx}" cy="${H+24}" rx="142" ry="22" fill="url(#hzLight)" opacity="calc(var(--veil) * .44)"/>
-    <clipPath id="hz"><rect x="-400" y="0" width="1200" height="${H}"/></clipPath><polyline points="${a.join(" ")}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" clip-path="url(#hz)"/><circle cx="${sx}" cy="${sy}" r="${40 + 12 * Math.max(0, Math.min(1, (4 - s.alt) / 4))}" fill="var(--disc)" opacity="var(--veil)" clip-path="url(#hz)"/><g fill="none" stroke="currentColor" stroke-width="${dusk ? 2.6 : 1.8}" stroke-linecap="round" stroke-linejoin="round">${bay ? `<path d="${SCENE.bridge}"/>` : ""}<path d="M-400 ${H}H800"/></g><path d="${SCENE.sea}" fill="none" stroke="#456796" stroke-width="2" stroke-linecap="round"/>${dusk ? "" : `${Math.abs(sx - X(+s.noon)) > 92 ? `<text class="lab" x="${X(+s.noon)}" y="${H - 24 - top * q}" text-anchor="middle">Noon, ${clock(s.noon)}</text>` : ""}<text class="lab" x="8" y="438">Up</text><text class="lab" x="8" y="455">${clock(s.rise)}</text>${sx < 285 || sy < 380 ? `<text class="lab" x="382" y="438" text-anchor="end">Down</text><text class="lab" x="382" y="455" text-anchor="end">${clock(s.set)}</text>` : ""}`}</svg>`;
+    <clipPath id="hz"><rect x="-400" y="0" width="1200" height="${H}"/></clipPath><polyline points="${a.join(" ")}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" clip-path="url(#hz)"/><circle cx="${sx}" cy="${sy}" r="${40 + 12 * Math.max(0, Math.min(1, (4 - s.alt) / 4))}" fill="var(--disc)" opacity="var(--veil)" clip-path="url(#hz)"/><g fill="none" stroke="currentColor" stroke-width="${dusk ? 2.6 : 1.8}" stroke-linecap="round" stroke-linejoin="round">${bay ? `<path d="${SCENE.bridge}"/>` : ""}<path d="M-400 ${H}H800"/></g><path d="${SCENE.sea}" fill="none" stroke="#456796" stroke-width="2" stroke-linecap="round"/>${dusk ? "" : `${Math.abs(sx - X(+s.noon)) > 92 ? `<text class="lab" x="${X(+s.noon)}" y="${H - 24 - top * q}" text-anchor="middle">Noon, ${clock(s.noon)}</text>` : ""}${s.all ? "" : `<text class="lab" x="8" y="438">Up</text><text class="lab" x="8" y="455">${clock(s.rise)}</text>`}${!s.all && (sx < 285 || sy < 380) ? `<text class="lab" x="382" y="438" text-anchor="end">Down</text><text class="lab" x="382" y="455" text-anchor="end">${clock(s.set)}</text>` : ""}`}</svg>`;
   }
 
   // A separate modal keeps the underlying sky and its scroll/pan state intact.
@@ -994,12 +1018,11 @@ export function mountSky(root, host = {}) {
     render();
   }
 
-  function forecastId() {
-    if (Object.hasOwn(PLACES, S.place)) return S.place;
-    const [,lat,lon] = P();
-    const nearby = Object.keys(PLACES).find(k => Math.hypot(PLACES[k][1]-lat,PLACES[k][2]-lon)<0.035);
-    return nearby || (Math.hypot(lat-40.7128,lon+74.006)<0.035?"nyc":"");
-  }
+  // the weather is asked for by a square about seven miles across, never by an exact spot
+  const forecastId = () =>
+    here.name === "Here" && here.kind !== "device"
+      ? ""
+      : [here.lat, here.lon].map((n) => (Math.round(n * 10) / 10 || 0).toFixed(1)).join(",");
   let skyWeather = null, weatherPlace = null, skyDate;
   function tone(node,d) {
     const s = sun(d);
@@ -1400,13 +1423,18 @@ export function mountSky(root, host = {}) {
   function sheet() {
     const g = $("#dlg");
     g.setAttribute("aria-label", "Place and hour");
-    $("#dlg").innerHTML = `<div><h2>Place and hour</h2><div class="g2">${Object.entries(
-      host.here ? { here: places.here || ["Where I am"], ...places } : places,
-    )
-      .map(([k, p]) => `<button data-pl="${k}" aria-pressed="${k === S.place}">${p[0]}</button>`)
-      .join(
-        "",
-      )}</div><label for="hr" id="hl"></label><input type="range" id="hr" min="0" max="1439" step="5" value="${mod(now())}"><div class="g2"><button id="nw">Back to now</button><button class="go" id="ok" style="min-height:48px">Done</button></div><button class="t" id="wipe">Erase everything kept here</button></div>`;
+    const how = {
+      device: "Found by this device.",
+      chosen: "The place you chose.",
+      guess: "This is a guess. Set your place below.",
+      looking: "Looking for you.",
+    }[here.kind];
+    g.innerHTML = `<div class="ph"><h2 tabindex="-1" autofocus>Place and hour</h2>
+<p class="s">${here.name === "Here" ? "" : `<b>${esc([here.name, here.region].filter(Boolean).join(", "))}</b><br>`}${how}</p>
+<form id="pf"><label for="pq">City, or US ZIP code</label><div class="find"><input id="pq" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="80"><button class="go">Find</button></div></form>
+<div id="pr" class="hits" role="group" aria-label="Places found"></div>
+<button id="me">Use my location</button><p class="s" id="ps" role="status" hidden></p>
+<label for="hr" id="hl"></label><input type="range" id="hr" min="0" max="1439" step="5" value="${mod(now())}"><div class="g2"><button id="nw">Back to now</button><button class="go" id="ok" style="min-height:48px">Done</button></div><button class="t" id="wipe">Erase everything kept here</button><p class="s fine">Places: GeoNames, CC BY 4.0</p></div>`;
     const lab = () =>
       ($("#hl").textContent =
         (Math.abs(shift) < 1000 ? "Now, " : "Looking ahead or back to ") +
@@ -1415,17 +1443,95 @@ export function mountSky(root, host = {}) {
         part(now()));
     lab();
     if (!g.open) g.showModal();
-    g.querySelectorAll("[data-pl]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          S.place = b.dataset.pl;
-          shift = 0;
-          save();
-          if (S.place === "here" && host.locate) host.locate();
-          go("sky");
-          sheet();
-        }),
-    );
+    const pq = $("#pq"),
+      hits = $("#pr"),
+      note = (t) => {
+        $("#ps").textContent = t;
+        $("#ps").hidden = !t;
+      };
+    const settle = (name) => {
+      shift = 0;
+      g.close();
+      go("sky");
+      say(name === "Here" ? "This is your sky now." : `This is the sky over ${name}.`);
+    };
+    const pick = (p) => {
+      host.choose(p);
+      api.setHere({ ...p, kind: "chosen" });
+      settle(p.name);
+    };
+    let turn = 0,
+      soonest,
+      found = [];
+    const seek = async (more) => {
+      const mine = ++turn,
+        q = pq.value.trim();
+      if (q.length < 2) {
+        found = [];
+        hits.innerHTML = "";
+        note("");
+        return;
+      }
+      try {
+        if (more) note("Looking.");
+        const r = await host.search(q, more);
+        if (mine !== turn || !pq.isConnected) return;
+        found = r.places;
+        hits.innerHTML =
+          found
+            .map((p, i) => `<button data-hit="${i}"><b>${esc(p.name)}</b><span>${esc(p.region)}</span></button>`)
+            .join("") + (r.osm && found.length ? '<p class="s fine">© OpenStreetMap contributors</p>' : "");
+        hits.querySelectorAll("[data-hit]").forEach((b) => (b.onclick = () => pick(found[+b.dataset.hit])));
+        // digits still being typed are not a mistake yet
+        note(
+          found.length || (!more && !/^\d{5}$/.test(q))
+            ? ""
+            : /^[\d\s-]+$/.test(q)
+              ? "That ZIP code is not on our list. Try the name of the city."
+              : "Nothing by that name. Check the spelling, or add the state or country.",
+        );
+        return true;
+      } catch {
+        if (mine === turn && pq.isConnected) note("That could not be looked up. Check your connection and try again.");
+      }
+    };
+    pq.oninput = () => {
+      clearTimeout(soonest);
+      soonest = setTimeout(() => seek(false), 220);
+    };
+    $("#pf").onsubmit = async (e) => {
+      e.preventDefault();
+      clearTimeout(soonest);
+      // one answer is the answer. More than one is theirs to choose from.
+      if ((await seek(true)) && found.length === 1) pick(found[0]);
+      else if (found.length) pq.blur();
+    };
+    const system = /Android/.test(navigator.userAgent)
+      ? " On Android, check that Location is switched on for the phone too."
+      : /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2
+        ? " On a Mac, also look in System Settings, Privacy & Security, Location Services, and turn on your browser."
+        : "";
+    $("#me").onclick = async (e) => {
+      const b = e.currentTarget;
+      b.disabled = true;
+      b.textContent = "Finding you";
+      note("If your browser asks, allow location. A computer can take half a minute.");
+      const r = await host.locate();
+      if (!b.isConnected || !g.open) return;
+      if (r.place) {
+        api.setHere(r.place);
+        return settle(r.place.name);
+      }
+      b.disabled = false;
+      b.textContent = "Use my location";
+      note(
+        {
+          blocked: `Location is turned off for this site. Type your city or ZIP code above, or allow location in your browser’s settings.${system}`,
+          slow: "Your device took too long to answer. Try once more, or type your city or ZIP code above.",
+          unknown: `Your device could not work out where it is. Type your city or ZIP code above.${system}`,
+        }[r.why],
+      );
+    };
     $("#hr").oninput = (e) => {
       shift = 0;
       shift = (+e.target.value - mod(now())) * 6e4;
@@ -1441,7 +1547,7 @@ export function mountSky(root, host = {}) {
     $("#ok").onclick = () => g.close();
     $("#wipe").onclick = (e) => {
       if (e.target.dataset.sure) {
-        S = { ...FRESH, place: S.place, marks: {}, letters: [], readings: [] };
+        S = { ...FRESH, marks: {}, letters: [], readings: [] };
         at = null;
         if (host.wipe) host.wipe();
         R.forget();
@@ -1489,14 +1595,16 @@ export function mountSky(root, host = {}) {
     refresh() {
       if (["sky", "member", "almanac", "listen", "write"].includes(view) && !busy()) go(view);
     },
-    setHere(name, lat, lon, zone) {
-      places.here = [
-        String(name).replace(/[<>&"]/g, ""),
-        lat,
-        lon,
-        zone || (lat === 40.7128 && lon === -74.006 ? "America/New_York" : deviceZone),
-      ];
-      if (S.place === "here" && view === "sky" && !panorama && !$("#dlg").open) go("sky");
+    setHere(p) {
+      let zone = p.zone;
+      try {
+        new Intl.DateTimeFormat("en", { timeZone: zone });
+      } catch {
+        zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      }
+      const clean = (t) => String(t || "").replace(/[<>&"]/g, "");
+      here = { ...p, name: clean(p.name) || "Here", region: clean(p.region), zone };
+      if (view === "sky" && !panorama && !$("#dlg").open) go("sky");
     },
     setEssay(e) {
       essay = e;
@@ -1524,6 +1632,11 @@ export function mountSky(root, host = {}) {
       root.innerHTML = "";
     },
   };
+  if (picked && host.choose) {
+    const [name, region, lat, lon, zone] = picked;
+    save();
+    host.choose({ name, region, lat, lon, zone });
+  }
   go(location.hash.slice(1) || "sky");
   return api;
 }

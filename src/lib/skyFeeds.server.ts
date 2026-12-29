@@ -1,13 +1,14 @@
 import "@tanstack/react-start/server-only";
 
-// Public place IDs only. Precise device coordinates never leave the browser.
-const places: Record<string, string> = {
-  bayonne: "40.67,-74.11",
-  brooklyn: "40.67,-73.94",
-  ballito: "-29.54,31.21",
-  atacama: "-22.91,-68.20",
-  nyc: "40.71,-74.01",
-};
+/** "40.7,-73.9": a square about seven miles across, which is as closely as the weather is asked for. */
+export function square(at: string): string | null {
+  const m = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(at);
+  if (!m || Math.abs(+m[1]) > 90 || Math.abs(+m[2]) > 180) return null;
+  return m
+    .slice(1)
+    .map((n) => (Math.round(+n * 10) / 10 || 0).toFixed(1))
+    .join(",");
+}
 const cache = new Map<string, { until: number; value: Promise<unknown> }>();
 function cached(key: string, minutes: number, load: () => Promise<unknown>) {
   const old = cache.get(key);
@@ -19,6 +20,7 @@ function cached(key: string, minutes: number, load: () => Promise<unknown>) {
       return null;
     }),
   };
+  if (cache.size > 600) cache.delete(cache.keys().next().value!);
   cache.set(key, item);
   return item.value;
 }
@@ -46,7 +48,7 @@ function forecast(source: string, samples: Sample[]) {
   return { source, hours };
 }
 async function clouds(id: string) {
-  const [lat, lon] = places[id].split(",");
+  const [lat, lon] = id.split(",");
   const query = "lat=" + lat + "&lon=" + lon;
   const key = process.env.METEOBLUE_API_KEY;
   if (key) {
@@ -70,9 +72,7 @@ async function clouds(id: string) {
     if (mb) return mb;
   }
   return cached("met:" + id, 60, async () => {
-    const data = await get(
-      "https://api.met.no/weatherapi/locationforecast/2.0/compact?" + query,
-    );
+    const data = await get("https://api.met.no/weatherapi/locationforecast/2.0/compact?" + query);
     return forecast(
       "MET Norway",
       data.properties.timeseries.map(
@@ -91,25 +91,21 @@ async function clouds(id: string) {
     );
   });
 }
-export async function skyFeeds(id: string) {
+export async function skyFeeds(at: string) {
+  const id = square(at);
   const [weather, solar, fireball] = await Promise.all([
-    Object.hasOwn(places, id) ? clouds(id) : null,
+    id ? clouds(id) : null,
     cached("solar", 10, async () => {
       const [f] = await get(
         "https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json",
       );
-      if (
-        !Number.isFinite(Date.parse(f.max_time)) ||
-        !/^[ABCMX][0-9.]+$/.test(f.max_class)
-      )
+      if (!Number.isFinite(Date.parse(f.max_time)) || !/^[ABCMX][0-9.]+$/.test(f.max_class))
         throw Error();
       return { time: f.max_time, peak: f.max_class };
     }),
     cached("fire", 720, async () => {
       const f = await get("https://ssd-api.jpl.nasa.gov/fireball.api?limit=1");
-      const time = Date.parse(
-        f.data[0][f.fields.indexOf("date")].replace(" ", "T") + "Z",
-      );
+      const time = Date.parse(f.data[0][f.fields.indexOf("date")].replace(" ", "T") + "Z");
       if (!Number.isFinite(time)) throw Error();
       return { time };
     }),
