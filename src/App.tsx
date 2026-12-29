@@ -493,10 +493,11 @@ function AppBody() {
               <span>Human Weather © 2026 · Weathergram™ Studio</span>
               <span className="opacity-50 mt-1.5 normal-case tracking-normal font-sans text-sm italic">An instrument for noticing. Not medical advice.</span>
             </div>
-            <div className="flex gap-4 opacity-80">
+            <div className="flex flex-wrap gap-4 opacity-80">
               <a href="https://humanweather.app" className="hover:text-accent transition-colors">humanweather.app</a>
               <span>·</span>
-              <span>@PBWYWORLDWIDE</span>
+              <a href="https://www.instagram.com/jpmbxp/" target="_blank" rel="noopener noreferrer">@jpmbxp</a>
+              <a href="https://www.instagram.com/humanweathersocial/" target="_blank" rel="noopener noreferrer">@humanweathersocial</a>
             </div>
           </div>
         </footer>
