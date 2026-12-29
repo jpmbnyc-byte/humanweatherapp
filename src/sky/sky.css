@@ -591,8 +591,8 @@
   padding-top: calc(26px + 0px);
 }
 .sky-app nav {
-  /* The 48px tab already leaves room below the label and underline. */
-  padding-bottom: max(2px, calc(env(safe-area-inset-bottom, 0px) - 12px));
+  /* The 48px tab already leaves room below the label, so the words sit just above the iPhone's swipe line. */
+  padding-bottom: max(2px, calc(env(safe-area-inset-bottom, 0px) - 26px));
 }
 .sky-app a {
   color: inherit;
