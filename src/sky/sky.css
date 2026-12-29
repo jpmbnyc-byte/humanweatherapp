@@ -1151,34 +1151,57 @@
   padding: 0 22px;
   min-height: 46px;
 }
-.sky-app .reg {
+.sky-app .bar {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 27px;
+  justify-content: space-between;
+  gap: 14px;
   padding: 0 22px;
   border-block: 1px solid var(--line);
+}
+.sky-app .bar button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
   font:
-    600 11.5px/1 Archivo,
+    600 14.5px/1.2 Archivo,
     Arial,
     sans-serif;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
-.sky-app .reg b {
-  font-weight: 700;
+.sky-app .bar #mb {
+  justify-content: flex-start;
+  flex: 1;
+  min-width: 0;
 }
-.sky-app .reg i {
-  font-style: normal;
+.sky-app .bar svg {
+  flex: none;
 }
-.sky-app .reg span {
+.sky-app .bar b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sky-app .bar span {
+  flex: none;
   color: var(--soft);
+  font-weight: 400;
 }
-.sky-app .reg span:first-of-type {
-  margin-left: 5px;
+.sky-app .bar span:empty {
+  display: none;
 }
-.sky-app .reg span:last-child {
-  margin-left: auto;
+.sky-app .bar #mr {
+  flex: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sky-app .bar #mr[hidden] {
+  display: none;
 }
 .sky-app main {
   padding-top: 22px;
@@ -1214,9 +1237,6 @@
 @media (max-height: 720px) {
   .sky-app .mast .brand {
     min-height: 44px;
-  }
-  .sky-app .reg {
-    height: 23px;
   }
 }
 .sky-app .r p + p.s {
@@ -1712,3 +1732,9 @@ html:has(.sky-app), body:has(.sky-app) {
   text-underline-offset: 3px;
 }
 .sky-app .hits .wide { border-bottom: 0; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+.sky-app [data-room] { flex-direction: column; gap: 2px; }
+.sky-app [data-room] small { font-size: 13px; font-weight: 400; opacity: 0.8; }
+@media (max-width: 360px) {
+  .sky-app .bar { gap: 8px; }
+  .sky-app .bar button { font-size: 13px; gap: 7px; }
+}

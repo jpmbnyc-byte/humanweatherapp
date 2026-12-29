@@ -148,6 +148,8 @@ export const SOUND = (() => {
     read: (src, title) =>
       start("read", src, [{ src: (near.src === src && near.url) || src, title }]),
     pause: () => el && el.pause(),
+    resume: () => queue.length && el.play().catch(() => {}),
+    title: () => (queue[at] ? queue[at].title : ""),
     /** Where the reading is, in seconds. Zero when something else is playing. */
     place: () => ((kind === "essay" || kind === "read") && queue.length ? el.currentTime || 0 : 0),
     seek: (s) => {
