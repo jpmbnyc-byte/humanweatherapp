@@ -1080,28 +1080,51 @@
 .sky-app section > h2 {
   margin-bottom: 12px;
 }
+.sky-app[data-skin="portrait"] {
+  --bg: #f6f2e9;
+  --ink: #152340;
+  --soft: #465572;
+  --line: #b7bdc6;
+  --acc: #152340;
+  --on: #f6f2e9;
+}
+.sky-app[data-skin="portrait"] .wm i { color: #855a2e; }
 .sky-app .who {
   display: flex;
+  flex: none;
   flex-direction: column;
-  gap: 10px;
+  gap: 18px;
+}
+.sky-app .author-label {
+  font: 600 11px Archivo, sans-serif;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--soft);
 }
 .sky-app .who .author {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  margin-bottom: 8px;
+  aspect-ratio: 1.63;
+  overflow: hidden;
+  background: #d6deeb;
 }
 .sky-app .who img {
-  width: clamp(80px, 25vw, 104px);
+  display: block;
+  width: 85%;
+  margin: -7% auto 0;
   height: auto;
-  flex: none;
   filter: url("#author-paper");
 }
-.sky-app .who h3 {
-  margin: 0 0 5px;
-  font: var(--hw) calc(26px * var(--hs))/1.1 var(--hf);
+.sky-app .who h1 {
+  font: 400 40px/1 Newsreader, Georgia, serif;
+  letter-spacing: -1px;
+  margin: 4px 0 0;
 }
-.sky-app .who .author .s { font-size: 14px; }
+.sky-app .who .byline {
+  margin: -12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.sky-app main .who p:not(.s) { font-size: 19px; line-height: 1.30; }
 .sky-app a.lk {
   display: flex;
   align-items: center;
