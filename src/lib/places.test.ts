@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@tanstack/react-start/server-only", () => ({}));
-import { biggestIn, find, guess, nearest } from "./places.server";
+import { biggestIn, find, findClose, guess, nearest, slips, suggest } from "./places.server";
 
 const first = async (q: string) => {
   const f = (await find(q))[0];
@@ -19,8 +19,8 @@ describe("finding a place", () => {
     ["bayonne france", "Bayonne, New Aquitaine, France [Europe/Paris]"],
     ["Springfield, IL", "Springfield, Illinois, United States [America/Chicago]"],
     ["portland maine", "Portland, Maine, United States [America/New_York]"],
-    ["new york", "New York City, New York, United States [America/New_York]"],
-    ["nyc", "New York City, New York, United States [America/New_York]"],
+    ["new york", "New York, United States [America/New_York]"],
+    ["nyc", "New York, United States [America/New_York]"],
     ["london", "London, England, United Kingdom [Europe/London]"],
     ["london ontario", "London, Ontario, Canada [America/Toronto]"],
     ["paris", "Paris, Île-de-France, France [Europe/Paris]"],
@@ -33,6 +33,19 @@ describe("finding a place", () => {
     ["tromso norway", "Tromsø, Troms, Norway [Europe/Oslo]"],
     ["lodz", "Łódź, Łódź Voivodeship, Poland [Europe/Warsaw]"],
     ["st louis", "St. Louis, Missouri, United States [America/Chicago]"],
+    ["cologne", "Cologne, North Rhine-Westphalia, Germany [Europe/Berlin]"],
+    ["köln", "Cologne, North Rhine-Westphalia, Germany [Europe/Berlin]"],
+    ["geneva", "Geneva, Switzerland [Europe/Zurich]"],
+    ["seville", "Seville, Andalusia, Spain [Europe/Madrid]"],
+    ["venice", "Venice, Veneto, Italy [Europe/Rome]"],
+    ["harlem", "Harlem, New York, United States [America/New_York]"],
+    ["bombay", "Mumbai, Maharashtra, India [Asia/Kolkata]"],
+    ["東京", "Tokyo, Japan [Asia/Tokyo]"],
+    ["Москва", "Moscow, Russia [Europe/Moscow]"],
+    ["ft. worth", "Fort Worth, Texas, United States [America/Chicago]"],
+    ["mt vernon, ny", "Mount Vernon, New York, United States [America/New_York]"],
+    ["redding, ct", "Redding, Connecticut, United States [America/New_York]"],
+    ["glen mills pa", "Glen Mills, Pennsylvania, United States [America/New_York]"],
     ["tokyo", "Tokyo, Japan [Asia/Tokyo]"],
   ])("%s", async (q, want) => {
     expect(await first(q)).toBe(want);
@@ -41,6 +54,28 @@ describe("finding a place", () => {
     expect(await find("zzqqx")).toEqual([]);
     expect(await find("00000")).toEqual([]);
     expect(await find(" , ")).toEqual([]);
+  });
+});
+
+describe("a slip of the finger", () => {
+  it.each([
+    ["Johanesburg", "Johannesburg"],
+    ["Philadelpia", "Philadelphia"],
+    ["Brookyln", "Brooklyn"],
+    ["Cincinatti, Ohio", "Cincinnati"],
+    ["Balito", "Ballito"],
+  ])("%s", async (q, name) => {
+    expect((await suggest(q)).places.map((p) => p.name)).toContain(name);
+  });
+  it("leaves a right answer alone", async () => {
+    expect((await suggest("Firenze")).places.map((p) => p.name)).toEqual(["Florence"]);
+    expect((await suggest("11216")).places).toHaveLength(1);
+  });
+  it("does not stretch to anything", async () => {
+    expect(await findClose("xqzzyplonk")).toEqual([]);
+    expect(await findClose("00000")).toEqual([]);
+    expect(slips("brookyln", "brooklyn", 2)).toBe(1);
+    expect(slips("abc", "xyzabc", 2)).toBe(3);
   });
 });
 

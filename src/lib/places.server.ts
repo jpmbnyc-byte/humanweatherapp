@@ -1,6 +1,9 @@
 import "@tanstack/react-start/server-only";
 import { brotliDecompressSync } from "node:zlib";
 import tzOf from "@photostructure/tz-lookup";
+import { plain } from "./plain";
+
+export { plain };
 
 /** Somewhere a person can be. `region` is the rest of its name, as in "New York, United States". */
 export type Found = { name: string; region: string; lat: number; lon: number; zone: string };
@@ -14,44 +17,44 @@ type City = [
   people: number,
 ];
 type Zip = [city: string, state: string, lat: number, lon: number];
-type Book = { cities: City[]; keys: string[]; states: Map<string, string>; zips: Map<string, Zip> };
-
-const LETTERS: Record<string, string> = {
-  ø: "o",
-  ł: "l",
-  đ: "d",
-  ð: "d",
-  þ: "th",
-  ß: "ss",
-  æ: "ae",
-  œ: "oe",
-  ı: "i",
+type Book = {
+  /** biggest first */
+  cities: City[];
+  /** every name of every city, in order, each with the city it belongs to */
+  names: string[];
+  whose: Int32Array;
+  states: Map<string, string>;
+  zips: Map<string, Zip>;
 };
-/** Lower case, no accents, single spaces: "São Paulo" and "sao paulo" are the same place. */
-export const plain = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[øłđðþßæœı]/g, (c) => LETTERS[c])
-    .replace(/['’`.]/g, "")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .replace(/\bsaint\b/g, "st")
-    .trim();
 
 let book: Promise<Book> | undefined;
 const open = () =>
   (book ??= import("./places.data").then(({ PLACES }) => {
-    const [a, b, c] = brotliDecompressSync(Buffer.from(PLACES, "base64"))
+    const [a, b, c, d] = brotliDecompressSync(Buffer.from(PLACES, "base64"))
       .toString()
       .split("\n\n")
-      .map((t) => t.split("\n").map((l) => l.split("\t")));
-    const cities = a.map((r): City => [r[0], r[1], r[2], +r[3], +r[4], +r[5]]);
+      .map((t) => t.split("\n"));
+    const whose = new Int32Array(d.length);
+    const names = d.map((l, i) => {
+      const t = l.lastIndexOf("\t");
+      whose[i] = parseInt(l.slice(t + 1), 36);
+      return l.slice(0, t);
+    });
+    const row = (l: string) => l.split("\t");
     return {
-      cities,
-      keys: cities.map((x) => plain(x[0])),
-      states: new Map(b.map((r) => [r[0], r[1]])),
-      zips: new Map(c.map((r) => [r[0], [r[1], r[2], +r[3], +r[4]]])),
+      cities: a.map((l): City => {
+        const r = row(l);
+        return [r[0], r[1], r[2], +r[3], +r[4], +r[5]];
+      }),
+      names,
+      whose,
+      states: new Map(b.map((l) => row(l) as [string, string])),
+      zips: new Map(
+        c.map((l) => {
+          const r = row(l);
+          return [r[0], [r[1], r[2], +r[3], +r[4]]];
+        }),
+      ),
     };
   }));
 
@@ -109,6 +112,13 @@ const LANDS: Record<string, string> = {
   "south korea": "KR",
   "czech republic": "CZ",
   "cape verde": "CV",
+  "united states of america": "US",
+  "northern ireland": "GB",
+  burma: "MM",
+  deutschland: "DE",
+  espana: "ES",
+  italia: "IT",
+  brasil: "BR",
 };
 
 /** Does "ny", "new york" or "usa" describe where this city is? */
@@ -129,41 +139,134 @@ function isIn(b: Book, c: City, rest: string) {
   );
 }
 
-/** Up to six places for what somebody typed: a city, a city and where it is, or a US ZIP code. */
-export async function find(typed: string): Promise<Found[]> {
+/** Where names beginning with this start in the list. */
+function start(names: string[], q: string) {
+  let lo = 0,
+    hi = names.length;
+  while (lo < hi) {
+    const m = (lo + hi) >> 1;
+    if (names[m] < q) lo = m + 1;
+    else hi = m;
+  }
+  return lo;
+}
+
+/** How many letters are wrong, missing, extra or swapped, giving up past `most`. */
+export function slips(a: string, b: string, most: number): number {
+  if (Math.abs(a.length - b.length) > most) return most + 1;
+  let two: number[] = [],
+    one = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    let least = i;
+    for (let j = 1; j <= b.length; j++) {
+      const same = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(one[j] + 1, row[j - 1] + 1, one[j - 1] + same);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        v = Math.min(v, two[j - 2] + 1);
+      row.push(v);
+      if (v < least) least = v;
+    }
+    if (least > most) return most + 1;
+    two = one;
+    one = row;
+  }
+  return one[b.length];
+}
+
+/** Ways to read what was typed: "paris france" is Paris in France, or somewhere called Paris France. */
+function readings(typed: string): [string, string][] {
+  const parts = typed.split(",").map(plain).filter(Boolean);
+  if (!parts.length || parts[0].length < 2) return [];
+  if (parts.length > 1) return [[parts[0], parts.slice(1).join(" ")]];
+  const w = parts[0].split(" ");
+  return w.map((_, i): [string, string] => {
+    const n = w.length - i;
+    return [w.slice(0, n).join(" "), w.slice(n).join(" ")];
+  });
+}
+
+const MOST = 8;
+function best(b: Book, scores: Map<number, number>): Found[] {
+  const out: Found[] = [];
+  for (const [i] of [...scores].sort((x, y) => y[1] - x[1])) {
+    const c = b.cities[i];
+    const f = found(b, c[0], c[1], c[2], c[3], c[4]);
+    if (!out.some((o) => o.name === f.name && o.region === f.region)) out.push(f);
+    if (out.length === MOST) break;
+  }
+  return out;
+}
+
+/** Places for what somebody typed: a city, a city and where it is, or a US ZIP code. */
+export const find = async (typed: string) => (await search(typed)).places;
+
+async function search(typed: string): Promise<{ places: Found[]; exact: boolean }> {
   const b = await open();
   const zip = /^\s*(\d{5})(-\d{4})?\s*$/.exec(typed)?.[1];
   if (zip) {
     const z = b.zips.get(zip);
-    return z ? [zipPlace(b, z, z[2], z[3])] : [];
+    return { places: z ? [zipPlace(b, z, z[2], z[3])] : [], exact: true };
   }
-  const parts = typed.split(",").map(plain).filter(Boolean);
-  if (!parts.length || parts[0].length < 2) return [];
-  const tries: [string, string][] = [];
-  if (parts.length > 1) tries.push([parts[0], parts.slice(1).join(" ")]);
-  else {
-    const w = parts[0].split(" ");
-    for (let i = w.length; i > 0; i--) tries.push([w.slice(0, i).join(" "), w.slice(i).join(" ")]);
-  }
-  for (const [said, rest] of tries) {
+  for (const [said, rest] of readings(typed)) {
     const name = SHORT[said] ?? said;
-    const hits: [number, City][] = [];
-    for (let i = 0; i < b.keys.length; i++) {
-      const k = b.keys[i];
-      if (!k.startsWith(name) || !isIn(b, b.cities[i], rest)) continue;
-      const people = Math.log10(b.cities[i][5] + 10);
-      hits.push([people + (k === name ? 2 : k[name.length] === " " ? 1 : 0), b.cities[i]]);
+    const scores = new Map<number, number>();
+    let exact = false;
+    for (let n = start(b.names, name); n < b.names.length && b.names[n].startsWith(name); n++) {
+      const i = b.whose[n],
+        k = b.names[n];
+      if (rest && !isIn(b, b.cities[i], rest)) continue;
+      exact ||= k === name;
+      // the name it goes by now counts for more than one it once had
+      const s =
+        Math.log10(b.cities[i][5] + 10) +
+        (k === name ? 2 : k[name.length] === " " ? 1 : 0) -
+        (k === plain(b.cities[i][0]) ? 0 : 0.7);
+      if (s > (scores.get(i) ?? 0)) scores.set(i, s);
     }
-    if (!hits.length) continue;
-    const out: Found[] = [];
-    for (const [, c] of hits.sort((x, y) => y[0] - x[0])) {
-      const f = found(b, c[0], c[1], c[2], c[3], c[4]);
-      if (!out.some((o) => o.name === f.name && o.region === f.region)) out.push(f);
-      if (out.length === 6) break;
+    if (scores.size) return { places: best(b, scores), exact };
+  }
+  return { places: [], exact: false };
+}
+
+/** For a slip of the finger: "Johanesburg", "Philadelpia". Only places big enough to be meant. */
+export async function findClose(typed: string): Promise<Found[]> {
+  if (/\d/.test(typed)) return [];
+  const b = await open();
+  for (const [name, rest] of readings(typed)) {
+    if (name.length < 4) continue;
+    const most = name.length < 7 ? 1 : 2;
+    const scores = new Map<number, number>();
+    let least = most;
+    for (let n = 0; n < b.names.length; n++) {
+      const i = b.whose[n],
+        k = b.names[n];
+      if (b.cities[i][5] < 5000 || Math.abs(k.length - name.length) > most) continue;
+      // only by the name it has now: Amman was called Philadelphia once
+      if (k !== plain(b.cities[i][0])) continue;
+      const d = slips(name, k, most);
+      if (d > least || (rest && !isIn(b, b.cities[i], rest))) continue;
+      if (d < least) {
+        least = d;
+        scores.clear();
+      }
+      // people nearly always get the first letter right
+      const s = Math.log10(b.cities[i][5]) - (k[0] === name[0] ? 0 : 2);
+      if (s > (scores.get(i) ?? -9)) scores.set(i, s);
     }
-    return out;
+    if (scores.size) return best(b, scores).slice(0, 5);
   }
   return [];
+}
+
+/** What to show: what was typed, and where that is only the start of a few names, what was meant. */
+export async function suggest(typed: string): Promise<{ places: Found[]; close: boolean }> {
+  const { places, exact } = await search(typed);
+  if (exact || places.length > 3) return { places, close: false };
+  const others = (await findClose(typed)).filter(
+    (o) => !places.some((p) => p.name === o.name && p.region === o.region),
+  );
+  return { places: [...places, ...others].slice(0, MOST), close: !places.length };
 }
 
 const km = (a: number, b: number, c: number, d: number) =>

@@ -1697,3 +1697,18 @@ html:has(.sky-app), body:has(.sky-app) {
 .sky-app .ph .fine { font-size: 12px; }
 .sky-app .ph #wipe { min-height: 44px; }
 .sky-app header > .pl { text-align: left; max-width: 100%; text-wrap: balance; }
+.sky-app .at {
+  display: inline;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  min-height: 0;
+  /* a full finger's height to touch, without pushing the lines apart */
+  padding: 12px 0;
+  margin: -12px 0;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sky-app .hits .wide { border-bottom: 0; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
