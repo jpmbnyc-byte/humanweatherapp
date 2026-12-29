@@ -340,6 +340,15 @@ export function mountSky(root, host = {}) {
             at = { x, y, near: w, w: same ? at.w : w };
             if (!same || !near.children.length) show();
           };
+          // Reveal suggestions after the first gesture so the map stays under the pointer.
+          const air = $("#air");
+          air.addEventListener("pointerdown", () => {
+            if (!near.children.length) near.classList.add("waiting");
+          });
+          const reveal = () => near.classList.remove("waiting");
+          for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+            air.addEventListener(event, reveal);
+          }
           const map = pressureMap($("#air"), at || { x: 0, y: -0.1 }, moved);
           const to = (x, y) => {
             x = Math.max(-1, Math.min(1, x));
@@ -732,7 +741,11 @@ export function mountSky(root, host = {}) {
         `<a class="door" href="${href}" target="_blank" rel="noopener"><b>${name}</b><span>${line}</span></a>`;
       return {
         skin: "portrait",
-        html: `<section class="who"><span class="author-label">Who writes it</span><div class="author"><svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs><filter id="author-paper" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -0.3 -1 -2.7 2.7 0"/></filter></defs></svg><img src="/sky/jean-bobo-portrait.jpg" alt="Illustration of Jean Bobo" width="1254" height="1254"></div><h1>Jean Bobo</h1><p class="s byline">Bayonne, New Jersey &nbsp; / &nbsp; Crown Heights, Brooklyn</p><p>Jean comes from sales operations, a world of pipelines and forecasts. He asks the inner life the same questions business asks of its relationships. How close are we, actually? How direct? How sustained?</p><p>He is a Christian, a believer in Christ who was raised Catholic. He is also a writer who thinks the wellness industry has left out the very people who need it most. Human Weather is built for them.</p></section><a class="b go" href="https://www.humanweather.press/journal" target="_blank" rel="noopener">Read his essays</a><a class="t lk" href="https://www.instagram.com/pbwyworldwide" target="_blank" rel="noopener">@pbwyworldwide on Instagram</a><h2><i>The emotional climate of modern life.</i></h2><p>One question, asked in more than one place. What is your weather right now?</p><section><h2>Where it lives</h2><div class="doors"><button class="door" data-go="rooms"><b>The app</b><span>You are here. The sky, the map, letters and the rooms.</span></button>${door("https://www.humanweather.press/", "The Press", "The essays, in seven series")}<button class="door" data-go="commands"><b>The commands</b><span>Forty-eight things Jesus told people to do, read aloud</span></button>${door("https://letters.noparade.store/", "Letters", "Paper journals, one for each kind of letter")}</div></section><p class="s">© Jean Bobo 2026. PBWY™</p>`,
+        html: `<section class="who"><span class="author-label">Who writes it</span><div class="author"><svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs><filter id="author-paper" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -0.3 -1 -2.7 2.7 0"/></filter></defs></svg><img src="/sky/jean-bobo-portrait.jpg" alt="Illustration of Jean Bobo" width="1254" height="1254"></div><h1>Jean Bobo</h1><p class="s byline">Bayonne, New Jersey &nbsp; / &nbsp; Crown Heights, Brooklyn</p><p>Jean comes from sales operations, a world of pipelines and forecasts. He asks the inner life the same questions business asks of its relationships. How close are we, actually? How direct? How sustained?</p><p>He is a Christian, a believer in Christ who was raised Catholic. He is also a writer who thinks the wellness industry has left out the very people who need it most. Human Weather is built for them.</p></section><a class="b go" href="https://www.humanweather.press/journal" target="_blank" rel="noopener">Read his essays</a><section class="social-links" aria-label="Instagram">
+          <h2>Instagram</h2>
+          <a href="https://www.instagram.com/jpmbxp/" target="_blank" rel="noopener noreferrer">@jpmbxp</a>
+          <a href="https://www.instagram.com/humanweathersocial/" target="_blank" rel="noopener noreferrer">@humanweathersocial</a>
+        </section><h2><i>The emotional climate of modern life.</i></h2><p>One question, asked in more than one place. What is your weather right now?</p><section><h2>Where it lives</h2><div class="doors"><button class="door" data-go="rooms"><b>The app</b><span>You are here. The sky, the map, letters and the rooms.</span></button>${door("https://www.humanweather.press/", "The Press", "The essays, in seven series")}<button class="door" data-go="commands"><b>The commands</b><span>Forty-eight things Jesus told people to do, read aloud</span></button>${door("https://letters.noparade.store/", "Letters", "Paper journals, one for each kind of letter")}</div></section><p class="s">© Jean Bobo 2026</p>`,
       };
     },
     essay() {
@@ -1375,7 +1388,9 @@ export function mountSky(root, host = {}) {
     }
   }
   $("#brand").onclick = () => go("about");
+  const edge = document.documentElement.style;
   const tint = () => {
+    edge.setProperty("--hw-edge", getComputedStyle(root).getPropertyValue("--bg").trim());
     const t = document.querySelector("meta[name=theme-color]");
     if (t) {
       const key = view === "sky" && root.dataset.skin !== "night" ? "--zenith" : "--bg";
@@ -1499,6 +1514,7 @@ export function mountSky(root, host = {}) {
     dialog: $("#dlg"),
     destroy() {
       gone = true;
+      edge.removeProperty("--hw-edge");
       panorama?.close();
       removeEventListener("hashchange", onHash);
       if (stars.rs) removeEventListener("resize", stars.rs);

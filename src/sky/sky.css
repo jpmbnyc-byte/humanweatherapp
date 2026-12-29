@@ -603,7 +603,8 @@
 .sky-app main.look {
   padding: 0;
   gap: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 .sky-app .air {
   position: relative;
@@ -758,7 +759,8 @@
   }
 }
 
-/* the panel keeps one height, so the map never jumps under a finger */
+.sky-app .said .chips:empty,
+.sky-app .said .chips.waiting { display: none; }
 .sky-app .said .chips {
   min-height: 50px;
 }
@@ -1141,7 +1143,8 @@
   flex: none;
   position: relative;
   z-index: 3;
-  padding-top: env(safe-area-inset-top);
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--bg);
 }
 .sky-app .mast .brand {
   padding: 0 22px;
@@ -1630,3 +1633,34 @@
     padding-right: env(safe-area-inset-right);
   }
 }
+
+/* Carry the active skin through the iOS viewport and overscroll area. */
+html:has(.sky-app), body:has(.sky-app) {
+  background-color: var(--hw-edge, #10192e);
+  overscroll-behavior: none;
+}
+.sky-app { box-shadow: 0 0 0 100vmax var(--bg); }
+.sky-app .shell > nav { background-color: var(--bg); }
+.sky-app[data-skin="day"] .mast,
+.sky-app[data-skin="dusk"] .mast { background: transparent; }
+@media (display-mode: standalone) {
+  .sky-app .mast { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); }
+}
+.sky-app .social-links { margin: 4px 0 10px; }
+.sky-app .social-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+  font-weight: 500;
+}
+.sky-app .social-links a::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+}
+.sky-app .social-links a:last-child { border-bottom: 1px solid var(--line); }
