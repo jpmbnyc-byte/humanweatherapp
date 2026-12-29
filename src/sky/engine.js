@@ -1436,8 +1436,8 @@ export function mountSky(root, host = {}) {
     g.innerHTML = `<div class="ph"><h2 tabindex="-1" autofocus>${title}</h2>
 <p class="s">${here.name === "Here" ? "" : `<b>${esc([here.name, here.region].filter(Boolean).join(", "))}</b><br>`}${how}</p>
 <form id="pf"><label for="pq">City, or US ZIP code</label><div class="find"><input id="pq" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="80"><button class="go">Find</button></div></form>
-<div id="pr" class="hits" role="group" aria-label="Places found"></div>
-<button id="me">Use my location</button><p class="s" id="ps" role="status" hidden></p>
+<p class="s" id="ps" role="status" hidden></p><div id="pr" class="hits" role="group" aria-label="Places found"></div>
+<button id="me">Use my location</button>
 ${only ? '<button class="go" id="ok" style="min-height:48px">Done</button>' : `<label for="hr" id="hl"></label><input type="range" id="hr" min="0" max="1439" step="5" value="${mod(now())}"><div class="g2"><button id="nw">Back to now</button><button class="go" id="ok" style="min-height:48px">Done</button></div><button class="t" id="wipe">Erase everything kept here</button>`}<p class="s fine">Places: GeoNames, CC BY 4.0</p></div>`;
     const lab = () =>
       !only &&
@@ -1485,31 +1485,46 @@ ${only ? '<button class="go" id="ok" style="min-height:48px">Done</button>' : `<
         found = r.places;
         hits.innerHTML =
           found
-            .map((p, i) => `<button data-hit="${i}"><b>${esc(p.name)}</b><span>${esc(p.region)}</span></button>`)
-            .join("") + (r.osm && found.length ? '<p class="s fine">© OpenStreetMap contributors</p>' : "");
-        hits.querySelectorAll("[data-hit]").forEach((b) => (b.onclick = () => pick(found[+b.dataset.hit])));
-        // digits still being typed are not a mistake yet
+            .map(
+              (p, i) =>
+                `<button data-hit="${i}"><b>${esc(p.name)}</b><span>${esc(p.region)}</span></button>`,
+            )
+            .join("") +
+          (r.osm
+            ? '<p class="s fine">© OpenStreetMap contributors</p>'
+            : more < 2 && !/^\d{0,4}$/.test(q)
+              ? `<button class="wide" id="wd2">${found.length ? "Not here?" : "Not on our list."} Search every town and village</button>`
+              : "");
+        hits
+          .querySelectorAll("[data-hit]")
+          .forEach((b) => (b.onclick = () => pick(found[+b.dataset.hit])));
+        if ($("#wd2")) $("#wd2").onclick = () => seek(2);
         note(
-          found.length || (!more && !/^\d{5}$/.test(q))
-            ? ""
-            : /^[\d\s-]+$/.test(q)
-              ? "That ZIP code is not on our list. Try the name of the city."
-              : "Nothing by that name. Check the spelling, or add the state or country.",
+          found.length
+            ? r.close
+              ? "Nothing spelled quite like that. Did you mean one of these?"
+              : ""
+            : !more
+              ? ""
+              : /^[\d\s-]+$/.test(q)
+                ? "That ZIP code is not on our list. Try the name of the city."
+                : "Nothing by that name. Check the spelling, or add the state or country.",
         );
-        return true;
+        return !r.close;
       } catch {
-        if (mine === turn && pq.isConnected) note("That could not be looked up. Check your connection and try again.");
+        if (mine === turn && pq.isConnected)
+          note("That could not be looked up. Check your connection and try again.");
       }
     };
     pq.oninput = () => {
       clearTimeout(soonest);
-      soonest = setTimeout(() => seek(false), 220);
+      soonest = setTimeout(() => seek(0), 220);
     };
     $("#pf").onsubmit = async (e) => {
       e.preventDefault();
       clearTimeout(soonest);
       // one answer is the answer. More than one is theirs to choose from.
-      if ((await seek(true)) && found.length === 1) pick(found[0]);
+      if ((await seek(1)) && found.length === 1) pick(found[0]);
       else if (found.length) pq.blur();
     };
     const system = /Android/.test(navigator.userAgent)

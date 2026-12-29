@@ -39,12 +39,20 @@ export function askedBefore() {
 async function look(query: string, ms = 9000) {
   const res = await fetch(`/api/place?${query}`, { signal: AbortSignal.timeout(ms) });
   if (!res.ok) throw new Error(`Looking up a place answered ${res.status}`);
-  return (await res.json()) as { place?: Found | null; places?: Found[]; osm?: boolean };
+  return (await res.json()) as {
+    place?: Found | null;
+    places?: Found[];
+    osm?: boolean;
+    close?: boolean;
+  };
 }
-/** Places matching what somebody typed. `more` asks further afield when our own list has nothing. */
-export async function searchPlaces(typed: string, more = false) {
-  const r = await look(`q=${encodeURIComponent(typed)}${more ? "&more=1" : ""}`, 12000);
-  return { places: r.places ?? [], osm: !!r.osm };
+/**
+ * Places matching what somebody typed. 1 asks further afield when our own list has nothing, 2 asks
+ * anyway. `close` means these are only near to what was typed.
+ */
+export async function searchPlaces(typed: string, more: 0 | 1 | 2 = 0) {
+  const r = await look(`q=${encodeURIComponent(typed)}${more ? `&more=${more}` : ""}`, 12000);
+  return { places: r.places ?? [], osm: !!r.osm, close: !!r.close };
 }
 /** The town at a point. The point is rounded to about half a mile before it leaves the device. */
 export async function nameOf(lat: number, lon: number): Promise<Found> {

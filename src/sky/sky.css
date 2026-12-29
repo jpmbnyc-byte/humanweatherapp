@@ -1711,3 +1711,4 @@ html:has(.sky-app), body:has(.sky-app) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.sky-app .hits .wide { border-bottom: 0; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }

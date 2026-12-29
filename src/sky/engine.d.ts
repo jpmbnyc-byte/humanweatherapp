@@ -74,7 +74,10 @@ export type SkyHost = {
   /** Asks the device where it is, and says why if it could not. */
   locate?: () => Promise<Located>;
   choose?: (place: Found) => void;
-  search?: (typed: string, more?: boolean) => Promise<{ places: Found[]; osm: boolean }>;
+  search?: (
+    typed: string,
+    more?: 0 | 1 | 2,
+  ) => Promise<{ places: Found[]; osm: boolean; close: boolean }>;
   /** Lets go of the original copy, and returns a way to bring it back. */
   forget?: (letter: SkyLetter) => (() => void) | void;
   wipe?: () => void;
