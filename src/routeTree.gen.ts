@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as StationRouteImport } from './routes/station'
+import { Route as ApiPlaceRouteImport } from './routes/api/place'
 import { Route as ApiThereRouteImport } from './routes/api/there'
 import { Route as DebugHarnessRouteImport } from './routes/debug/harness'
 import { Route as ApiAccountSplatRouteImport } from './routes/api/account/$'
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const StationRoute = StationRouteImport.update({
   id: '/station',
   path: '/station',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPlaceRoute = ApiPlaceRouteImport.update({
+  id: '/api/place',
+  path: '/api/place',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiThereRoute = ApiThereRouteImport.update({
@@ -56,6 +62,7 @@ const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/station': typeof StationRoute
+  '/api/place': typeof ApiPlaceRoute
   '/api/there': typeof ApiThereRoute
   '/debug/harness': typeof DebugHarnessRoute
   '/api/account/$': typeof ApiAccountSplatRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/station': typeof StationRoute
+  '/api/place': typeof ApiPlaceRoute
   '/api/there': typeof ApiThereRoute
   '/debug/harness': typeof DebugHarnessRoute
   '/api/account/$': typeof ApiAccountSplatRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/station': typeof StationRoute
+  '/api/place': typeof ApiPlaceRoute
   '/api/there': typeof ApiThereRoute
   '/debug/harness': typeof DebugHarnessRoute
   '/api/account/$': typeof ApiAccountSplatRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/station'
+    | '/api/place'
     | '/api/there'
     | '/debug/harness'
     | '/api/account/$'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/station'
+    | '/api/place'
     | '/api/there'
     | '/debug/harness'
     | '/api/account/$'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/station'
+    | '/api/place'
     | '/api/there'
     | '/debug/harness'
     | '/api/account/$'
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   StationRoute: typeof StationRoute
+  ApiPlaceRoute: typeof ApiPlaceRoute
   ApiThereRoute: typeof ApiThereRoute
   DebugHarnessRoute: typeof DebugHarnessRoute
   ApiAccountSplatRoute: typeof ApiAccountSplatRoute
@@ -135,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/station'
       fullPath: '/station'
       preLoaderRoute: typeof StationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/place': {
+      id: '/api/place'
+      path: '/api/place'
+      fullPath: '/api/place'
+      preLoaderRoute: typeof ApiPlaceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/there': {
@@ -178,6 +198,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   StationRoute: StationRoute,
+  ApiPlaceRoute: ApiPlaceRoute,
   ApiThereRoute: ApiThereRoute,
   DebugHarnessRoute: DebugHarnessRoute,
   ApiAccountSplatRoute: ApiAccountSplatRoute,

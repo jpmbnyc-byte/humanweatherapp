@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { applyAccountMembership, clearAccountMembership } from "@/lib/entitlement";
 import { EntitlementProvider, useEntitlement } from "@/lib/EntitlementContext";
 import { GeoProvider, useGeo } from "@/lib/GeoContext";
+import { searchPlaces } from "@/lib/place";
 import { getPurchasePriceDisplay } from "@/lib/purchaseConfig";
 import { dismissBootSplash } from "@/components/BootSplashFallback";
 import { carryTenderNotes, carryTenderPages, forgetTenderPage, wipeTenderPages } from "./carryOver";
@@ -14,9 +15,9 @@ function Sky() {
   const box = useRef<HTMLDivElement>(null);
   const api = useRef<SkyApi | null>(null);
   const ent = useEntitlement();
-  const { geo, status, refresh: locate } = useGeo();
-  const live = useRef({ ent, locate });
-  live.current = { ent, locate };
+  const { geo, refresh: locate, choose } = useGeo();
+  const live = useRef({ ent, locate, choose });
+  live.current = { ent, locate, choose };
 
   const me = useRef<Me>({ on: false });
 
@@ -72,7 +73,9 @@ function Sky() {
           .then((r) => r.now),
       oldMarks: () => import("./oldMarks").then((m) => m.oldMarks()),
       bible: () => import("./bible").then((m) => m.openBible()),
-      locate: () => void live.current.locate(),
+      locate: () => live.current.locate(),
+      choose: (place) => live.current.choose(place),
+      search: searchPlaces,
       forget: forgetTenderPage,
       wipe: () => {
         wipeTenderPages();
@@ -110,12 +113,8 @@ function Sky() {
   }, []);
 
   useEffect(() => {
-    if (geo && status !== "loading") {
-      // older versions stored a made-up name when the town could not be looked up
-      const named = geo.city && !/meridian|location/i.test(geo.city);
-      api.current?.setHere(named ? geo.city : "Here", geo.lat, geo.lon);
-    }
-  }, [geo, status]);
+    if (geo) api.current?.setHere(geo);
+  }, [geo]);
 
   // what the payment page and access links used to say in banners
   const {

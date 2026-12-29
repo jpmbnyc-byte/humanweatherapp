@@ -1665,3 +1665,35 @@ html:has(.sky-app), body:has(.sky-app) {
   border-right: 1.5px solid;
 }
 .sky-app .social-links a:last-child { border-bottom: 1px solid var(--line); }
+
+/* Place and hour */
+.sky-app dialog:has(.ph) {
+  padding: 20px 22px max(10px, calc(env(safe-area-inset-bottom, 0px) - 10px));
+  overflow-y: auto;
+}
+.sky-app .ph { gap: 12px; }
+.sky-app .ph h2 { outline: 0; }
+.sky-app .ph p { margin: 0; }
+.sky-app .ph p b { color: var(--ink); font-weight: 600; }
+.sky-app .ph form { display: grid; gap: 6px; }
+.sky-app .find { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.sky-app .find .go { min-height: 48px; padding: 0 20px; }
+.sky-app .hits { display: grid; }
+.sky-app .hits:empty { display: none; }
+.sky-app .hits button {
+  display: block;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  min-height: 48px;
+  padding: 7px 0;
+}
+.sky-app .hits b { font-weight: 600; }
+.sky-app .hits b::after { content: "  "; white-space: pre; }
+.sky-app .hits span { color: var(--soft); font-weight: 400; font-size: 14px; }
+.sky-app .ph .fine { font-size: 12px; }
+.sky-app .ph #wipe { min-height: 44px; }
+.sky-app header > .pl { text-align: left; max-width: 100%; text-wrap: balance; }
