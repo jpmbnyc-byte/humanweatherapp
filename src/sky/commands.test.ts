@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { inWords, readForecast, weatherThere } from "../lib/there.server";
-import { ofDay, READERS, SPOTS, way } from "./commands.js";
+import { drifting, inMiles, measure, ofDay, READERS, SPOTS, way } from "./commands.js";
 import { COMMANDS } from "./commandsdata.js";
 
 describe("the commands", () => {
@@ -27,9 +27,41 @@ describe("the commands", () => {
   });
   it("points the right way", () => {
     const w = way(40.6687, -74.1143, 31.778, 35.2354);
-    expect(Math.round(w.miles / 10) * 10).toBe(5700);
+    // GeographicLib says 5716.46
+    expect(w.miles).toBeCloseTo(5716.46, 1);
     expect(w.turn).toBeGreaterThan(50);
     expect(w.turn).toBeLessThan(58);
+  });
+  it("measures the earth as it is, a little flat at the poles", () => {
+    const km = (...a: [number, number, number, number]) => way(...a).miles * 1.609344;
+    // one degree along the equator, one up from it, and a quarter of the way round, all on WGS 84
+    expect(km(0, 0, 0, 1)).toBeCloseTo(111.319, 2);
+    expect(km(0, 0, 1, 0)).toBeCloseTo(110.574, 2);
+    expect(km(0, 0, 90, 0)).toBeCloseTo(10001.966, 0);
+    expect(km(31.7, 35.2, 31.7, 35.2)).toBeLessThan(0.01);
+    expect(Number.isFinite(km(31.778, 35.2354, -31.778, -144.7646))).toBe(true);
+  });
+  it("moves with the place", () => {
+    const to = SPOTS.olives;
+    const far = (lat: number, lon: number, us: boolean) =>
+      measure(way(lat, lon, to[2], to[3]).miles, us);
+    expect(far(40.68, -73.95, true)).toBe("5,710 miles");
+    expect(far(-29.54, 31.21, false)).toBe("6,800 kilometers");
+    expect(far(32.08, 34.78, false)).toBe("60 kilometers");
+  });
+  it("speaks in the measure of the place", () => {
+    expect(inMiles("New York, United States")).toBe(true);
+    expect(inMiles("England, United Kingdom")).toBe(true);
+    expect(inMiles("KwaZulu-Natal, South Africa")).toBe(false);
+    expect(inMiles("", "en-US")).toBe(true);
+    expect(inMiles("", "fr-FR")).toBe(false);
+    expect(measure(1.2, true)).toBe("1 mile");
+    expect(measure(12, false)).toBe("19 kilometers");
+  });
+  it("knows how far a compass is from true north", async () => {
+    const d = new Date("2026-12-29");
+    expect(await drifting(40.68, -73.95, d)).toBeCloseTo(-12.5, 0);
+    expect(await drifting(-29.54, 31.21, d)).toBeCloseTo(-27.4, 0);
   });
 });
 

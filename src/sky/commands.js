@@ -37,9 +37,13 @@ export const READERS = {
 };
 const TZ = "Asia/Jerusalem";
 const WAY = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+const cap = (t) => t[0].toUpperCase() + t.slice(1);
 const mod = (a) => (((a % 360) + 540) % 360) - 180;
 
-/** Miles and first bearing along the shortest way round. */
+/**
+ * Miles and first bearing along the shortest way round. The earth is a little flat at the poles, so
+ * the miles are Lambert's, good to a few yards. A plain ball would be out by up to twenty miles.
+ */
 export function way(la1, lo1, la2, lo2) {
   const a = la1 * D,
     b = la2 * D,
@@ -50,15 +54,74 @@ export function way(la1, lo1, la2, lo2) {
       Math.sin(d) * Math.cos(b),
       Math.cos(a) * Math.sin(b) - Math.sin(a) * Math.cos(b) * Math.cos(d),
     ) / D;
-  return { miles: Math.acos(Math.min(1, Math.max(-1, c))) * 3958.8, turn: (turn + 360) % 360 };
+  let miles = Math.acos(Math.min(1, Math.max(-1, c))) * 3958.8;
+  const f = 1 / 298.257223563,
+    u = Math.atan((1 - f) * Math.tan(a)),
+    v = Math.atan((1 - f) * Math.tan(b)),
+    p = (u + v) / 2,
+    q = (v - u) / 2,
+    h = Math.sin(q) ** 2 + Math.cos(u) * Math.cos(v) * Math.sin(d / 2) ** 2,
+    r = 2 * Math.asin(Math.min(1, Math.sqrt(h)));
+  // the correction has nothing to hold on to right here, or exactly on the far side of the world
+  if (r > 1e-6 && r < 3.1) {
+    const x = ((r - Math.sin(r)) * (Math.sin(p) * Math.cos(q)) ** 2) / Math.cos(r / 2) ** 2,
+      y = ((r + Math.sin(r)) * (Math.cos(p) * Math.sin(q)) ** 2) / Math.sin(r / 2) ** 2;
+    miles = 3963.19059 * (r - (f / 2) * (x + y));
+  }
+  return { miles, turn: (turn + 360) % 360 };
+}
+
+/** Whether a place measures its roads in miles. Everywhere else it is kilometers and Celsius. */
+export const inMiles = (region, language = "") =>
+  region
+    ? /(United States|United Kingdom|Puerto Rico|Guam|Virgin Islands|Samoa|Mariana Islands|Liberia|Myanmar[^,]*)$/.test(
+        region,
+      )
+    : /-(US|GB|LR|MM|PR)$/i.test(language);
+
+/** "5,710 miles", rounded to ten once it is far enough that a town is wider than the difference. */
+export function measure(miles, us) {
+  const n = us ? miles : miles * 1.609344,
+    x = n < 20 ? Math.max(1, Math.round(n)) : Math.round(n / 10) * 10;
+  return `${x.toLocaleString("en-US")} ${us ? "mile" : "kilometer"}${x === 1 ? "" : "s"}`;
+}
+
+/** Degrees between magnetic and true north at a place, from NOAA's World Magnetic Model. */
+export async function drifting(lat, lon, date = new Date()) {
+  try {
+    const m = await import("geomagnetism");
+    const { model } = m.default ?? m;
+    return model(date, { allowOutOfBoundsModel: true }).point([lat, lon]).decl || 0;
+  } catch {
+    return 0;
+  }
 }
 
 /** The command for a calendar day. */
 export const ofDay = (y, m, d) => COMMANDS[((Date.UTC(y, m - 1, d) / 864e5) * 29) % 48];
 
 export function commands(ctx) {
-  const { $, all, on, go, say, save, esc, skin, part, host, now, dkey, P, breath } = ctx;
+  const { $, all, on, go, say, save, esc, skin, part, host, now, dkey, place, breath } = ctx;
   const S = () => ctx.state();
+  /** From where the person is to one of the ten places, and how sure we are of the first half. */
+  const from = (s) => {
+    const h = place(),
+      sure = h.kind === "device" || h.kind === "chosen",
+      known = sure || h.name !== "Here",
+      us = inMiles(h.region, navigator.language),
+      w = way(h.lat, h.lon, s[2], s[3]);
+    return {
+      ...w,
+      sure,
+      known,
+      us,
+      near: sure && w.miles < 1,
+      far: `${sure ? "" : "about "}${measure(w.miles, us)} ${WAY[Math.round(w.turn / 45) % 8]}`,
+      town: h.name === "Here" ? "where you are" : h.name,
+      name: `${sure ? "" : "near "}${h.name === "Here" ? "where you are" : h.name}`,
+    };
+  };
+  const placeButton = (words) => `<button class="at" data-place>${esc(words)}</button>`;
   const got = () => (S().cmd ||= {});
   let cur = null,
     spot = "",
@@ -125,11 +188,12 @@ export function commands(ctx) {
     commands() {
       const n = Object.keys(got()).length;
       const listed = COMMANDS.filter((c) => c.at === spot);
+      const f = from(SPOTS[spot || "olives"]);
       return {
         skin: skin(),
-        html: `<div><h1>The commands</h1><p>Forty-eight things Jesus told people to do, each kept at the place where he said it.</p></div><button class="today" id="td"><span>Today</span><b>${esc(today().name)}</b></button><button class="go" id="one">Receive one</button>${n ? `<p class="s ctr">${n === 48 ? "You have received all forty-eight." : `${n} of 48 received`}</p>` : ""}<div class="row" role="group" aria-label="Show them"><button data-by="place" aria-pressed="${by === "place"}">By place</button><button data-by="now" aria-pressed="${by === "now"}">By the moment</button></div>${
+        html: `<div><h1>The commands</h1><p>Forty-eight things Jesus told people to do, each kept at the place where he said it.</p><p class="s">${f.known ? `Measured from ${placeButton(f.name)}${f.sure ? "" : ", which is a guess"}` : `${placeButton("Set your place")} to see how far each one is`}.</p></div><button class="today" id="td"><span>Today</span><b>${esc(today().name)}</b></button><button class="go" id="one">Receive one</button>${n ? `<p class="s ctr">${n === 48 ? "You have received all forty-eight." : `${n} of 48 received`}</p>` : ""}<div class="row" role="group" aria-label="Show them"><button data-by="place" aria-pressed="${by === "place"}">By place</button><button data-by="now" aria-pressed="${by === "now"}">By the moment</button></div>${
           by === "place"
-            ? `${map()}<div id="ls">${spot ? `<h2>${SPOTS[spot][1]}</h2><div class="doors">${listed.map((c) => row(c, c.name, c.ref)).join("")}</div>` : '<p class="s ctr">Tap a name to see what was said there.</p>'}</div>`
+            ? `${map()}<div id="ls">${spot ? `<h2>${SPOTS[spot][1]}</h2>${f.known ? `<p class="s">${f.near ? "You are there." : cap(`${f.far} of ${f.town}.`)}</p>` : ""}<div class="doors">${listed.map((c) => row(c, c.name, c.ref)).join("")}</div>` : '<p class="s ctr">Tap a name to see what was said there.</p>'}</div>`
             : `<div class="doors">${COMMANDS.map((c) => row(c, c.hint, c.name)).join("")}</div>`
         }<p class="s" style="font-size:14px">The places are the ones tradition names. The readings are by ${Object.values(
           READERS,
@@ -157,11 +221,9 @@ export function commands(ctx) {
       if (!cur) return V.commands();
       const c = cur,
         s = SPOTS[c.at],
-        w = way(P()[1], P()[2], s[2], s[3]),
-        near = w.miles < 1;
-      const miles = w.miles < 20 ? w.miles.toFixed(0) : Math.round(w.miles / 10) * 10;
-      const compass = "DeviceOrientationEvent" in window && "ontouchstart" in window;
-      const from = P()[0] === "Here" ? "" : ` from ${P()[0]}`;
+        w = from(s),
+        near = w.near;
+      const compass = w.known && "DeviceOrientationEvent" in window && "ontouchstart" in window;
       // the Temple itself is gone
       const nowAt = c.at === "temple" ? "in Jerusalem, where the Temple stood" : s[0];
       // each word lights as the reader says it
@@ -172,10 +234,10 @@ export function commands(ctx) {
         .join(" ");
       return {
         skin: "night",
-        html: `<div class="cmdv" data-step="turn"><button class="t back" data-go="commands">The commands</button><canvas id="hz" tabindex="0" role="img" aria-label="The horizon around you, with a light toward the place"></canvas><div id="turn"><h1>${near ? "You are there" : `${Number(miles).toLocaleString("en-US")} miles ${WAY[Math.round(w.turn / 45) % 8]}`}</h1><p>Jesus said this ${s[0]}${near ? "" : `. The light on the horizon is the way there${from}`}.</p><div class="${compass ? "g2" : ""}" style="margin-top:16px">${compass ? '<button class="go" id="cp">Turn to face it</button>' : ""}<button class="${compass ? "" : "go"}" id="gt">Go there now</button></div><p class="s ctr" id="hn">${compass ? "" : "Or drag the horizon until the light is in front of you."}</p></div><div id="word" hidden><p class="s" id="wx">${there(now(), { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/, "")} ${partThere()} ${nowAt}.</p><h1 class="cw" tabindex="-1" id="cw"><span data-w="0">${esc(c.name)}</span></h1><p class="vs">${verse}</p><p class="s" id="rf">${c.ref}, King James Version. Read by ${READERS[c.book]}.</p><div class="g2" id="pl2"><button class="go" id="hr">Hear it</button><button id="rd">Read it</button></div></div><div id="rest" hidden><p>${esc(c.when)}</p><p>${esc(c.do)}</p>${breath.orb("orb", "Begin three breaths")}<p class="s ctr">Three breaths, if you want them.</p><div class="g2"><button id="ch">Read the chapter</button><button id="ag">Hear it again</button></div><button class="go" id="nx">Receive another</button></div></div>`,
+        html: `<div class="cmdv" data-step="turn"><button class="t back" data-go="commands">The commands</button><canvas id="hz" tabindex="0" role="img" aria-label="The horizon around you${w.known ? ", with a light toward the place" : ""}"></canvas><div id="turn"><h1>${near ? "You are there" : w.known ? cap(w.far) : "How far is it from you?"}</h1><p>Jesus said this ${s[0]}.${near ? "" : w.known ? ` The light on the horizon is the way there from ${placeButton(w.name)}.${w.sure ? "" : " That is a guess, so tap it to set your place."}` : " Set your place, and the horizon will show you the way there."}</p><div class="${compass || !w.known ? "g2" : ""}" style="margin-top:16px">${w.known ? "" : '<button class="go" data-place>Set your place</button>'}${compass ? '<button class="go" id="cp">Turn to face it</button>' : ""}<button class="${compass || !w.known ? "" : "go"}" id="gt">Go there now</button></div><p class="s ctr" id="hn">${compass || !w.known ? "" : "Or drag the horizon until the light is in front of you."}</p></div><div id="word" hidden><p class="s" id="wx">${there(now(), { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/, "")} ${partThere()} ${nowAt}.</p><h1 class="cw" tabindex="-1" id="cw"><span data-w="0">${esc(c.name)}</span></h1><p class="vs">${verse}</p><p class="s" id="rf">${c.ref}, King James Version. Read by ${READERS[c.book]}.</p><div class="g2" id="pl2"><button class="go" id="hr">Hear it</button><button id="rd">Read it</button></div></div><div id="rest" hidden><p>${esc(c.when)}</p><p>${esc(c.do)}</p>${breath.orb("orb", "Begin three breaths")}<p class="s ctr">Three breaths, if you want them.</p><div class="g2"><button id="ch">Read the chapter</button><button id="ag">Hear it again</button></div><button class="go" id="nx">Receive another</button></div></div>`,
         after() {
           const box = $(".cmdv"),
-            hz = scene($("#hz"), c, w.turn, () => arrive());
+            hz = scene($("#hz"), c, w, () => arrive());
           let here = false,
             heard = false;
           const arrive = () => {
@@ -194,7 +256,7 @@ export function commands(ctx) {
                   if (!x || !$("#wx")) return;
                   $("#wx").textContent = $("#wx").textContent.replace(
                     /\.$/,
-                    `. ${x.f} degrees, ${x.words}.`,
+                    `. ${w.us ? x.f : Math.round((x.f - 32) / 1.8)} degrees, ${x.words}.`,
                   );
                   hz.weather(x);
                 })
@@ -302,8 +364,10 @@ export function commands(ctx) {
   };
 
   /** Your horizon with a light on it, then the sky over the place itself, as it is this minute. */
-  function scene(cv, c, bearing, reached) {
+  function scene(cv, c, w, reached) {
     const s = SPOTS[c.at],
+      bearing = w.turn,
+      known = w.known,
       g = cv.getContext("2d"),
       calm = matchMedia("(prefers-reduced-motion: reduce)").matches,
       d = now(),
@@ -363,13 +427,15 @@ export function commands(ctx) {
       L.addColorStop(0, `rgba(255,226,160,${0.75 + near * 0.25})`);
       L.addColorStop(0.2, `rgba(244,190,110,${0.3 + near * 0.25})`);
       L.addColorStop(1, "rgba(244,190,110,0)");
-      g.save();
-      g.beginPath();
-      g.rect(0, 0, w, hy + 2);
-      g.clip();
-      g.fillStyle = L;
-      g.fillRect(0, 0, w, h);
-      g.restore();
+      if (known) {
+        g.save();
+        g.beginPath();
+        g.rect(0, 0, w, hy + 2);
+        g.clip();
+        g.fillStyle = L;
+        g.fillRect(0, 0, w, h);
+        g.restore();
+      }
       g.fillStyle = "#0a101f";
       g.beginPath();
       g.moveTo(0, h);
@@ -392,7 +458,7 @@ export function commands(ctx) {
       }
       // which way to turn, when the light is out of sight
       const off = mod(bearing - az);
-      if (Math.abs(off) > 27) {
+      if (known && Math.abs(off) > 27) {
         const r = off > 0;
         g.fillStyle = "#f4e6bd";
         g.textAlign = r ? "right" : "left";
@@ -600,7 +666,7 @@ export function commands(ctx) {
       if (aim !== null) az += mod(aim - az) * 0.14;
       if (!gone) {
         // three quarters of a second in front of you counts as facing it
-        if (Math.abs(mod(bearing - az)) < 5 && held === null) still ||= t;
+        if (known && Math.abs(mod(bearing - az)) < 5 && held === null) still ||= t;
         else still = 0;
         if (still && t - still > 750) reached();
       }
@@ -648,9 +714,11 @@ export function commands(ctx) {
             : null;
       if (q === null || held !== null) return;
       seen = true;
-      aim = q;
+      // a compass points to magnetic north, and the way there is reckoned from true north
+      aim = q + drift;
     };
-    let seen = false;
+    let seen = false,
+      drift = 0;
     const KINDS = ["deviceorientationabsolute", "deviceorientation"];
     const stop = () => {
       cancelAnimationFrame(run);
@@ -690,11 +758,16 @@ export function commands(ctx) {
         } catch {
           return false;
         }
+        drift = await drifting(place().lat, place().lon);
         KINDS.forEach((k) => addEventListener(k, turned));
         await new Promise((r) => setTimeout(r, 900));
         return seen;
       },
     };
   }
-  return { views: V, today, open, forget: () => ((cur = null), (spot = "")) };
+  /** A new place moves the light and the miles, but never interrupts someone who is already there. */
+  const moved = (view) => {
+    if (view === "commands" || $('.cmdv[data-step="turn"]')) go(view);
+  };
+  return { views: V, today, open, moved, forget: () => ((cur = null), (spot = "")) };
 }

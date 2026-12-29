@@ -58,6 +58,7 @@
     "d3-contour": "^4.0.2",
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.6.0",
+    "geomagnetism": "^0.2.0",
     "input-otp": "^1.4.2",
     "lucide-react": "^0.546.0",
     "motion": "^12.42.0",

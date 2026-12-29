@@ -899,7 +899,7 @@ export function mountSky(root, host = {}) {
     host,
     now,
     dkey,
-    P,
+    place: () => here,
     breath: { orb: R.orb, run: R.breathe },
     state: () => S,
   });
@@ -1351,7 +1351,8 @@ export function mountSky(root, host = {}) {
       if (e.dataset.go === "listen") pick = "";
       go(e.dataset.go);
     });
-    on("#pl", sheet);
+    on("#pl", () => sheet());
+    on("[data-place]", () => sheet(true));
     on("#exploreSky", () => immerse(now()));
     on("#td", () => K.open(K.today()));
     if (o.after) o.after();
@@ -1420,22 +1421,26 @@ export function mountSky(root, host = {}) {
       t.content = getComputedStyle(root).getPropertyValue(key).trim();
     }
   };
-  function sheet() {
-    const g = $("#dlg");
-    g.setAttribute("aria-label", "Place and hour");
+  // The hour belongs to the sky. Opened from the commands, it asks only for the place.
+  function sheet(only) {
+    const g = $("#dlg"),
+      title = only ? "Your place" : "Place and hour",
+      back = only ? view : "sky";
+    g.setAttribute("aria-label", title);
     const how = {
       device: "Found by this device.",
       chosen: "The place you chose.",
       guess: "This is a guess. Set your place below.",
       looking: "Looking for you.",
     }[here.kind];
-    g.innerHTML = `<div class="ph"><h2 tabindex="-1" autofocus>Place and hour</h2>
+    g.innerHTML = `<div class="ph"><h2 tabindex="-1" autofocus>${title}</h2>
 <p class="s">${here.name === "Here" ? "" : `<b>${esc([here.name, here.region].filter(Boolean).join(", "))}</b><br>`}${how}</p>
 <form id="pf"><label for="pq">City, or US ZIP code</label><div class="find"><input id="pq" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="80"><button class="go">Find</button></div></form>
 <div id="pr" class="hits" role="group" aria-label="Places found"></div>
 <button id="me">Use my location</button><p class="s" id="ps" role="status" hidden></p>
-<label for="hr" id="hl"></label><input type="range" id="hr" min="0" max="1439" step="5" value="${mod(now())}"><div class="g2"><button id="nw">Back to now</button><button class="go" id="ok" style="min-height:48px">Done</button></div><button class="t" id="wipe">Erase everything kept here</button><p class="s fine">Places: GeoNames, CC BY 4.0</p></div>`;
+${only ? '<button class="go" id="ok" style="min-height:48px">Done</button>' : `<label for="hr" id="hl"></label><input type="range" id="hr" min="0" max="1439" step="5" value="${mod(now())}"><div class="g2"><button id="nw">Back to now</button><button class="go" id="ok" style="min-height:48px">Done</button></div><button class="t" id="wipe">Erase everything kept here</button>`}<p class="s fine">Places: GeoNames, CC BY 4.0</p></div>`;
     const lab = () =>
+      !only &&
       ($("#hl").textContent =
         (Math.abs(shift) < 1000 ? "Now, " : "Looking ahead or back to ") +
         clock(now()) +
@@ -1452,8 +1457,9 @@ export function mountSky(root, host = {}) {
     const settle = (name) => {
       shift = 0;
       g.close();
-      go("sky");
-      say(name === "Here" ? "This is your sky now." : `This is the sky over ${name}.`);
+      go(back);
+      const over = name === "Here" ? "where you are" : name;
+      say(only ? `Measured from ${over} now.` : `This is the sky over ${over}.`);
     };
     const pick = (p) => {
       host.choose(p);
@@ -1532,6 +1538,8 @@ export function mountSky(root, host = {}) {
         }[r.why],
       );
     };
+    $("#ok").onclick = () => g.close();
+    if (only) return;
     $("#hr").oninput = (e) => {
       shift = 0;
       shift = (+e.target.value - mod(now())) * 6e4;
@@ -1544,7 +1552,6 @@ export function mountSky(root, host = {}) {
       lab();
       go("sky");
     };
-    $("#ok").onclick = () => g.close();
     $("#wipe").onclick = (e) => {
       if (e.target.dataset.sure) {
         S = { ...FRESH, marks: {}, letters: [], readings: [] };
@@ -1603,8 +1610,12 @@ export function mountSky(root, host = {}) {
         zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       }
       const clean = (t) => String(t || "").replace(/[<>&"]/g, "");
+      const was = here;
       here = { ...p, name: clean(p.name) || "Here", region: clean(p.region), zone };
-      if (view === "sky" && !panorama && !$("#dlg").open) go("sky");
+      if (panorama || $("#dlg").open) return;
+      if (["name", "lat", "lon", "zone", "kind"].every((k) => was[k] === here[k])) return;
+      if (view === "sky") go("sky");
+      else if (view === "commands" || view === "command") K.moved(view);
     },
     setEssay(e) {
       essay = e;
