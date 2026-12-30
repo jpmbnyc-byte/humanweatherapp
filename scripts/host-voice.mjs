@@ -5,7 +5,7 @@
  * Listen to each new one before it goes out.
  */
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
-import { LINES } from "../src/sky/host.js";
+import { LINES, aloud } from "../src/sky/host.js";
 import { readAloud } from "../src/sky/hostVoice.js";
 
 const OUT = "public/host",
@@ -13,9 +13,6 @@ const OUT = "public/host",
 await mkdir(OUT, { recursive: true });
 const have = new Set(await readdir(OUT)),
   want = new Set(LINES.map((l) => `${l.id}.mp3`));
-/** Names the voice gets wrong as written, spelled the way they are said. The screen keeps the real ones. */
-const SAID = { Wroble: "Rohbel", Arirang: "Ah-ree-rahng" };
-const aloud = (t) => Object.entries(SAID).reduce((x, [a, b]) => x.replaceAll(a, b), t);
 const missing = LINES.filter((l) => !have.has(`${l.id}.mp3`));
 if (missing.length && !key) {
   console.error("Set DEEPGRAM_API_KEY to record:", missing.map((l) => l.id).join(", "));
