@@ -1761,4 +1761,6 @@ html:has(.sky-app), body:has(.sky-app) {
 .sky-app .now span { color: var(--soft); }
 .sky-app .host { display: grid; gap: 6px; }
 .sky-app .host p { margin: 0; }
-.sky-app .host p + p { font: var(--hw) calc(20px * var(--hs))/1.4 var(--hf); text-wrap: pretty; }
+.sky-app .host > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sky-app .host button { width: auto; min-height: 44px; margin: -12px 0; padding: 0; border: 0; background: none; color: var(--ink); font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.sky-app .host > p { font: var(--hw) calc(20px * var(--hs))/1.4 var(--hf); text-wrap: pretty; }
