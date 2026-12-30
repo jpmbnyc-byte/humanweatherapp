@@ -277,7 +277,7 @@ export function mountSky(root, host = {}) {
         h = HOURS[hour(d)],
         m = moon(d);
       const wd = fmt(d, { weekday: "long" });
-      const ask = `<section class="ask"><button id="exploreSky" aria-label="Expand sky" title="Expand sky"><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button><h1>What is your weather right now?</h1><button class="go" data-go="look">Look in</button><button class="today" id="td"><span>Today, from Jesus</span><b>${esc(K.today().name)}</b></button><div class="three"><button class="t" data-go="listen">Listen</button>${essay ? '<button class="t" data-go="essay">Essay</button>' : ""}<button class="t" data-go="scripture">Scripture</button><button class="t" data-go="rooms">Rooms</button></div>${soon()}</section>`;
+      const ask = `<section class="ask"><button id="exploreSky" aria-label="Expand sky" title="Expand sky"><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button><h1>What is your weather right now?</h1><button class="go" data-go="look">Look in</button><button class="today" id="td"><span>Today, from Jesus</span><b>${esc(K.today().name)}</b></button><div class="three"><button class="t" data-go="breathe">Breathe</button><button class="t" data-go="color">Color</button>${essay ? '<button class="t" data-go="essay">Essay</button>' : ""}<button class="t" data-go="scripture">Scripture</button></div>${soon()}</section>`;
       if (k === "night") {
         const up = altaz("Moon", d)[1] > 0,
           r = up ? null : rs("Moon", 1, d, 1);
@@ -1381,28 +1381,29 @@ export function mountSky(root, host = {}) {
         };
       }
     }
+    // Look in is the big button on Sky, so the bar gives its place to the rooms
     const tab =
       {
-        conditions: "look",
-        where: "look",
-        listen: "sky",
-        scripture: "sky",
+        look: "sky",
+        conditions: "sky",
+        where: "sky",
         essay: "sky",
-        rooms: "sky",
-        command: "commands",
         about: "sky",
-        breathe: "sky",
-        pause: "sky",
-        tones: "sky",
-        color: "sky",
-        walks: "sky",
-        bible: "sky",
-        daymarks: "sky",
-        daymark: "sky",
+        listen: "rooms",
+        scripture: "rooms",
+        breathe: "rooms",
+        pause: "rooms",
+        tones: "rooms",
+        color: "rooms",
+        walks: "rooms",
+        bible: "rooms",
+        daymarks: "rooms",
+        daymark: "rooms",
+        command: "commands",
         member: "almanac",
       }[v] || v;
     paint();
-    $("#nav").innerHTML = ["sky", "look", "commands", "write", "almanac"]
+    $("#nav").innerHTML = ["sky", "rooms", "commands", "write", "almanac"]
       .map(
         (n) => `<button data-n="${n}" ${tab === n ? 'aria-current="page"' : ""}>${cap(n)}</button>`,
       )
