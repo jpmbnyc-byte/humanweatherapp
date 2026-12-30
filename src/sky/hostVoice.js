@@ -1,20 +1,6 @@
 import { VOICE } from "./host.js";
 
-/** Asks Deepgram to read a line. Used while the site is being built, and by the server. */
-
-/** Names a reader would trip on, spelled by sound. A new one should be checked by ear. */
-const SOUNDS = {
-  Arirang: "ˌɑːɹiːˈɹɑːŋ",
-  Sakura: "ˈsɑːkuːɹə",
-  "’ngrato": "ənˈɡɹɑːtoʊ",
-  Soave: "soʊˈɑːveɪ",
-  Dvořák: "ˈdvɔːɹʒɑːk",
-};
-export const speakable = (words) =>
-  Object.entries(SOUNDS).reduce(
-    (t, [word, ipa]) => t.replaceAll(word, `\\{"word": "${word}", "pronounce": "${ipa}"\\}`),
-    words,
-  );
+/** Asks Deepgram to read a line. Used only by scripts/host-voice.mjs, never by the site. */
 
 async function ask(text, key, ms) {
   const r = await fetch(
@@ -31,11 +17,12 @@ async function ask(text, key, ms) {
   return r.status;
 }
 
-/** A recording, or null. A line takes Deepgram about as long to make as it takes to say. */
+/**
+ * A recording, or null. A line takes Deepgram about as long to make as it takes to say. Do not use
+ * its spelling by sound for hard names: it turned two of these lines to nonsense. Write the name
+ * the way it is said, in plain letters, and listen to what comes back.
+ */
 export async function readAloud(words, key, ms = 40_000) {
-  const spelled = speakable(words);
-  let a = await ask(spelled, key, ms);
-  // spelling by sound is new at Deepgram; the plain words are always taken
-  if (a === 400 && spelled !== words) a = await ask(words, key, ms);
+  const a = await ask(words, key, ms);
   return typeof a === "number" ? null : a;
 }
