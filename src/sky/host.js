@@ -3,7 +3,8 @@ import { TONES } from "./tones.js";
 
 /**
  * The host, out loud. The words are the ones on the screen, read by a computer voice called
- * Sasha, from Deepgram. They are made when the site is built (scripts/host-voice.mjs).
+ * Sasha, from Deepgram. The recordings are in public/host, one for each line, so nothing
+ * outside is needed to play them. After changing any words, run scripts/host-voice.mjs.
  *
  * The host is never in the way of the music. If a line is not here in time, the music starts.
  */
@@ -52,13 +53,9 @@ export const HOST = {
   ready(l) {
     if (!on || !l) return Promise.resolve(null);
     if (!kept.has(l.id)) {
-      const get = (at) =>
-        fetch(at)
-          .then((r) => (r.ok && /^audio/.test(r.headers.get("content-type") || "") ? r.blob() : null))
-          .catch(() => null);
-      // made with the site, or else made now by the server
-      const got = get(`/host/${l.id}.mp3`)
-        .then((b) => b || get(`/api/host/${l.id}`))
+      const got = fetch(`/host/${l.id}.mp3`)
+        .then((r) => (r.ok && /^audio/.test(r.headers.get("content-type") || "") ? r.blob() : null))
+        .catch(() => null)
         .then((b) => (b ? URL.createObjectURL(b) : null))
         .then((url) => {
           if (url) here = true;
