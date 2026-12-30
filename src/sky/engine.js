@@ -3,7 +3,7 @@ import { explore } from "./explorer.js";
 import * as A from "astronomy-engine";
 import { SKY } from "./skydata.js";
 import { SCRIPTURE } from "./scripture.js";
-import { VOICES, from as songsFrom, session } from "./songs.js";
+import { introduce, programme } from "./players.js";
 import { SOUND } from "./sound.js";
 import { find, groupOf, LEAN, nearest, pressureOf, windOf } from "./words.js";
 import { pressureMap } from "./pressure.js";
@@ -671,21 +671,15 @@ export function mountSky(root, host = {}) {
         H = HOURS[h],
         w = S.word || "clear",
         pl = song && SOUND.on(),
-        v = VOICES[h],
-        // what is on, or what will be: the room's voice, or its own music
-        sung = !!v && (song ? SOUND.kind() === "song" : !!S.voice),
-        one = SOUND.song();
+        // the piece that is on, or the one that will be
+        one = SOUND.song() || (song || file ? null : programme(h, w, S.mins)[0]);
       return {
         skin: skin(),
-        html: `<h1>${H.room}</h1><p class="s">Music for ${H.key === "midday" ? "midday" : "the " + H.key}. <span id="st"></span></p>${
-          v
-            ? R.set("Sound", "snd", [["", "Instruments"], ["v", v.name]], sung ? "v" : "")
-            : '<p class="s">This is the quiet room. The other three also have voices: soul, a jazz soprano and operatic tenors.</p>'
-        }${R.player(pl, "room")}${
-          sung
-            ? `<p class="now ctr">${one ? `<b>${one.title}</b><span>${one.en ? one.en + ". " : ""}${one.by}, ${one.year}</span>` : `<span>${v.line}</span>`}</p>`
-            : ""
-        }${R.set(
+        html: `<h1>${H.room}</h1>${
+          one
+            ? `<div class="host"><p class="s lb">Your host</p><p>${introduce(one)}</p></div>`
+            : `<p class="s">Music for ${H.key === "midday" ? "midday" : "the " + H.key}.</p>`
+        }${R.player(pl, "room")}<p class="now ctr">${one ? `<b>${one.title}</b><span>${one.by}</span>` : ""}<span id="st"></span></p>${R.set(
           "Length",
           "min",
           [10, 20, 40].map((n) => [n, n + " min"]),
@@ -698,19 +692,10 @@ export function mountSky(root, host = {}) {
         )}<div><p class="s lb">Room</p><div class="g2" role="group" aria-label="Room">${Object.entries(
           HOURS,
         )
-          .map(([k, x]) => `<button data-room="${k}" aria-pressed="${k === h}">${x.room}<small>${x.prayer}${VOICES[k] ? ", " + VOICES[k].name.toLowerCase() : ""}</small></button>`)
+          .map(([k, x]) => `<button data-room="${k}" aria-pressed="${k === h}">${x.room}<small>${x.prayer}</small></button>`)
           .join(
             "",
-          )}</div></div>${
-          sung
-            ? `<section><h2>The songbook</h2><p>${v.about}</p><div class="doors book">${v.songs
-                .map(
-                  (q, i) =>
-                    `<button class="door" data-song="${i}" ${one && one.title === q.title ? 'aria-current="true"' : ""}><b>${q.title}</b><span>${q.en ? q.en + ". " : ""}${q.by}, ${q.year}</span></button>`,
-                )
-                .join("")}</div><p class="s" style="font-size:14px">These recordings are about a hundred years old, so you will hear the crackle. They belong to everyone now, and they play from the <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>.</p></section>`
-            : ""
-        }${host.preview ? `<button class="t" id="own">${file ? "Playing your file: " + esc(fileName) + ". Remove it" : "Try your own track in this room"}</button><input type="file" id="f" accept="audio/*" hidden aria-label="Choose an audio file">` : ""}<button class="t" data-go="rooms">More rooms</button>`,
+          )}</div></div>${host.preview ? `<button class="t" id="own">${file ? "Playing your file: " + esc(fileName) + ". Remove it" : "Try your own track in this room"}</button><input type="file" id="f" accept="audio/*" hidden aria-label="Choose an audio file">` : ""}<button class="t" data-go="rooms">More rooms</button>`,
         after() {
           const start = playRoom,
             again = (room) => {
@@ -720,30 +705,12 @@ export function mountSky(root, host = {}) {
           V.listen.st = () => {
             const e = $("#st");
             if (e)
-              e.textContent = song
-                ? R.left()
-                : sung
-                  ? "It plays a few songs, then stops."
-                  : "It plays, then fades to silence.";
+              e.textContent = song ? R.left() : `About ${total(h)} minutes, then silence`;
           };
           V.listen.st();
           on("#pp", () => {
             pick = h;
             pl ? SOUND.stop() : start(h);
-            go("listen");
-          });
-          on("[data-snd]", (e) => {
-            S.voice = !!e.dataset.snd;
-            save();
-            if (!pl) SOUND.stop();
-            pick = h;
-            again(h);
-          });
-          on("[data-song]", (e) => {
-            S.voice = true;
-            save();
-            pick = h;
-            sing(h, songsFrom(h, +e.dataset.song, S.mins));
             go("listen");
           });
           on("[data-min]", (e) => {
@@ -870,10 +837,10 @@ export function mountSky(root, host = {}) {
       const extra = (host.memberExtra && host.memberExtra()) || "";
       const top = M.active
         ? `<h1>You are a member</h1><p>${M.lifetime ? "For good." : M.until ? `Everything here is open until ${esc(M.until)}.` : "Everything here is open."}</p>`
-        : `${M.trialEnds ? `<h1>Your free week</h1><p>Everything is open until ${esc(M.trialEnds)}. There is no card on file, and nothing is charged when it ends.</p>` : "<h1>Keep every letter</h1>"}<h2>Always free</h2>${list(["The sky where you are", "Looking in, and the conditions", "Scripture for the hour", "Your first letter, and every letter you have already kept", "The commands of Jesus and the whole Bible", "The walks and your Daymarks"])}<h2>With membership</h2>${list(["As many letters as you want to keep", "The four music rooms", "Their three voices, and a songbook of forty-one old recordings", "Breath, tones and color", "The morning, midday and evening pause", "The Almanac’s reminder to read an old letter again", ...(extra ? [extra] : [])])}<div class="card"><h2>${esc(M.price)} a year</h2><p>One payment. It does not renew by itself.</p></div><button class="go" id="buy">Become a member</button><p class="s">With every essay at <a href="https://humanweather.press/subscribe">Human Weather Press</a>, $96 a year.</p>`;
+        : `${M.trialEnds ? `<h1>Your free week</h1><p>Everything is open until ${esc(M.trialEnds)}. There is no card on file, and nothing is charged when it ends.</p>` : "<h1>Keep every letter</h1>"}<h2>Always free</h2>${list(["The sky where you are", "Looking in, and the conditions", "Scripture for the hour", "Your first letter, and every letter you have already kept", "The commands of Jesus and the whole Bible", "The walks and your Daymarks"])}<h2>With membership</h2>${list(["As many letters as you want to keep", "The four music rooms, sung and played by people", "Breath, tones and color", "The morning, midday and evening pause", "The Almanac’s reminder to read an old letter again", ...(extra ? [extra] : [])])}<div class="card"><h2>${esc(M.price)} a year</h2><p>One payment. It does not renew by itself.</p></div><button class="go" id="buy">Become a member</button><p class="s">With every essay at <a href="https://humanweather.press/subscribe">Human Weather Press</a>, $96 a year.</p>`;
       return {
         skin: skin(),
-        html: `${top}${acct}${!M.active && host.redeem ? '<form id="code" class="row" style="grid-template-columns:1fr auto;grid-auto-flow:row"><input id="cd" aria-label="Access code" placeholder="Access code" autocomplete="off" autocapitalize="characters" maxlength="24"><button>Use it</button></form>' : ""}<button class="t" data-go="rooms">See the rooms</button><p class="s" style="font-size:14px">The songs with voices are old recordings that belong to everyone, played from the <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>. The rest of the music is ours, played on the <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">FluidR3 instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noopener">CC BY 3.0</a>.</p>`,
+        html: `${top}${acct}${!M.active && host.redeem ? '<form id="code" class="row" style="grid-template-columns:1fr auto;grid-auto-flow:row"><input id="cd" aria-label="Access code" placeholder="Access code" autocomplete="off" autocapitalize="characters" maxlength="24"><button>Use it</button></form>' : ""}<button class="t" data-go="rooms">See the rooms</button><p class="s" style="font-size:14px">The recordings in the music rooms belong to everyone and play from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>. When they can’t be reached, the music is ours, played on the <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">FluidR3 instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noopener">CC BY 3.0</a>.</p>`,
         after() {
           on("#buy", () =>
             host.checkout ? host.checkout() : say("In this build, everything is open."),
@@ -946,7 +913,7 @@ export function mountSky(root, host = {}) {
   SOUND.listen((what) => {
     if (gone) return;
     if (what === "lost")
-      say("The old recordings are not answering, so the room is playing its own music.");
+      say("The players can’t be reached just now, so the room is playing its own music.");
     paint();
     if (view === "listen" || view === "tones") go(view);
     // in place, so the slider is not taken from under a finger
@@ -1447,17 +1414,17 @@ export function mountSky(root, host = {}) {
   $("#brand").onclick = () => go("about");
 
   const NAMES = Object.fromEntries(Object.entries(HOURS).map(([k, x]) => [k, x.room]));
-  const sing = (room, songs) =>
-    SOUND.sing(room, songs, S.word || "clear", S.mins, NAMES).catch(R.failed);
+  const lineup = (room) => programme(room, S.word || "clear", S.mins);
+  const total = (room) => Math.round(lineup(room).reduce((n, q) => n + q.s, 0) / 60);
   const playRoom = (room) =>
-    S.voice && VOICES[room] && !file
-      ? sing(room, session(room, S.word || "clear", S.mins))
-      : SOUND.play(room, S.word || "clear", S.mins, file, NAMES).catch(R.failed);
+    (file
+      ? SOUND.play(room, S.word || "clear", S.mins, file, NAMES)
+      : SOUND.sing(room, lineup(room), S.word || "clear", S.mins, NAMES)
+    ).catch(R.failed);
   // Under the name, on every screen: the music for this hour, or whatever is playing. It is changed
   // in place, so a button is never swapped out from under a finger.
   function paint() {
     const k = SOUND.kind(),
-      one = SOUND.song(),
       music = k === "room" || k === "song" || k === "file",
       other = k === "essay" || k === "tone",
       on = SOUND.on() && (music || other),
@@ -1465,12 +1432,12 @@ export function mountSky(root, host = {}) {
       time = h.key === "midday" ? "midday" : "the " + h.key;
     const [name, note, act] = music
       ? [
-          k === "file" ? "Your track" : one ? one.title : h.room,
+          k === "file" ? "Your track" : h.room,
           !on
             ? "Paused"
             : SOUND.waiting()
               ? "Starting"
-              : `${one ? one.by : "Playing"}, ${Math.max(1, Math.round(SOUND.left() / 6e4))} min left`,
+              : `Playing, ${Math.max(1, Math.round(SOUND.left() / 6e4))} min left`,
           on ? "Stop the music" : "Go on playing",
         ]
       : other

@@ -161,14 +161,14 @@ export const SOUND = (() => {
       }
       return start("room", [room, word, minutes].join(), pieces(room, word, minutes, names));
     },
-    /** Songs by the voice in this room. `word` and the rest are for the room's own music. */
+    /** People playing. `word` and the rest are for the room's own music, if they can't be reached. */
     sing(room, songs, word, minutes, names = {}) {
       instead = pieces(room, word, minutes, names);
       const id = ["sing", room, minutes, ...songs.map((q) => q.title)].join();
       return start(
         "song",
         id,
-        songs.map((q) => ({ ...q, room })),
+        songs,
       ).catch((e) => {
         // a missing song is dealt with in pass(); only a phone holding the sound back is passed on
         if (e && e.name === "NotAllowedError") throw e;
@@ -214,7 +214,7 @@ export const SOUND = (() => {
     on: () => !!(el && queue.length && !el.paused && !el.ended),
     kind: () => (queue.length ? kind : ""),
     room: () => ((kind === "room" || kind === "song") && queue[at] ? queue[at].room : ""),
-    /** The song playing now, or null. */
+    /** The piece playing now, or null. */
     song: () => (kind === "song" && queue[at] ? queue[at] : null),
     toneId: () => (kind === "tone" && queue[at] ? queue[at].id : ""),
     waiting: () => waiting,

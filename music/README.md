@@ -1,5 +1,9 @@
 # The music
 
+The music rooms play people: see `src/sky/players.js` for who, where the files live, the rights,
+and what the host says before each piece. The pieces below are the reserve. They play only when
+those recordings cannot be reached.
+
 `compose.py` writes and renders the twelve pieces in `public/music/`: four rooms, three weathers.
 The notes, chords and arrangement are original to Human Weather.
 
