@@ -923,9 +923,27 @@
 .sky-app .wash:focus-visible {
   outline: 0;
 }
+/* the dark that comes and goes over the color */
+.sky-app .wash i {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  animation: dim 3s ease-in-out 0.6s infinite alternate;
+}
 .sky-app .wash span {
+  position: relative;
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: #000a;
+  color: #fff;
   font-weight: 500;
   animation: go 1s 4s forwards;
+}
+@keyframes dim {
+  to {
+    opacity: 0.93;
+  }
 }
 @keyframes lift {
   from {
