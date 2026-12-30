@@ -1334,6 +1334,8 @@ export function mountSky(root, host = {}) {
   }
 
   function go(v, keepOpen) {
+    // the host does not follow anybody out of a room
+    if (SOUND.kind() === "say") SOUND.stop();
     if (gone) return;
     if (panorama) panorama.close();
     if (v === "reading") v = "conditions";

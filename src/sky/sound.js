@@ -24,6 +24,7 @@ export const SOUND = (() => {
     missed = 0,
     clock = 0,
     hush = "",
+    after = null,
     tell = () => {};
 
   const quiet = () => {
@@ -126,6 +127,7 @@ export const SOUND = (() => {
       tell("next");
     };
     el.onerror = () => {
+      if (kind === "say") return stop();
       if (kind === "song" || (queue[at] && queue[at].line)) pass();
     };
     el.onwaiting = () => ((waiting = true), watch(), tell("state"));
@@ -165,12 +167,19 @@ export const SOUND = (() => {
     quiet();
     if ("mediaSession" in navigator) navigator.mediaSession.metadata = null;
     tell("state");
+    said();
   }
+  const said = () => {
+    const f = after;
+    after = null;
+    if (f) f();
+  };
   // must be called straight from a tap, with nothing awaited before it
   function start(k, id, list) {
     setup();
     if (id === key && el.paused && el.currentTime > 0) return el.play();
     if (k !== "tone") quiet();
+    said();
     kind = k;
     key = id;
     queue = introduced(list);
@@ -250,6 +259,16 @@ export const SOUND = (() => {
     place: () => ((kind === "essay" || kind === "read") && queue.length ? el.currentTime || 0 : 0),
     seek: (s) => {
       if (kind === "essay" && queue.length) el.currentTime = s;
+    },
+    /**
+     * The host on her own, when no music follows. She does not talk over anything, or take the
+     * place of a piece that is paused. `then` runs once, when she is done or has nothing to say.
+     */
+    say(src, title, then) {
+      if (!src || queue.length) return then();
+      const p = start("say", src, [{ src, title }]);
+      after = then;
+      p.catch(() => kind === "say" && stop());
     },
     /** Go straight to the music. Does nothing when the host is not speaking. */
     skip: () => over(),

@@ -26,9 +26,9 @@ export const PLAYERS = {
       "It’s a spiritual about good news that won’t keep. Paige Wroble sings it, with a jazz band and strings."),
   ],
   high: [
-    piece("heavy", "Amazing Grace", "The Airmen of Note", 385,
-      "transcoded/f/f0/Amazing_Grace_%28USAFB_jazz_vocal%29.ogg/Amazing_Grace_%28USAFB_jazz_vocal%29.ogg.mp3",
-      "You know this one. John Newton wrote the words in the 1770s, after years of working in the slave trade. This is a jazz band’s way of singing it."),
+    piece("heavy", "Amazing Grace", "Southern Aire, 2002", 130,
+      "8/8f/Amazing_Grace_%28vocalist_with_guitar%29_-_Southern_Aire_-_United_States_Air_Force_Reserve_Band.mp3",
+      "You know this one. John Newton wrote the words in the 1770s, after years of working in the slave trade."),
     piece("restless", "Arirang", "Paige Wroble and the Airmen of Note, 2018", 458,
       "d/d6/Arirang_-_Airmen_of_Note_-_United_States_Air_Force_Band.mp3",
       "It’s a Korean folk song about someone leaving over a mountain pass. Paige Wroble sings it with a jazz band."),

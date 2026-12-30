@@ -1,19 +1,11 @@
 import { SOUND } from "./sound.js";
-import { HOST, toneLine } from "./host.js";
+import { HOST, breathLine, colorLine, toneLine } from "./host.js";
 import { TONES } from "./tones.js";
 import { stillMap } from "./pressure.js";
 import { SCRIPTURE } from "./scripture.js";
 
 /** In and out, in seconds. Nothing is held. */
-export const BREATH = {
-  heavy: [5, 5, "Let whatever is under you hold you."],
-  restless: [
-    4,
-    7,
-    "Let the breath out take longer than the breath in, the way a kettle comes off the boil.",
-  ],
-  clear: [6, 8, "There is nothing to fix here."],
-};
+export const BREATH = { heavy: [5, 5], restless: [4, 7], clear: [6, 8] };
 export const COLORS = [
   ["dawn", "Dawn", "#ffa25c", "The first half hour of sun."],
   ["noon", "Noon", "#ffd91f", "Noon, indoors."],
@@ -193,7 +185,7 @@ export function rooms(ctx) {
         b = BREATH[w];
       return {
         skin: skin(),
-        html: `${back}<h1>Breathe</h1><p id="bl">${b[2]}</p>${orb("orb", "Begin breathing")}<p class="s ctr" id="bs">In for ${b[0]}, out for ${b[1]}.</p>${set(
+        html: `${back}<h1>Breathe</h1>${hostSays(breathLine(w).words)}${orb("orb", "Begin breathing")}<p class="s ctr" id="bs">In for ${b[0]}, out for ${b[1]}.</p>${set(
           "Weather",
           "bw",
           Object.keys(BREATH).map((k) => [k, cap(k)]),
@@ -206,13 +198,28 @@ export function rooms(ctx) {
         )}`,
         after() {
           let end = null;
+          hostTap(() => go("breathe"), breathLine(w));
           $("#orb").onclick = () => {
             if (end) {
               end();
               return go("breathe");
             }
             SOUND.kind() === "tone" && SOUND.stop();
-            $("#orb").setAttribute("aria-label", "Stop breathing");
+            const orbNow = $("#orb");
+            orbNow.setAttribute("aria-label", "Stop breathing");
+            // she finishes, then the breath begins. A tap before that stops both.
+            let off = false;
+            end = () => {
+              off = true;
+              SOUND.kind() === "say" && SOUND.stop();
+            };
+            if (HOST.now(breathLine(w)) && !SOUND.kind()) orbNow.querySelector("b").textContent = "Listen";
+            SOUND.say(HOST.now(breathLine(w)), "Breathe", () => {
+              if (off || !orbNow.isConnected) return;
+              begin();
+            });
+          };
+          const begin = () => {
             end = breathe(
               $("#orb"),
               b,
@@ -324,7 +331,7 @@ export function rooms(ctx) {
       const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       return {
         skin: skin(),
-        html: `${back}<h1>Color</h1><p>Turn the brightness up and the lights down. ${still ? "Your device is set to reduce motion, so the color holds still." : "The color goes from bright to dim and comes back, over and over, and it never flashes."} Tap it when you’re done.</p>${still ? "" : set("Pace", "sw", SWELL, swell)}<div class="g2 sw">${COLORS.map(
+        html: `${back}<h1>Color</h1>${hostSays(colorLine.words)}<p>${still ? "Your device is set to reduce motion, so the color holds still." : "The color goes from bright to dim and comes back, over and over, and it never flashes."}</p>${still ? "" : set("Pace", "sw", SWELL, swell)}<div class="g2 sw">${COLORS.map(
           ([k, n, c, l]) =>
             `<button data-color="${k}" style="--c:${c};--t:#1c1206"><b>${n}</b><span>${l}</span></button>`,
         ).join("")}</div>`,
@@ -333,7 +340,9 @@ export function rooms(ctx) {
             swell = +e.dataset.sw;
             go("color");
           });
+          hostTap(() => go("color"), colorLine);
           on("[data-color]", (e) => {
+            SOUND.say(HOST.now(colorLine), "Color", () => {});
             color = e.dataset.color;
             const c = COLORS.find((x) => x[0] === color),
               w = document.createElement("button");
@@ -346,6 +355,7 @@ export function rooms(ctx) {
             if (bar) bar.content = c[2];
             w.onclick = () => {
               w.remove();
+              SOUND.kind() === "say" && SOUND.stop();
               letSleep();
               if (bar) bar.content = was;
               e.focus();
@@ -549,7 +559,7 @@ export function rooms(ctx) {
     });
     on("#hv", () => {
       HOST.set(!HOST.on());
-      if (!HOST.on()) SOUND.skip();
+      if (!HOST.on()) SOUND.kind() === "say" ? SOUND.stop() : SOUND.skip();
       again();
     });
   };
