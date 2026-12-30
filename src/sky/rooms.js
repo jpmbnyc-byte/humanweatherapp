@@ -1,4 +1,6 @@
 import { SOUND } from "./sound.js";
+import { HOST, toneLine } from "./host.js";
+import { TONES } from "./tones.js";
 import { stillMap } from "./pressure.js";
 import { SCRIPTURE } from "./scripture.js";
 
@@ -12,17 +14,6 @@ export const BREATH = {
   ],
   clear: [6, 8, "There is nothing to fix here."],
 };
-/** id, name, left, right, what a host would say before putting it on */
-export const TONES = [
-  ["n396", "Low", 396, 396, "This is the low one. It’s a single note, close to the G above middle C, and it doesn’t change. You can hum along with it."],
-  ["n432", "Middle", 432, 432, "This one is an A. It sits a hair under the A an orchestra tunes to."],
-  ["n528", "Bright", 528, 528, "This one is close to the C above middle C. It’s one clear note, start to finish."],
-  ["n639", "High", 639, 639, "This is the highest note here, a little under an E. It’s thin, so you may want the volume low."],
-  ["p2", "Slowest", 180, 182.5, "You’ll want headphones. Each ear gets its own low note, and the two are almost the same. Where they meet you’ll hear a swell, two or three times a second."],
-  ["p6", "Slow", 180, 186, "You’ll want headphones. Each ear gets its own low note, a little apart, and together they make a pulse of about six a second."],
-  ["p10", "Even", 180, 190, "You’ll want headphones. The two notes are further apart here, so the pulse is quicker, about ten a second. It’s more of a flutter."],
-  ["p20", "Quick", 180, 200, "You’ll want headphones. This is the widest gap, twenty a second. It stops sounding like a pulse and starts to sound rough, like a low hum."],
-];
 export const COLORS = [
   ["dawn", "Dawn", "#ffa25c", "The first half hour of sun."],
   ["noon", "Noon", "#ffd91f", "Noon, indoors."],
@@ -283,7 +274,7 @@ export function rooms(ctx) {
         `<div class="g4">${list.map((x) => `<button data-tone="${x[0]}" aria-pressed="${x[0] === id}">${x[1]}</button>`).join("")}</div>`;
       return {
         skin: skin(),
-        html: `${back}<h1>Tones</h1><div class="host"><p class="s lb">Your host</p><p>${T[4]}</p></div>${player(playing, "tone")}<p class="s ctr" id="ts"></p><div><p class="s lb">One note</p>${chips(TONES.slice(0, 4))}</div><div><p class="s lb">Two notes, for headphones</p>${chips(TONES.slice(4))}</div>${set(
+        html: `${back}<h1>Tones</h1>${hostSays(T[4])}${player(playing, "tone")}<p class="s ctr" id="ts"></p><div><p class="s lb">One note</p>${chips(TONES.slice(0, 4))}</div><div><p class="s lb">Two notes, for headphones</p>${chips(TONES.slice(4))}</div>${set(
           "Length",
           "tm",
           [2, 5, 10].map((n) => [n, n + " min"]),
@@ -298,8 +289,16 @@ export function rooms(ctx) {
           };
           V.tones.st();
           const start = () =>
-            SOUND.tone(T0()[0], T0()[2], T0()[3], toneMins, T0()[1] + " tone").catch(failed);
+            SOUND.tone(
+              T0()[0],
+              T0()[2],
+              T0()[3],
+              toneMins,
+              T0()[1] + " tone",
+              HOST.clip(toneLine(T0()[0])),
+            ).catch(failed);
           const T0 = () => TONES.find((x) => x[0] === tone);
+          hostTap(() => go("tones"), toneLine(id));
           $("#tp").onclick = () => {
             tone = id;
             SOUND.kind() === "tone" && SOUND.on() ? SOUND.stop() : start();
@@ -541,6 +540,19 @@ export function rooms(ctx) {
       t = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} left`;
     return SOUND.on() ? t + ", then silence" : "Paused. " + t;
   };
+  /** What the host says, and a switch for hearing it. */
+  const hostSays = (words) =>
+    `<div class="host"><div><p class="s lb">Your host</p><button id="hv" ${HOST.on() && !HOST.here() ? "hidden" : ""}>Voice ${HOST.on() ? "on" : "off"}</button></div><p>${words}</p></div>`;
+  const hostTap = (again, line) => {
+    HOST.ready(line).then(() => {
+      if (HOST.here() && $("#hv")) $("#hv").hidden = false;
+    });
+    on("#hv", () => {
+      HOST.set(!HOST.on());
+      if (!HOST.on()) SOUND.skip();
+      again();
+    });
+  };
   const player = (pl, name) =>
     `<button class="pulse ${pl ? "playing" : ""} ${name}" id="${name === "tone" ? "tp" : "pp"}" aria-label="${pl ? "Stop" : "Play"}">${[0, 1, 2, 3].map((k) => `<i style="--k:${k}"></i>`).join("")}<svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" fill="currentColor">${pl ? '<path d="M12 8h7v28h-7zM25 8h7v28h-7z"/>' : '<path d="M14 7l23 15-23 15z"/>'}</svg></button>`;
 
@@ -549,6 +561,8 @@ export function rooms(ctx) {
     orb,
     breathe,
     player,
+    hostSays,
+    hostTap,
     left,
     failed,
     set,

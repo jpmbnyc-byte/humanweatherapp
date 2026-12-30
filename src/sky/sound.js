@@ -8,6 +8,7 @@
 const PIECE = 200; // seconds. Three pieces are ten minutes exactly.
 const ROOMS = ["first", "high", "lamp", "night"];
 const PATIENCE = 12; // seconds a song from elsewhere may take before the next one is tried
+const WAIT = 4; // seconds of quiet the host gets before the music goes on without her
 
 export const SOUND = (() => {
   let el,
@@ -22,6 +23,7 @@ export const SOUND = (() => {
     instead = null,
     missed = 0,
     clock = 0,
+    hush = "",
     tell = () => {};
 
   const quiet = () => {
@@ -41,10 +43,50 @@ export const SOUND = (() => {
   // two in a row the room plays its own music, and nobody is left sitting in silence.
   const watch = () => {
     clearTimeout(clock);
+    if (queue[at] && queue[at].line) return;
     if (kind === "song") clock = setTimeout(pass, PATIENCE * 1000);
   };
+  // A line from the host goes in front of what it introduces. It is the same entry with no
+  // length of its own, so the name, the room and the time left all read as the music's.
+  const introduced = (list) =>
+    list.flatMap((q) => {
+      if (!q.say) return [q];
+      const { say, ...music } = q;
+      return [{ ...music, src: "", s: 0, line: say }, music];
+    });
+  // Puts on whatever is next. An iPhone only lets a page start sound from a tap, so while a line
+  // is being fetched the same player runs a few seconds of silence. If the line comes, she
+  // speaks. If it does not, the silence runs out and the music starts.
+  function put() {
+    const q = queue[at];
+    if (!q.line) {
+      // have the next line ready before this piece ends, in case the screen is locked by then
+      if (queue[at + 1] && queue[at + 1].line) queue[at + 1].line();
+      return (el.src = q.src);
+    }
+    hush ||= silence(WAIT);
+    el.src = hush;
+    q.line().then((url) => {
+      if (queue[at] !== q || el.src !== hush) return;
+      if (!url) return over();
+      const paused = el.paused && el.currentTime > 0;
+      el.src = url;
+      if (!paused) el.play().catch(() => {});
+    });
+  }
+  // from the host to the music
+  function over() {
+    if (!queue[at] || !queue[at].line) return;
+    at++;
+    waiting = true;
+    put();
+    el.play().catch(() => kind === "song" || stop());
+    watch();
+    tell("next");
+  }
   function pass() {
     clearTimeout(clock);
+    if (queue[at] && queue[at].line) return over();
     if (kind !== "song" || !queue.length) return;
     missed++;
     let word = "next";
@@ -55,7 +97,7 @@ export const SOUND = (() => {
       word = "lost";
     } else at++;
     waiting = true;
-    el.src = queue[at].src;
+    put();
     el.play().catch(() => {});
     label();
     watch();
@@ -76,7 +118,7 @@ export const SOUND = (() => {
       if (kind === "file" && Date.now() < endAt) return void el.play().catch(() => {});
       if (at + 1 >= queue.length) return stop();
       at++;
-      el.src = queue[at].src;
+      put();
       // a song that fails is passed over below; anything else stops here
       el.play().catch(() => kind === "song" || stop());
       label();
@@ -84,12 +126,12 @@ export const SOUND = (() => {
       tell("next");
     };
     el.onerror = () => {
-      if (kind === "song") pass();
+      if (kind === "song" || (queue[at] && queue[at].line)) pass();
     };
     el.onwaiting = () => ((waiting = true), watch(), tell("state"));
     el.onplaying = () => {
       waiting = false;
-      missed = 0;
+      if (!queue[at] || !queue[at].line) missed = 0;
       clearTimeout(clock);
       tell("state");
     };
@@ -131,11 +173,11 @@ export const SOUND = (() => {
     if (k !== "tone") quiet();
     kind = k;
     key = id;
-    queue = list;
+    queue = introduced(list);
     at = 0;
     waiting = true;
     missed = 0;
-    el.src = queue[0].src;
+    put();
     label();
     watch();
     return el.play();
@@ -175,11 +217,11 @@ export const SOUND = (() => {
       });
     },
     /** A plain note, or two notes a little apart, one for each ear. */
-    tone(id, left, right, minutes, title) {
+    tone(id, left, right, minutes, title, say = null) {
       const k = id + minutes;
       if (k === key && el && el.paused && el.currentTime > 0) return el.play();
       const src = toneFile(left, right, minutes * 60);
-      const p = start("tone", k, [{ src, title, id }]);
+      const p = start("tone", k, [{ src, title, id, s: minutes * 60, say }]);
       quiet();
       made = src;
       return p;
@@ -209,6 +251,8 @@ export const SOUND = (() => {
     seek: (s) => {
       if (kind === "essay" && queue.length) el.currentTime = s;
     },
+    /** Go straight to the music. Does nothing when the host is not speaking. */
+    skip: () => over(),
     stop,
     base: "/music/",
     on: () => !!(el && queue.length && !el.paused && !el.ended),
@@ -221,15 +265,28 @@ export const SOUND = (() => {
     left() {
       if (!queue.length) return 0;
       if (kind === "file") return Math.max(0, endAt - Date.now());
-      if (kind === "song")
-        return Math.max(0, queue.slice(at).reduce((n, q) => n + q.s, 0) - el.currentTime) * 1000;
-      const each = kind === "tone" && el.duration > 0 ? el.duration : PIECE;
+      if (kind === "song" || kind === "tone") {
+        const played = queue[at].line ? 0 : el.currentTime;
+        return Math.max(0, queue.slice(at).reduce((n, q) => n + q.s, 0) - played) * 1000;
+      }
+      const each = PIECE;
       return Math.max(0, ((queue.length - at) * each - el.currentTime) * 1000);
     },
     listen: (f) => (tell = f),
     element: () => el,
   };
 })();
+
+/** Nothing, for a few seconds, as a file. */
+function silence(seconds, rate = 8000) {
+  const n = rate * seconds,
+    buf = new ArrayBuffer(44 + n * 2),
+    v = new DataView(buf);
+  [0x52494646, 36 + n * 2, 0x57415645, 0x666d7420, 16, 0x10001, rate, rate * 2, 0x100002, 0x64617461, n * 2]
+    // names read forwards and numbers backwards, which is how this kind of file is written
+    .forEach((x, i) => v.setUint32(i * 4, x, ![0, 2, 3, 9].includes(i)));
+  return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+}
 
 /** One continuous file, so there is never a seam. Fades in and out by itself. */
 export function toneFile(left, right, seconds, rate = 8000) {

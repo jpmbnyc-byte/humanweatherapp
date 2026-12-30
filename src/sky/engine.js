@@ -4,6 +4,7 @@ import * as A from "astronomy-engine";
 import { SKY } from "./skydata.js";
 import { SCRIPTURE } from "./scripture.js";
 import { introduce, programme } from "./players.js";
+import { HOST, pieceLine } from "./host.js";
 import { SOUND } from "./sound.js";
 import { find, groupOf, LEAN, nearest, pressureOf, windOf } from "./words.js";
 import { pressureMap } from "./pressure.js";
@@ -677,7 +678,7 @@ export function mountSky(root, host = {}) {
         skin: skin(),
         html: `<h1>${H.room}</h1>${
           one
-            ? `<div class="host"><p class="s lb">Your host</p><p>${introduce(one)}</p></div>`
+            ? R.hostSays(introduce(one))
             : `<p class="s">Music for ${H.key === "midday" ? "midday" : "the " + H.key}.</p>`
         }${R.player(pl, "room")}<p class="now ctr">${one ? `<b>${one.title}</b><span>${one.by}</span>` : ""}<span id="st"></span></p>${R.set(
           "Length",
@@ -708,6 +709,7 @@ export function mountSky(root, host = {}) {
               e.textContent = song ? R.left() : `About ${total(h)} minutes, then silence`;
           };
           V.listen.st();
+          R.hostTap(() => go("listen"), one && pieceLine(one));
           on("#pp", () => {
             pick = h;
             pl ? SOUND.stop() : start(h);
@@ -840,7 +842,7 @@ export function mountSky(root, host = {}) {
         : `${M.trialEnds ? `<h1>Your free week</h1><p>Everything is open until ${esc(M.trialEnds)}. There is no card on file, and nothing is charged when it ends.</p>` : "<h1>Keep every letter</h1>"}<h2>Always free</h2>${list(["The sky where you are", "Looking in, and the conditions", "Scripture for the hour", "Your first letter, and every letter you have already kept", "The commands of Jesus and the whole Bible", "The walks and your Daymarks"])}<h2>With membership</h2>${list(["As many letters as you want to keep", "The four music rooms, sung and played by people", "Breath, tones and color", "The morning, midday and evening pause", "The Almanac’s reminder to read an old letter again", ...(extra ? [extra] : [])])}<div class="card"><h2>${esc(M.price)} a year</h2><p>One payment. It does not renew by itself.</p></div><button class="go" id="buy">Become a member</button><p class="s">With every essay at <a href="https://humanweather.press/subscribe">Human Weather Press</a>, $96 a year.</p>`;
       return {
         skin: skin(),
-        html: `${top}${acct}${!M.active && host.redeem ? '<form id="code" class="row" style="grid-template-columns:1fr auto;grid-auto-flow:row"><input id="cd" aria-label="Access code" placeholder="Access code" autocomplete="off" autocapitalize="characters" maxlength="24"><button>Use it</button></form>' : ""}<button class="t" data-go="rooms">See the rooms</button><p class="s" style="font-size:14px">The recordings in the music rooms belong to everyone and play from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>. When they can’t be reached, the music is ours, played on the <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">FluidR3 instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noopener">CC BY 3.0</a>.</p>`,
+        html: `${top}${acct}${!M.active && host.redeem ? '<form id="code" class="row" style="grid-template-columns:1fr auto;grid-auto-flow:row"><input id="cd" aria-label="Access code" placeholder="Access code" autocomplete="off" autocapitalize="characters" maxlength="24"><button>Use it</button></form>' : ""}<button class="t" data-go="rooms">See the rooms</button><p class="s" style="font-size:14px">The recordings in the music rooms belong to everyone and play from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>. When they can’t be reached, the music is ours, played on the <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">FluidR3 instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noopener">CC BY 3.0</a>. The host you hear is a computer voice, made with <a href="https://deepgram.com" target="_blank" rel="noopener">Deepgram</a>.</p>`,
         after() {
           on("#buy", () =>
             host.checkout ? host.checkout() : say("In this build, everything is open."),
@@ -1416,10 +1418,12 @@ export function mountSky(root, host = {}) {
   const NAMES = Object.fromEntries(Object.entries(HOURS).map(([k, x]) => [k, x.room]));
   const lineup = (room) => programme(room, S.word || "clear", S.mins);
   const total = (room) => Math.round(lineup(room).reduce((n, q) => n + q.s, 0) / 60);
+  // the host goes on before each piece
+  const spoken = (list) => list.map((q) => ({ ...q, say: HOST.clip(pieceLine(q)) }));
   const playRoom = (room) =>
     (file
       ? SOUND.play(room, S.word || "clear", S.mins, file, NAMES)
-      : SOUND.sing(room, lineup(room), S.word || "clear", S.mins, NAMES)
+      : SOUND.sing(room, spoken(lineup(room)), S.word || "clear", S.mins, NAMES)
     ).catch(R.failed);
   // Under the name, on every screen: the music for this hour, or whatever is playing. It is changed
   // in place, so a button is never swapped out from under a finger.
