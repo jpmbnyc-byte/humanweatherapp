@@ -7,6 +7,7 @@
  */
 const PIECE = 200; // seconds. Three pieces are ten minutes exactly.
 const ROOMS = ["first", "high", "lamp", "night"];
+const PATIENCE = 12; // seconds a song from elsewhere may take before the next one is tried
 
 export const SOUND = (() => {
   let el,
@@ -18,6 +19,9 @@ export const SOUND = (() => {
     near = { src: "", url: "" },
     endAt = 0,
     waiting = false,
+    instead = null,
+    missed = 0,
+    clock = 0,
     tell = () => {};
 
   const quiet = () => {
@@ -29,10 +33,34 @@ export const SOUND = (() => {
     const icon = "/icon-512.png";
     navigator.mediaSession.metadata = new MediaMetadata({
       title: queue[at].title,
-      artist: "Human Weather",
+      artist: queue[at].by || "Human Weather",
       artwork: [{ src: icon, sizes: "512x512", type: "image/png" }],
     });
   };
+  // Songs come from somebody else's computer, so one that will not start is passed over. After
+  // two in a row the room plays its own music, and nobody is left sitting in silence.
+  const watch = () => {
+    clearTimeout(clock);
+    if (kind === "song") clock = setTimeout(pass, PATIENCE * 1000);
+  };
+  function pass() {
+    clearTimeout(clock);
+    if (kind !== "song" || !queue.length) return;
+    missed++;
+    let word = "next";
+    if (missed > 1 || at + 1 >= queue.length) {
+      queue = instead;
+      kind = "room";
+      at = missed = 0;
+      word = "lost";
+    } else at++;
+    waiting = true;
+    el.src = queue[at].src;
+    el.play().catch(() => {});
+    label();
+    watch();
+    tell(word);
+  }
   function setup() {
     if (el) return;
     el = new Audio();
@@ -49,13 +77,24 @@ export const SOUND = (() => {
       if (at + 1 >= queue.length) return stop();
       at++;
       el.src = queue[at].src;
-      el.play().catch(() => stop());
+      // a song that fails is passed over below; anything else stops here
+      el.play().catch(() => kind === "song" || stop());
       label();
+      watch();
       tell("next");
     };
-    el.onwaiting = () => ((waiting = true), tell("state"));
-    el.onplaying = () => ((waiting = false), tell("state"));
+    el.onerror = () => {
+      if (kind === "song") pass();
+    };
+    el.onwaiting = () => ((waiting = true), watch(), tell("state"));
+    el.onplaying = () => {
+      waiting = false;
+      missed = 0;
+      clearTimeout(clock);
+      tell("state");
+    };
     el.onpause = () => {
+      clearTimeout(clock);
       if (!el.ended) tell("state");
     };
     if ("mediaSession" in navigator) {
@@ -77,6 +116,7 @@ export const SOUND = (() => {
     at = 0;
     key = kind = "";
     waiting = false;
+    clearTimeout(clock);
     el.pause();
     el.removeAttribute("src");
     el.load();
@@ -94,10 +134,23 @@ export const SOUND = (() => {
     queue = list;
     at = 0;
     waiting = true;
+    missed = 0;
     el.src = queue[0].src;
     label();
+    watch();
     return el.play();
   }
+  const pieces = (room, word, minutes, names) => {
+    const from = ROOMS.indexOf(room);
+    return Array.from({ length: Math.round((minutes * 60) / PIECE) }, (_, i) => {
+      const r = ROOMS[(from + i) % 4];
+      return {
+        src: `${SOUND.base}${r}-${word}.mp3`,
+        title: names[r] || "Human Weather",
+        room: r,
+      };
+    });
+  };
 
   return {
     /** One room, then the same weather in the rooms that follow it through the day. */
@@ -106,19 +159,20 @@ export const SOUND = (() => {
         endAt = Date.now() + minutes * 6e4;
         return start("file", file + minutes, [{ src: file, title: "Your track", room }]);
       }
-      const from = ROOMS.indexOf(room);
+      return start("room", [room, word, minutes].join(), pieces(room, word, minutes, names));
+    },
+    /** People playing. `word` and the rest are for the room's own music, if they can't be reached. */
+    sing(room, songs, word, minutes, names = {}) {
+      instead = pieces(room, word, minutes, names);
+      const id = ["sing", room, minutes, ...songs.map((q) => q.title)].join();
       return start(
-        "room",
-        [room, word, minutes].join(),
-        Array.from({ length: Math.round((minutes * 60) / PIECE) }, (_, i) => {
-          const r = ROOMS[(from + i) % 4];
-          return {
-            src: `${SOUND.base}${r}-${word}.mp3`,
-            title: names[r] || "Human Weather",
-            room: r,
-          };
-        }),
-      );
+        "song",
+        id,
+        songs,
+      ).catch((e) => {
+        // a missing song is dealt with in pass(); only a phone holding the sound back is passed on
+        if (e && e.name === "NotAllowedError") throw e;
+      });
     },
     /** A plain note, or two notes a little apart, one for each ear. */
     tone(id, left, right, minutes, title) {
@@ -159,12 +213,16 @@ export const SOUND = (() => {
     base: "/music/",
     on: () => !!(el && queue.length && !el.paused && !el.ended),
     kind: () => (queue.length ? kind : ""),
-    room: () => (kind === "room" && queue[at] ? queue[at].room : ""),
+    room: () => ((kind === "room" || kind === "song") && queue[at] ? queue[at].room : ""),
+    /** The piece playing now, or null. */
+    song: () => (kind === "song" && queue[at] ? queue[at] : null),
     toneId: () => (kind === "tone" && queue[at] ? queue[at].id : ""),
     waiting: () => waiting,
     left() {
       if (!queue.length) return 0;
       if (kind === "file") return Math.max(0, endAt - Date.now());
+      if (kind === "song")
+        return Math.max(0, queue.slice(at).reduce((n, q) => n + q.s, 0) - el.currentTime) * 1000;
       const each = kind === "tone" && el.duration > 0 ? el.duration : PIECE;
       return Math.max(0, ((queue.length - at) * each - el.currentTime) * 1000);
     },

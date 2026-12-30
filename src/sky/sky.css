@@ -1738,3 +1738,9 @@ html:has(.sky-app), body:has(.sky-app) {
   .sky-app .bar { gap: 8px; }
   .sky-app .bar button { font-size: 13px; gap: 7px; }
 }
+.sky-app .now { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.sky-app .now b { font: var(--hw) calc(23px * var(--hs))/1.15 var(--hf); letter-spacing: var(--ht); }
+.sky-app .now span { color: var(--soft); }
+.sky-app .host { display: grid; gap: 6px; }
+.sky-app .host p { margin: 0; }
+.sky-app .host p + p { font: var(--hw) calc(20px * var(--hs))/1.4 var(--hf); text-wrap: pretty; }
