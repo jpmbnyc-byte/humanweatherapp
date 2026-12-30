@@ -68,7 +68,7 @@ export function mountSky(root, host = {}) {
   root.classList.add("sky-app");
   root.setAttribute("data-no-site-gesture", "");
   root.innerHTML =
-    '<div class="shell"><header class="mast"><button class="brand" id="brand" aria-label="Human Weather, about"><span class="wm" aria-hidden="true"><b>HUMAN</b><i>Weather</i><b>.</b></span><span>About</span></button><p class="reg" id="reg"></p></header><main id="main" tabindex="-1"></main><div id="say" role="status" hidden></div><nav id="nav" aria-label="Main"></nav></div><dialog id="dlg" aria-label="Place and hour"></dialog>';
+    '<div class="shell"><header class="mast"><button class="brand" id="brand" aria-label="Human Weather, about"><span class="wm" aria-hidden="true"><b>HUMAN</b><i>Weather</i><b>.</b></span><span>About</span></button><div class="bar" id="bar" role="group" aria-label="Music"><button id="mb"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="currentColor" d=""/></svg><b></b><span></span></button><button id="mr"></button></div></header><main id="main" tabindex="-1"></main><div id="say" role="status" hidden></div><nav id="nav" aria-label="Main"></nav></div><dialog id="dlg" aria-label="Place and hour"></dialog>';
   const $ = (q) => root.querySelector(q),
     all = (q) => root.querySelectorAll(q);
   const FIG = host.figure || "/sky/figure.jpg";
@@ -672,7 +672,7 @@ export function mountSky(root, host = {}) {
         pl = song && SOUND.on();
       return {
         skin: skin(),
-        html: `<h1>${H.room}</h1><p class="s" id="st"></p>${R.player(pl, "room")}${R.set(
+        html: `<h1>${H.room}</h1><p class="s">Music for ${H.key === "midday" ? "midday" : "the " + H.key}. <span id="st"></span></p>${R.player(pl, "room")}${R.set(
           "Length",
           "min",
           [10, 20, 40].map((n) => [n, n + " min"]),
@@ -685,14 +685,12 @@ export function mountSky(root, host = {}) {
         )}<div><p class="s lb">Room</p><div class="g2" role="group" aria-label="Room">${Object.entries(
           HOURS,
         )
-          .map(([k, x]) => `<button data-room="${k}" aria-pressed="${k === h}">${x.room}</button>`)
+          .map(([k, x]) => `<button data-room="${k}" aria-pressed="${k === h}">${x.room}<small>${x.prayer}</small></button>`)
           .join(
             "",
           )}</div></div>${host.preview ? `<button class="t" id="own">${file ? "Playing your file: " + esc(fileName) + ". Remove it" : "Try your own track in this room"}</button><input type="file" id="f" accept="audio/*" hidden aria-label="Choose an audio file">` : ""}<button class="t" data-go="rooms">More rooms</button>`,
         after() {
-          const names = Object.fromEntries(Object.entries(HOURS).map(([k, x]) => [k, x.room]));
-          const start = (room) =>
-              SOUND.play(room, S.word || "clear", S.mins, file, names).catch(R.failed),
+          const start = playRoom,
             again = (room) => {
               if (pl) start(room);
               go("listen");
@@ -906,6 +904,7 @@ export function mountSky(root, host = {}) {
   Object.assign(V, R.views, K.views);
   SOUND.listen(() => {
     if (gone) return;
+    paint();
     if (view === "listen" || view === "tones") go(view);
     // in place, so the slider is not taken from under a finger
     if (view === "essay" && V.essay.st) V.essay.st();
@@ -1388,16 +1387,7 @@ export function mountSky(root, host = {}) {
         daymark: "sky",
         member: "almanac",
       }[v] || v;
-    // the index line, as on the Press: where you are, then the hour you are in
-    const NAME = {
-      where: "Look",
-      daymark: "Daymarks",
-      member: "Membership",
-      breathe: "Breathe",
-      command: "Commands",
-    };
-    $("#reg").innerHTML =
-      `<b>HW</b><i aria-hidden="true">·</i><b>${NAME[v] || cap(v)}</b><span>${HOURS[hour()].room}</span><span>${fmt(now(), { year: "numeric" })}</span>`;
+    paint();
     $("#nav").innerHTML = ["sky", "look", "commands", "write", "almanac"]
       .map(
         (n) => `<button data-n="${n}" ${tab === n ? 'aria-current="page"' : ""}>${cap(n)}</button>`,
@@ -1412,6 +1402,59 @@ export function mountSky(root, host = {}) {
     }
   }
   $("#brand").onclick = () => go("about");
+
+  const playRoom = (room) =>
+    SOUND.play(
+      room,
+      S.word || "clear",
+      S.mins,
+      file,
+      Object.fromEntries(Object.entries(HOURS).map(([k, x]) => [k, x.room])),
+    ).catch(R.failed);
+  // Under the name, on every screen: the music for this hour, or whatever is playing. It is changed
+  // in place, so a button is never swapped out from under a finger.
+  function paint() {
+    const k = SOUND.kind(),
+      music = k === "room" || k === "file",
+      other = k === "essay" || k === "tone",
+      on = SOUND.on() && (music || other),
+      h = HOURS[(music && SOUND.room()) || hour()],
+      time = h.key === "midday" ? "midday" : "the " + h.key;
+    const [name, note, act] = music
+      ? [
+          k === "file" ? "Your track" : h.room,
+          !on
+            ? "Paused"
+            : SOUND.waiting()
+              ? "Starting"
+              : `Playing, ${Math.max(1, Math.round(SOUND.left() / 6e4))} min left`,
+          on ? "Stop the music" : "Go on playing",
+        ]
+      : other
+        ? [SOUND.title(), on ? "Playing" : "Paused", on ? (k === "essay" ? "Pause" : "Stop") : "Go on playing"]
+        : [`Play music for ${time}`, "", ""];
+    const b = $("#mb"),
+      put = (e, t) => e.textContent !== t && (e.textContent = t);
+    put(b.querySelector("b"), name);
+    put(b.querySelector("span"), note);
+    b.querySelector("path").setAttribute(
+      "d",
+      on ? "M9 8h3v10h-3zM14 8h3v10h-3z" : "M10.5 7.8l8 5.2-8 5.2z",
+    );
+    if (act) b.setAttribute("aria-label", `${act}. ${name}, ${note}`);
+    else b.removeAttribute("aria-label");
+    const to = k === "essay" ? "essay" : k === "tone" ? "tones" : "listen";
+    put($("#mr"), other ? "Open" : "All music");
+    $("#mr").hidden = view === to;
+    $("#mr").onclick = () => go(to);
+    b.onclick = () => {
+      if (on) k === "essay" ? SOUND.pause() : SOUND.stop();
+      else if (music || other) SOUND.resume();
+      else if (!isOpen()) return go("listen");
+      else playRoom((pick = hour()));
+      if (view === "listen") go("listen");
+    };
+  }
   const edge = document.documentElement.style;
   const tint = () => {
     edge.setProperty("--hw-edge", getComputedStyle(root).getPropertyValue("--bg").trim());
@@ -1592,6 +1635,7 @@ ${only ? '<button class="go" id="ok" style="min-height:48px">Done</button>' : `<
   let mark = "";
   const timers = [
     setInterval(() => {
+      paint();
       if (V[view].st) V[view].st();
     }, 1000),
     setInterval(() => {
