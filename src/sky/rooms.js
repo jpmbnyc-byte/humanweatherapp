@@ -24,12 +24,22 @@ export const TONES = [
   ["p20", "Quick", 180, 200, "You’ll want headphones. This is the widest gap, twenty a second. It stops sounding like a pulse and starts to sound rough, like a low hum."],
 ];
 export const COLORS = [
-  ["dawn", "Dawn", "#e59866", "The first half hour of sun."],
-  ["noon", "Noon", "#f4d03f", "Noon, indoors."],
-  ["rose", "Rose", "#b03427", "Light through closed eyelids."],
-  ["rain", "After rain", "#2471a3", "The sky once it has cleared."],
-  ["dusk", "Last light", "#5b2c6f", "The last color before dark."],
-  ["leaf", "Leaves", "#1e7a44", "For a day with no trees in it."],
+  ["dawn", "Dawn", "#ffa25c", "The first half hour of sun."],
+  ["noon", "Noon", "#ffd91f", "Noon, indoors."],
+  ["rose", "Rose", "#ff6156", "Light through closed eyelids."],
+  ["rain", "After rain", "#38a0ff", "The sky once it has cleared."],
+  ["dusk", "Last light", "#b073ff", "The last color before dark."],
+  ["leaf", "Leaves", "#35d273", "For a day with no trees in it."],
+];
+/**
+ * Bright to dim and back, in seconds for the whole trip. A screen that flashes more than three
+ * times a second can bring on a seizure, and red is the worst for it. The quickest here is one
+ * trip in three seconds. Do not go faster.
+ */
+export const SWELL = [
+  [12, "Slow"],
+  [6, "Even"],
+  [3, "Quick"],
 ];
 export const WALKS = [
   [
@@ -93,6 +103,7 @@ export function rooms(ctx) {
     tone = "n432",
     toneMins = 5,
     color = "dawn",
+    swell = 6,
     pick = null,
     old = null,
     bible = null,
@@ -311,13 +322,18 @@ export function rooms(ctx) {
 
     color() {
       if (!isOpen()) return locked("Color", "The color room");
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       return {
         skin: skin(),
-        html: `${back}<h1>Color</h1><p>Turn the brightness up and the lights down. Tap the color to come back.</p><div class="g2 sw">${COLORS.map(
+        html: `${back}<h1>Color</h1><p>Turn the brightness up and the lights down. ${still ? "Your device is set to reduce motion, so the color holds still." : "The color goes from bright to dim and comes back, over and over, and it never flashes."} Tap it when you’re done.</p>${still ? "" : set("Pace", "sw", SWELL, swell)}<div class="g2 sw">${COLORS.map(
           ([k, n, c, l]) =>
-            `<button data-color="${k}" style="--c:${c};--t:${k === "noon" || k === "dawn" ? "#1c1206" : "#fff"}"><b>${n}</b><span>${l}</span></button>`,
+            `<button data-color="${k}" style="--c:${c};--t:#1c1206"><b>${n}</b><span>${l}</span></button>`,
         ).join("")}</div>`,
         after() {
+          on("[data-sw]", (e) => {
+            swell = +e.dataset.sw;
+            go("color");
+          });
           on("[data-color]", (e) => {
             color = e.dataset.color;
             const c = COLORS.find((x) => x[0] === color),
@@ -325,7 +341,7 @@ export function rooms(ctx) {
             w.className = "wash";
             w.style.background = c[2];
             w.setAttribute("aria-label", `${c[1]}. Tap to come back.`);
-            w.innerHTML = `<span style="color:${color === "noon" || color === "dawn" ? "#1c1206" : "#fff"}">Tap to come back</span>`;
+            w.innerHTML = `<i style="animation-duration:${swell / 2}s"></i><span>Tap to come back</span>`;
             const bar = document.querySelector("meta[name=theme-color]"),
               was = bar && bar.content;
             if (bar) bar.content = c[2];
