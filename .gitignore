@@ -31,3 +31,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# made at build time by scripts/host-voice.mjs
+public/host/

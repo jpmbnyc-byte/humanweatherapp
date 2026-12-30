@@ -3,7 +3,7 @@ import { TONES } from "./tones.js";
 
 /**
  * The host, out loud. The words are the ones on the screen, read by a computer voice called
- * Sasha, from Deepgram. The server makes each line once and it is kept after that.
+ * Sasha, from Deepgram. They are made when the site is built (scripts/host-voice.mjs).
  *
  * The host is never in the way of the music. If a line is not here in time, the music starts.
  */
@@ -52,10 +52,14 @@ export const HOST = {
   ready(l) {
     if (!on || !l) return Promise.resolve(null);
     if (!kept.has(l.id)) {
-      const got = fetch(`/api/host/${l.id}`)
-        .then((r) => (r.ok && /^audio/.test(r.headers.get("content-type") || "") ? r.blob() : null))
+      const get = (at) =>
+        fetch(at)
+          .then((r) => (r.ok && /^audio/.test(r.headers.get("content-type") || "") ? r.blob() : null))
+          .catch(() => null);
+      // made with the site, or else made now by the server
+      const got = get(`/host/${l.id}.mp3`)
+        .then((b) => b || get(`/api/host/${l.id}`))
         .then((b) => (b ? URL.createObjectURL(b) : null))
-        .catch(() => null)
         .then((url) => {
           if (url) here = true;
           else kept.delete(l.id);
