@@ -13,13 +13,16 @@ const OUT = "public/host",
 await mkdir(OUT, { recursive: true });
 const have = new Set(await readdir(OUT)),
   want = new Set(LINES.map((l) => `${l.id}.mp3`));
+/** Names the voice gets wrong as written, spelled the way they are said. The screen keeps the real ones. */
+const SAID = { Wroble: "Rohbel", Arirang: "Ah-ree-rahng" };
+const aloud = (t) => Object.entries(SAID).reduce((x, [a, b]) => x.replaceAll(a, b), t);
 const missing = LINES.filter((l) => !have.has(`${l.id}.mp3`));
 if (missing.length && !key) {
   console.error("Set DEEPGRAM_API_KEY to record:", missing.map((l) => l.id).join(", "));
   process.exit(1);
 }
 for (const l of missing) {
-  const a = await readAloud(l.words, key).catch(() => null);
+  const a = await readAloud(aloud(l.words), key).catch(() => null);
   if (!a) console.warn("no recording of", l.id);
   else await writeFile(`${OUT}/${l.id}.mp3`, Buffer.from(a));
 }
