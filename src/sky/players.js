@@ -3,8 +3,8 @@
  * The hour chooses who plays and the weather chooses the piece, so there is nothing to pick.
  *
  * All of it streams from Wikimedia Commons, which lists each file as public domain: recordings
- * made by United States military bands in the course of their work, of songs old enough to be
- * free as well. Before adding one, check three things: the song, the ARRANGEMENT, and the
+ * made by United States military bands in the course of their work, or given away by Musopen, of
+ * music old enough to be free as well. Before adding one, check three things: the song, the ARRANGEMENT, and the
  * recording. A free recording of a modern arrangement is not free.
  *
  * s is the length in seconds. host is what a person would tell you before putting it on. Keep it
@@ -26,9 +26,9 @@ export const PLAYERS = {
       "It’s a spiritual about good news that won’t keep. Paige Wroble sings it, with a jazz band and strings."),
   ],
   high: [
-    piece("heavy", "Amazing Grace", "Southern Aire, 2002", 130,
-      "8/8f/Amazing_Grace_%28vocalist_with_guitar%29_-_Southern_Aire_-_United_States_Air_Force_Reserve_Band.mp3",
-      "You know this one. John Newton wrote the words in the 1770s, after years of working in the slave trade."),
+    piece("heavy", "The Italian Symphony", "The Musopen Symphony, 2012", 463,
+      "transcoded/f/fd/Mendelssohn_-_Symphony_No._4_in_A_major%2C_Op._90_%27Italian%27_-_I._Allegro_vivace_%28Musopen_Symphony%29.flac/Mendelssohn_-_Symphony_No._4_in_A_major%2C_Op._90_%27Italian%27_-_I._Allegro_vivace_%28Musopen_Symphony%29.flac.mp3",
+      "Mendelssohn started it on a trip to Italy, in his early twenties. He wrote home that it would be the jolliest thing he’d ever done. This is how it opens."),
     piece("restless", "Arirang", "Paige Wroble and the Airmen of Note, 2018", 458,
       "d/d6/Arirang_-_Airmen_of_Note_-_United_States_Air_Force_Band.mp3",
       "It’s a Korean folk song about someone leaving over a mountain pass. Paige Wroble sings it with a jazz band."),
