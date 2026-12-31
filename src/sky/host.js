@@ -10,13 +10,20 @@ import { TONES } from "./tones.js";
  */
 export const VOICE = "flux-sasha-en";
 
-/** Changes when the words or the voice change, so an old reading is never played by mistake. */
+/** Names the voice gets wrong as written, spelled the way they are said. The screen keeps the real ones. */
+const SAID = { Wroble: "Roble", Arirang: "Ah-ree-rahng" };
+export const aloud = (t) => Object.entries(SAID).reduce((x, [a, b]) => x.replaceAll(a, b), t);
+
+/**
+ * Changes when the words, the voice or the way a name is said change. It is part of the file's name,
+ * so a phone that kept an old reading never plays it by mistake. Never put a new reading in an old file.
+ */
 const stamp = (t) => {
   let h = 5381;
   for (const c of VOICE + t) h = ((h * 33) ^ c.codePointAt(0)) >>> 0;
   return h.toString(36);
 };
-const line = (id, words) => ({ id: `${id}-${stamp(words)}`, words });
+const line = (id, words) => ({ id: `${id}-${stamp(aloud(words))}`, words });
 
 const pieces = Object.entries(PLAYERS).flatMap(([room, list]) =>
   list.map((q) => [q.src, line(`${room}-${q.w}`, introduce(q))]),

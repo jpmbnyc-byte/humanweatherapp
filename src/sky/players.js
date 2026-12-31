@@ -23,7 +23,7 @@ export const PLAYERS = {
       "It’s an old spiritual. The train is coming, get on board, there’s room for many more. The Navy’s choir sings it."),
     piece("clear", "Go Tell It on the Mountain", "Paige Wroble and the Airmen of Note, 2005", 452,
       "7/77/Go_Tell_It_on_the_Mountain_-_Airmen_of_Note_-_United_States_Air_Force_Band.mp3",
-      "It’s a spiritual about good news that won’t keep. Paige Wroble sings it, with a jazz band and strings."),
+      "It’s a spiritual about good news that won’t keep. Paige Wroble sings it with a jazz band."),
   ],
   high: [
     piece("heavy", "The Italian Symphony", "The Musopen Symphony, 2012", 463,
