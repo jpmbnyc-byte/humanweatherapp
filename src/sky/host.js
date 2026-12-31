@@ -11,7 +11,7 @@ import { TONES } from "./tones.js";
 export const VOICE = "flux-sasha-en";
 
 /** Names the voice gets wrong as written, spelled the way they are said. The screen keeps the real ones. */
-const SAID = { Wroble: "Rohbel", Arirang: "Ah-ree-rahng" };
+const SAID = { Wroble: "Roble", Arirang: "Ah-ree-rahng" };
 export const aloud = (t) => Object.entries(SAID).reduce((x, [a, b]) => x.replaceAll(a, b), t);
 
 /**
