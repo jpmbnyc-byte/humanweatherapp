@@ -1,0 +1,26 @@
+# One time only: copies new takes of the host from the live site into this branch, to choose from.
+name: Copy the host's new takes
+on:
+  push:
+    branches: [keep/noble]
+permissions:
+  contents: write
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p takes
+          for n in Noble Roble Rohble Roeble Robal Rowbel Roabull Roebul Wroble; do for k in 1 2 3; do
+            f="$n.$k.mp3"
+            t=$(curl -sS --retry 3 -o "takes/$f" -w '%{http_code} %{content_type}' "https://www.humanweather.social/host-takes/$f")
+            echo "$f $t"
+            case "$t" in "200 audio/"*) ;; *) rm "takes/$f" ;; esac
+          done; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add takes
+          git commit -m "New takes of the host, to choose from"
+          git push
